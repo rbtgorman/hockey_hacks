@@ -24,7 +24,7 @@ pushes. Commit hashes point to the details.
   check includes it and its same-second calls in `serve()`), F3 no (2023020727 stays).
   Sim tests are scripts, not pytest (the pytest run earlier ran none). Plan, the
   prediction for the rerun and the extra tests recorded in CLAUDE.md. Nothing made or
-  run. End of day. (`HASH`)
+  run. End of day. (`048098e`)
 
 ## 2026-11-25
 
