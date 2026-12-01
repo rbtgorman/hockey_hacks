@@ -18,7 +18,7 @@ pushes. Commit hashes point to the details.
 - PC: owner's fixes A (general) and B (major counts, minor offsets) made in
   `sim/data.py`, work in progress. Rerun not close to the prediction (4 dropped vs old,
   1 no-power-play call lost); traced to three gaps (F1-F3 in CLAUDE.md); stopped for
-  the owner. (`HASH`)
+  the owner. (`6a92833`)
 
 ## 2026-11-25
 
