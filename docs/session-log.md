@@ -19,6 +19,12 @@ pushes. Commit hashes point to the details.
   `sim/data.py`, work in progress. Rerun not close to the prediction (4 dropped vs old,
   1 no-power-play call lost); traced to three gaps (F1-F3 in CLAUDE.md); stopped for
   the owner. (`6a92833`)
+- Owner's decisions on the three gaps: F1 yes (offset minors in `serve()`'s box for 2
+  min, every later check, never counted, never ended by a goal), F2 yes (a call's own
+  check includes it and its same-second calls in `serve()`), F3 no (2023020727 stays).
+  Sim tests are scripts, not pytest (the pytest run earlier ran none). Plan, the
+  prediction for the rerun and the extra tests recorded in CLAUDE.md. Nothing made or
+  run. End of day. (`HASH`)
 
 ## 2026-11-25
 

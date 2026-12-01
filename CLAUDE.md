@@ -75,9 +75,10 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-01 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing frozen;
-review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4 in progress,
-work in progress committed 2026-12-01, see Next up 1).
+Updated 2026-12-01, end of day (v1.4.1 live; simulator v0 step 1 built, step 2 in progress,
+nothing frozen; review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4
+in progress: fixes A and B committed as work in progress, F1-F3 decided, not made yet;
+see Waiting on the owner and Next up 1).
 
 - **Simulator review step 4, work in progress** (written 2026-11-30, committed
   2026-12-01; nothing uses it until the cache is rebuilt in step 5). `sim/data.py`:
@@ -367,7 +368,8 @@ work in progress committed 2026-12-01, see Next up 1).
   owner to decide. Left as they are: 2023020041 (the ice ends the earlier minor 43 s
   before its 2 minutes, no goal) and 2023020188 (5+2 on one player, case B in "What v0
   leaves out"; the old rule only counted the 2 by crediting the other team's return).
-  Waiting on the owner's go on F1-F3. Then the tests and call rates by strength.
+  **Owner decided F1-F3 (2026-12-01, end of day); nothing made yet, starts next
+  session:** F1 yes, F2 yes, F3 no (details and the plan in Next up 1, "Next session").
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
@@ -409,7 +411,49 @@ work in progress committed 2026-12-01, see Next up 1).
    counting does to power plays per team-game (2.69 now); the other 2 of the 250 case
    A changes (totals need +251 two-minute, -247 four-minute). A bug in the rule: say
    the fix before changing anything. Then wait for the go on the tests and the call
-   rates. **Step 5 also:** the cache sim.pick reads is
+   rates. (Done 2026-12-01; then A and B made, rerun not close, gaps F1-F3 traced, see
+   Waiting on the owner.) **Next session (owner's decisions, 2026-12-01):**
+   - F1 yes: offset minors go into `serve()` as players in the box for their 2 minutes,
+     for every later check, never counted as power plays. They count when `serve()`
+     decides who has fewer players in the box, but a goal never ends one (coincidental
+     penalties don't make either side short-handed).
+   - F2 yes: for a call's own check, `serve()` includes it and the other calls at that
+     second (offset minors too), leaving its own time in the box out of the
+     adjustment. A goal at a call's second still comes before the call, as now.
+   - F3 no: putting the penalized team's goal after its own call would also flip a
+     penalty given to the scoring team at the stoppage after its goal (scrum,
+     unsportsmanlike), where the goal really came first. 2023020727 stays as it is,
+     with 2023020041 and the 2 shift-chart problems.
+   - Sim tests are scripts, not pytest (`pytest` ran none on 2026-12-01): run
+     `.venv/bin/python tests/test_sim_engine.py` and
+     `.venv/bin/python tests/test_sim_ratings.py` after the fixes, as CI does, and
+     report the result.
+   - Then rerun `diagnostics/check_sim_counting.py` (so `results/checks/sim_counting.txt`
+     matches the code) and show it against the prediction: of the ~207, 204 counted
+     and 3 left (2 shift-chart problems, the misfiled one); majors at a major-vs-minor
+     second 24 of 25 (2023020063 s3600 at the horn stays out), minors never; all 3
+     with no power play counted (2023020012 back); of the 8 lost against the draft, 4
+     back (2023020291 s1825, 2023020012, 2023020268, 2025020303) and 4 still lost
+     (2023020291 s1713, 2023020188 s1844, 2023020727, 2023020041 s2400); dropped
+     against the old rule only calls from those last 4; power plays per team-game
+     about 2.788. List anything else that moves. Also count checks that land after a
+     later call (goalie out moves the check past the next call, which isn't in
+     `serve()` yet): the count and what it does to those calls, no fix.
+   - Close: go on with the rest of step 4 (tests, call rates by strength in engine and
+     ratings), commit, report, wait for the go on step 5. Not close: stop and show.
+   - Tests on top of those already planned: an offset minor running out during a later
+     call's check (the later call counts); a call against a team on its own power play
+     followed by its own goal at 4-on-4 (the call counts, the other team's minor keeps
+     running). Already planned: one per kind the rule now catches (goal at the call's
+     second, goal 1-10 s after, earlier power play runs out, goalie pulled, shift chart
+     early, waiting for a box spot, another call soon after); the two that must stay
+     uncounted (a call that changes nothing; the same call right after the team's own
+     power play ends); case A (2+2 vs 2 = one 2-min; 2+2 alone = one 4-min); a delayed
+     penalty with the goalie pulled across the whole window after the team's earlier
+     power play ran out (counts); a call that changes nothing made a few seconds
+     before the other team's penalty runs out (uncounted); a major vs a minor at one
+     second (the major counts once, the minor doesn't).
+   **Step 5 also:** the cache sim.pick reads is
    `load(HISTORY + BUILD, refresh=True)` (2022-23 to 2025-26; files are named by
    their seasons, so rebuild exactly that list); say how many calls and minutes the
    third-penalty-waits difference affects, and put it in the step-2 report.
