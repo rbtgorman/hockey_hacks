@@ -12,6 +12,9 @@ pushes. Commit hashes point to the details.
   and `results/checks/sim_counting.txt` (201 / 3 / 1 vs predicted ~207 / ~0 / ~0, plus
   354 with 1-9 s). Owner's three additions, the leftover-job plan and the selection.json
   rule recorded in CLAUDE.md. Explanations of the side-by-side next. (`1b2c424`)
+- PC: side-by-side explained (read-only, scratch): two rule gaps with proposed fixes
+  (stale "before" when the goalie is out across the window; a major vs a minor on
+  the other team at one second), waiting on the owner; recorded in CLAUDE.md. (`HASH`)
 
 ## 2026-11-25
 

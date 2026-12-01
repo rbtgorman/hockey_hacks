@@ -331,8 +331,23 @@ work in progress committed 2026-12-01, see Next up 1).
 
 ## Waiting on the owner
 
-- Step 4: after the explanations of the side-by-side (Next up 1, "Step 4 now"), the
-  owner's go on the rest (the tests, the call rates by strength in engine and ratings).
+- Step 4: explanations of the side-by-side done 2026-12-01 (scratch, read-only; no
+  change to `sim/data.py`). Two rule gaps found, fixes proposed, waiting on the owner:
+  (A) stale "before": when the 15-s window has no second with both goalies in
+  (delayed penalty, goalie pulled) the fallback reads an earlier second, from before
+  the team's own earlier power play ran out; proposed: "without the call" adds +1 for
+  each counted power play against the team that ended after the second "before" was
+  read (not only from the call on). Explains 9 of the 13 of the ~207 still uncounted.
+  (B) a major on one team vs a minor on the other at one second: each call cancels the
+  other's edge drop (ice: 2 min 4-on-4 then 3 min of power play); 25 such seconds,
+  the major counted in 2 (old rule 3; the 1 dropped call, 2025020603, is one); proposed:
+  "without the call" adds +1 for each call left against the other team at that second,
+  so both calls count. Also explains 2024020549 s1304. Other findings: the 3 counted
+  with no power play are right (a call against a team on its own power play, or as its
+  earlier penalty ends: 4-on-4); the 354 are 288 even-strength calls with a power-play
+  goal 2-9 s later, 48 with another call soon after, 14 goalie out, 4 in OT; power
+  plays per team-game 2.714 -> 2.785 (regulation 2.694 -> 2.764); the 4 non-plain case
+  A changes all match the ice. Then the go on the rest (tests, call rates by strength).
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
