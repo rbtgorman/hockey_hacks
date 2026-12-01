@@ -3,6 +3,16 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-01
+
+- PC: simulator review step 4, work in progress from 2026-11-30 (cut off before a
+  commit): new counting rule, `serve()` with the engine's goal rules, case A fix,
+  counts by strength in `sim/data.py`; old rule frozen in
+  `diagnostics/sim_pp_rule_old.py`; side-by-side in `diagnostics/check_sim_counting.py`
+  and `results/checks/sim_counting.txt` (201 / 3 / 1 vs predicted ~207 / ~0 / ~0, plus
+  354 with 1-9 s). Owner's three additions, the leftover-job plan and the selection.json
+  rule recorded in CLAUDE.md. Explanations of the side-by-side next. (`HASH`)
+
 ## 2026-11-25
 
 - PC: CI (review 1d): sim engine and ratings tests added to the reporting-tests job,
