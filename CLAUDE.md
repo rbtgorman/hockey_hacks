@@ -347,7 +347,27 @@ work in progress committed 2026-12-01, see Next up 1).
   earlier penalty ends: 4-on-4); the 354 are 288 even-strength calls with a power-play
   goal 2-9 s later, 48 with another call soon after, 14 goalie out, 4 in OT; power
   plays per team-game 2.714 -> 2.785 (regulation 2.694 -> 2.764); the 4 non-plain case
-  A changes all match the ice. Then the go on the rest (tests, call rates by strength).
+  A changes all match the ice. **Owner's decisions (2026-12-01):** A in general form
+  ("without" = "before" adjusted for every counted power play, either team, starting
+  or ending from the second "before" was read to the check: +1 own ending / other
+  starting, -1 the reverse); B = count only the major, the minor offsets its first 2
+  minutes and is on the ice then (+1 for the major's check). Both made in `sim/data.py`
+  (work in progress, committed 2026-12-01). Rerun vs the owner's prediction NOT close,
+  stopped: 1b list 203 of 207 (predicted 204), majors 24 of 25 (predicted ~22), minors
+  0, but 4 dropped vs old (predicted 0; 2025020603 is back) and 2023020012 lost.
+  Traced (scratch): (F1) an offset minor only enters the major's own check, so a later
+  call while it runs out loses it (2023020291 s1825); proposed: offset minors are box
+  entries in `serve()` for every later check, never counted. (F2) `serve()` leaves out
+  the call being checked, so a goal by the penalized team after its call looks like a
+  power-play goal and ends the other team's minor early (ice shows 4-on-4 going on):
+  2023020012, 2023020268, 2025020303; proposed: include the call (and its same-second
+  calls) in `serve()` for its own check, leaving its own span out of the adjustment.
+  (F3) a goal by the penalized team at its own call's second (own goal into the empty
+  net during the delayed penalty), 2023020727: proposed: order it after the call;
+  owner to decide. Left as they are: 2023020041 (the ice ends the earlier minor 43 s
+  before its 2 minutes, no goal) and 2023020188 (5+2 on one player, case B in "What v0
+  leaves out"; the old rule only counted the 2 by crediting the other team's return).
+  Waiting on the owner's go on F1-F3. Then the tests and call rates by strength.
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 

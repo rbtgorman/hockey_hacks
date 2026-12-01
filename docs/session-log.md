@@ -15,6 +15,10 @@ pushes. Commit hashes point to the details.
 - PC: side-by-side explained (read-only, scratch): two rule gaps with proposed fixes
   (stale "before" when the goalie is out across the window; a major vs a minor on
   the other team at one second), waiting on the owner; recorded in CLAUDE.md. (`81dc430`)
+- PC: owner's fixes A (general) and B (major counts, minor offsets) made in
+  `sim/data.py`, work in progress. Rerun not close to the prediction (4 dropped vs old,
+  1 no-power-play call lost); traced to three gaps (F1-F3 in CLAUDE.md); stopped for
+  the owner. (`HASH`)
 
 ## 2026-11-25
 

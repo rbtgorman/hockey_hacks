@@ -139,7 +139,11 @@ def _net(calls, home, away, join_first):
     join_first=True is the rule before review 1b (two minors on one player joined into a
     4-minute first, then netted); False nets first, then joins a player's leftover two
     minors into a 4. Netting takes from the player with the most calls of that length
-    first.
+    first. With join_first=False, a major left on one team against a minor left on the
+    other is netted too: the minor offsets the major's first 2 minutes and is dropped,
+    and the major stays (one power play for the team that took the minor). Returns
+    (minutes left per team, offset minors per team: how many of its players sit out a
+    minor that offset an opponent's major).
     """
     per = {tm: {p: sorted(ls) for p, ls in calls[tm].items()} for tm in (home, away)}
 
@@ -159,9 +163,16 @@ def _net(calls, home, away, join_first):
             for _ in range(n):
                 ls = max(per[tm].values(), key=lambda x: x.count(L))
                 ls.remove(L)
+    offset = {home: 0, away: 0}
     if not join_first:
         join()
-    return {tm: [L for ls in per[tm].values() for L in ls] for tm in (home, away)}
+        for tm, ot in ((home, away), (away, home)):
+            n = min(sum(ls.count(MAJOR_LEN) for ls in per[tm].values()),
+                    sum(ls.count(MINOR_LEN) for ls in per[ot].values()))
+            for _ in range(n):
+                max(per[ot].values(), key=lambda x: x.count(MINOR_LEN)).remove(MINOR_LEN)
+                offset[ot] += 1
+    return {tm: [L for ls in per[tm].values() for L in ls] for tm in (home, away)}, offset
 
 
 def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join_first=False):
@@ -179,8 +190,11 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
     1. Penalties are taken in time order, one second at a time. Calls at the same second
        are netted: each home call cancels an away call of the same length (fighting
        majors, matching minors). Then two 2-minute minors left on one player are served
-       back to back: one 4-minute power play, like a double minor. (join_first=True
-       joins before netting, the rule before review 1b, kept for the side-by-side check.)
+       back to back: one 4-minute power play, like a double minor. Then a major left on
+       one team against a minor left on the other: the minor offsets the major's first
+       2 minutes and doesn't count; the major does. (join_first=True joins before
+       netting and has no major-vs-minor step, the rule before review 1b, kept for the
+       side-by-side check.)
     2. What's left counts when the shift charts show the penalized team more short-handed
        than it would have been without it. Its skater edge is its skaters minus the
        other side's, read only at seconds with both goalies in.
@@ -188,8 +202,12 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
          starting after the previous call (either team) and after the end of the last
          counted power play (either team) that ended before the call. With no readable
          second there, the last readable second at or before the call.
-       - "Without the call": before + 1 for each counted power play against it that has
-         ended by the check (serve(): engine goal rules, two in the box at most).
+       - "Without the call": "before", adjusted for every counted power play (either
+         team) that started or ended from the second "before" was read up to the check
+         (serve(): engine goal rules, two in the box at most): +1 for one against this
+         team ending or one against the other team starting, -1 for the reverse. A minor
+         that offset this team's major (step 1) counts as the other team's, on the ice
+         from the call for 2 minutes.
        - The check: CONFIRM_AFTER seconds after the call; or, if a goal by the drawing
          team or another call comes sooner, the second before it (at least 1 s after
          the call). If the team already has two players serving, all of that is counted
@@ -214,7 +232,7 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
     ok_idx = np.flatnonzero(ok)
     counted = []                                             # (second, penalized team, minutes)
     for n_sec, t in enumerate(call_secs):
-        left = _net(by_sec[t], home, away, join_first)
+        left, offset = _net(by_sec[t], home, away, join_first)
         if not left[home] and not left[away]:
             continue
         served = serve(counted, goals, (home, away))
@@ -232,7 +250,9 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
                 i = np.searchsorted(ok_idx, tt, side="right") - 1
                 win = ok_idx[i:i + 1] if i >= 0 else win
             if win.size:
-                before = int(edge[team][win].max())
+                vals = edge[team][win]
+                before = int(vals.max())
+                b = int(win[np.flatnonzero(vals == before)[-1]])       # second "before" was read
                 cat = 0 if before == 0 else (1 if before > 0 else 2)
                 mine = [(s, e) for (s, e), c in zip(served, counted) if c[1] == team]
                 serving = [e for s, e in mine if s <= t < e]
@@ -245,7 +265,11 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
                     j = ok_idx[(ok_idx > c) & (ok_idx <= wend)]
                     c = int(j[0]) if j.size else T
                 if c < T:
-                    without = before + sum(1 for s, e in mine if t <= e < c)
+                    spans = [(s, e, 1 if c2[1] == team else -1) for (s, e), c2 in zip(served, counted)]
+                    spans += [(t, t + 60 * MINOR_LEN, -1)] * offset[other]
+                    without = before
+                    for s, e, sgn in spans:                   # sgn +1: against this team
+                        without += sgn * ((b <= e < c) - (b <= s < c))
                     n_pp = min(len(lens), max(without - int(edge[team][c]), 0))
             unconfirmed += len(lens) - n_pp
             for r, L in enumerate(lens):
