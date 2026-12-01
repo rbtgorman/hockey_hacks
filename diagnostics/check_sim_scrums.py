@@ -49,6 +49,7 @@ from pathlib import Path
 import numpy as np
 
 from sim import data as SD
+from diagnostics.sim_pp_rule_old import power_plays as old_power_plays
 
 BUILD = [20232024, 20242025, 20252026]
 REG = 3600
@@ -155,7 +156,7 @@ def main():
                 tag[(t, team)] = case
                 C[case] += 1
                 ev = []
-                SD.power_plays([p for p in P if p[0] == t], h, a, ok, home, away, T, events=ev)
+                old_power_plays([p for p in P if p[0] == t], h, a, ok, home, away, T, events=ev)
                 got = tuple(sorted((f"{L2}-min PP for {'called' if tm == team else 'other'} team, "
                                     f"{'counted' if c else 'not counted'}") for _, tm, L2, c in ev))
                 C[(case, got)] += 1
@@ -176,7 +177,7 @@ def main():
                     ex_case[case].append((gid, t, side(team), list(got), ice(h, a, ok, t - 3, t + 8 * 60)))
 
         ev = []
-        SD.power_plays(P, h, a, ok, home, away, T, events=ev)
+        old_power_plays(P, h, a, ok, home, away, T, events=ev)
         # 2. the long uncounted-call runs
         for team, own, opp in ((home, h, a), (away, a, h)):
             pp = ok & np.isin(np.where(ok, SD.state_code(own, opp), -1), SD.PP_STATES)

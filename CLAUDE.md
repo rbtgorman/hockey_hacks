@@ -75,8 +75,27 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-11-25 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing frozen;
-review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4 not started).
+Updated 2026-12-01 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing frozen;
+review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4 in progress,
+work in progress committed 2026-12-01, see Next up 1).
+
+- **Simulator review step 4, work in progress** (written 2026-11-30, committed
+  2026-12-01; nothing uses it until the cache is rebuilt in step 5). `sim/data.py`:
+  `serve()` (when each counted power play runs: two in the box at most, a third waits
+  for a spot; goals end minors by the engine's rule), `power_plays()` with the new
+  counting rule, the case A fix (`join_first=False` nets first; `True` keeps the old
+  order for the side-by-side), counts by the penalized team's strength (`ppd_cat`),
+  goal seconds from the database. Old rule frozen in `diagnostics/sim_pp_rule_old.py`
+  (`check_sim_scrums.py` now uses it, so its results stay as committed). Side-by-side:
+  `diagnostics/check_sim_counting.py`, `results/checks/sim_counting.txt`. Section 1
+  (counting rule only, old netting): 201 newly counted with 10+ s of real power play
+  (197 of the 1b list's kinds 1-7, 4 not alone at their second; predicted about 207),
+  3 with none (predicted about 0), 1 dropped (predicted about 0), plus 354 with 1-9 s.
+  Section 2 (case A fix): counted power plays change at 250 seconds; 2/4/5-min totals
+  21,239 / 634 / 48 -> 21,490 / 387 / 48. Not done yet: the explanations the owner
+  asked for (Next up 1), the tests, the call rates by strength in the engine and
+  ratings. The engine drops a third penalty when two are in the box; `serve()` queues
+  it (owner: leave the engine; count the calls and minutes it affects in step 5).
 
 - **Audit fixes done, all 3 groups** (group 3 on 2026-11-17, docs and loose ends).
   `docs/DATA_PIPELINE.md` section 5 marks every gap fixed, checked or left for later,
@@ -312,8 +331,8 @@ review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4 not 
 
 ## Waiting on the owner
 
-- Nothing new: step 4 (the fixes) starts next session on the owner's go. Step 4 hadn't
-  started on 2026-11-25, so no code is waiting on disk.
+- Step 4: after the explanations of the side-by-side (Next up 1, "Step 4 now"), the
+  owner's go on the rest (the tests, the call rates by strength in engine and ratings).
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
@@ -331,7 +350,42 @@ review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4 not 
    play, short-handed) next to the old 1.08, 0.76 and 0.35; 6 = ask, then run the
    search once and write the step-2 report (v0 vs Elo vs home-win rate with ranges,
    calibration slope and intercept, overtime and shootout share, goals a game, minutes
-   at each strength, 4-on-4 noted as leaving out offsetting calls). Items:
+   at each strength, 4-on-4 noted as leaving out offsetting calls). Only make the
+   changes a step asks for; if something fails twice, stop and tell the owner instead
+   of trying a third way. **Owner's three additions to step 4 (2026-12-01):** (1) run the
+   side-by-side first with only the counting rule changed (netting as before) against
+   the prediction (about 207 newly counted with real power-play time, about 0 with
+   none, about 0 dropped); if it isn't close, stop and show the owner; then add the
+   case A fix and say how many calls change length or count because of it. (2)
+   Condition 2 in full: an earlier power play ends on a goal the way the engine's
+   `_end_one_minor()` does it: a goal by the team with more skaters ends one minor
+   (least time left), only the current half of a double minor, never a major; a
+   short-handed goal ends nothing; "more skaters" = fewer players in the box from
+   counted penalties (the engine's way), not the shift charts. (3) The two tests that
+   must stay uncounted: a call that changes nothing on the ice, and that same call
+   made right after the team's own power play ends. **Step 4 now (2026-12-01):** the
+   work on disk was kept and committed as work in progress. The owner asked for
+   explanations (report and read-only queries, no change to `sim/data.py`): the 10
+   of the ~207 still uncounted (kinds, why); the 3 newly counted with no power play,
+   one at a time; the 1 dropped (2025020603, major + game misconduct then a minor 6 s
+   later: why old counted it, why new doesn't, which is right); the 354 with 1-9 s by
+   cause like the 1b kinds (expected: mostly an even-strength call with a power-play
+   goal seconds later, which the engine counts in `pp_drawn` too) and what the new
+   counting does to power plays per team-game (2.69 now); the other 2 of the 250 case
+   A changes (totals need +251 two-minute, -247 four-minute). A bug in the rule: say
+   the fix before changing anything. Then wait for the go on the tests and the call
+   rates. **Step 5 also:** the cache sim.pick reads is
+   `load(HISTORY + BUILD, refresh=True)` (2022-23 to 2025-26; files are named by
+   their seasons, so rebuild exactly that list); say how many calls and minutes the
+   third-penalty-waits difference affects, and put it in the step-2 report.
+   **Leftover job, during the step-6 search** (the search only reads the cache file,
+   so it can't be changed by it): `export/refresh.sh` (data through Nov 24), then
+   `model/report_test_to_date.py`, then the model tab's 2026-27 numbers
+   (`site/index.html`, `site/methods.html`); these may write to the database and site,
+   the simulator still only reads. Commit it on its own, report it apart from the
+   search. **selection.json:** `sim/pick.py` types frozen="2026-11-17"; don't commit it
+   until the owner says freeze, then put the real date in. Done when steps 4-6 are
+   done, the owner has read the step-2 report, and the model tab is current. Items:
    a. Done 2026-11-18 (see Where things stand). **Owner's call (2026-11-25):** (1) yes to
       penalty-call rates that depend on the penalized team's strength (even, power play,
       shorthanded), from the same rolling league window as the other league numbers;
@@ -391,9 +445,9 @@ live xG, for good**, finishing priors included. "Goals minus xG" and "goals save
 expected" only mean something if xG doesn't know who's shooting or who's in net. That skill
 becomes a separate layer later, for the game simulator.
 
-Still open, lower priority: **left from the 2026-11-25 refresh:** rerun
-`model/report_test_to_date.py` (data is through Nov 24) and update the model tab's
-2026-27 numbers in `site/index.html` and `site/methods.html`. After that, keep refreshing
+Still open, lower priority: **left from the 2026-11-25 refresh** (planned for the
+step-6 search, Next up 1): refresh, rerun `model/report_test_to_date.py` and update
+the model tab's 2026-27 numbers in `site/index.html` and `site/methods.html`. After that, keep refreshing
 them as the season goes (refresh.sh, then report_test_to_date). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 

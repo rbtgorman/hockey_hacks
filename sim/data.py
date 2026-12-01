@@ -9,7 +9,8 @@ Read-only. For each game and each team (home, away) this collects:
   empty nets);
 - xG (v1.4.1, from shot_xg joined through shot_features_fenwick) and goals at each
   strength, with the strength read off the shift charts at the shot's second;
-- power plays drawn, by length (2, 4 or 5 minutes). See power_plays() for the rule;
+- power plays drawn, by length (2, 4 or 5 minutes) and by the penalized team's
+  strength just before the call (even, power play, short-handed). See power_plays();
 - the result: goals per period without empty-net goals, and whether the game went to
   overtime or a shootout.
 
@@ -47,68 +48,214 @@ def state_code(own: np.ndarray, opp: np.ndarray) -> np.ndarray:
     return out
 
 
-def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None):
-    """Power plays drawn by (home, away), by length, and the calls that didn't count.
+MINOR_LEN, DOUBLE_LEN, MAJOR_LEN = 2, 4, 5
+BEFORE_WINDOW = 15                                          # seconds read for "before"
+CATS = ["even", "pp", "sh"]                                 # penalized team's strength
 
-    If `events` is a list, each call left after netting is appended to it as
-    (second, team that drew it, minutes, counted?), for diagnostics.
 
-    A power play is a penalty that leaves one side short-handed. Steps:
-    1. Two 2-minute minors on one player at the same second are served back to back:
-       one 4-minute power play, like a double minor.
-    2. Calls at the same game second are netted: each home call cancels an away call of
-       the same length (fighting majors, matching minors).
-    3. What's left counts only if the shift charts show it: the penalized team's skater
-       edge (its skaters minus the other side's) is lower CONFIRM_AFTER to 30 seconds
-       after the call than just before it, both times with both goalies in. "Just
-       before" is the last such second at or before the call, so a delayed penalty
-       with the goalie pulled is read from before the extra skater came on. A call
-       that drops the edge by 1 counts once even if two players went in.
+def serve(calls, goals, teams):
+    """When each counted power play really runs on the ice: [(start, end)] per call.
+
+    calls: (second, penalized team, minutes), in time order. goals: (second, scoring
+    team), in time order, shootout goals left out. The box works as in the NHL, with
+    sim.engine's goal rules (engine._end_one_minor):
+    - a team has at most two players serving at once; a third penalty starts when a
+      spot frees up;
+    - a goal by the team with more skaters (fewer of its players serving) ends the
+      penalized team's minor with the least time left, and only the current half of a
+      double minor. It never ends a major. A goal at even strength or a short-handed
+      goal ends nothing;
+    - a goal at a call's second comes before the call.
+    A power play still running when the game ends gets the end it would have had.
+    """
+    n = len(calls)
+    start, end, rem = [None] * n, [None] * n, {}
+    active = {tm: [] for tm in teams}
+    waiting = {tm: [] for tm in teams}
+    now = 0.0
+
+    def begin(i, x):
+        start[i], rem[i] = x, 60.0 * calls[i][2]
+        active[calls[i][1]].append(i)
+
+    def finish(i, x):
+        end[i] = x
+        tm = calls[i][1]
+        active[tm].remove(i)
+        if waiting[tm]:
+            begin(waiting[tm].pop(0), x)
+
+    def advance(to):
+        nonlocal now
+        while True:
+            act = [(rem[i], i) for tm in teams for i in active[tm]]
+            if not act:
+                break
+            r, i = min(act)
+            if now + r > to:
+                break
+            for j, _ in [(j, 0) for tm in teams for j in active[tm]]:
+                rem[j] -= r
+            now += r
+            finish(i, now)
+        if to != np.inf:
+            for tm in teams:
+                for j in active[tm]:
+                    rem[j] -= to - now
+            now = float(to)
+
+    events = sorted([(t, 0, k) for k, (t, _) in enumerate(goals)] +
+                    [(t, 1, i) for i, (t, _, _) in enumerate(calls)])
+    for t, is_call, k in events:
+        advance(t)
+        if is_call:
+            tm = calls[k][1]
+            if len(active[tm]) < 2:
+                begin(k, float(t))
+            else:
+                waiting[tm].append(k)
+            continue
+        scorer = goals[k][1]
+        if scorer not in teams:
+            continue
+        other = teams[1] if scorer == teams[0] else teams[0]
+        if len(active[scorer]) >= len(active[other]):
+            continue                                     # even or short-handed: ends nothing
+        elig = [i for i in active[other] if calls[i][2] != MAJOR_LEN]
+        if not elig:
+            continue
+        i = min(elig, key=lambda j: rem[j])
+        if calls[i][2] == DOUBLE_LEN and rem[i] > 120.0:
+            rem[i] = 120.0
+        else:
+            finish(i, float(t))
+    advance(np.inf)
+    return list(zip(start, end))
+
+
+def _net(calls, home, away, join_first):
+    """One second's calls {team: {player: [minutes]}} -> minutes left per team after netting.
+
+    join_first=True is the rule before review 1b (two minors on one player joined into a
+    4-minute first, then netted); False nets first, then joins a player's leftover two
+    minors into a 4. Netting takes from the player with the most calls of that length
+    first.
+    """
+    per = {tm: {p: sorted(ls) for p, ls in calls[tm].items()} for tm in (home, away)}
+
+    def join():
+        for tm in (home, away):
+            for ls in per[tm].values():
+                while ls.count(2) >= 2:
+                    ls.remove(2)
+                    ls.remove(2)
+                    ls.append(4)
+
+    if join_first:
+        join()
+    for L in PP_LENGTHS:
+        n = min(sum(ls.count(L) for ls in per[tm].values()) for tm in (home, away))
+        for tm in (home, away):
+            for _ in range(n):
+                ls = max(per[tm].values(), key=lambda x: x.count(L))
+                ls.remove(L)
+    if not join_first:
+        join()
+    return {tm: [L for ls in per[tm].values() for L in ls] for tm in (home, away)}
+
+
+def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join_first=False):
+    """Power plays drawn by (home, away), by length and by the penalized team's strength.
+
+    Returns (drawn, by_strength, unconfirmed): drawn[team] counts power plays the team
+    drew by length (2, 4, 5 minutes); by_strength[team] counts them by the penalized
+    team's strength just before the call (CATS: even, on a power play, short-handed);
+    unconfirmed is the number of calls left after netting that didn't count. If `events`
+    is a list, each call left after netting is appended as (second, team that drew it,
+    minutes, counted?, penalized team's strength).
+
+    pens: (second, penalized team, minutes, player); goals: (second, scoring team), no
+    shootout goals. A power play is a penalty that leaves one side short-handed:
+    1. Penalties are taken in time order, one second at a time. Calls at the same second
+       are netted: each home call cancels an away call of the same length (fighting
+       majors, matching minors). Then two 2-minute minors left on one player are served
+       back to back: one 4-minute power play, like a double minor. (join_first=True
+       joins before netting, the rule before review 1b, kept for the side-by-side check.)
+    2. What's left counts when the shift charts show the penalized team more short-handed
+       than it would have been without it. Its skater edge is its skaters minus the
+       other side's, read only at seconds with both goalies in.
+       - "Before": its best edge in the BEFORE_WINDOW seconds up to the call's second,
+         starting after the previous call (either team) and after the end of the last
+         counted power play (either team) that ended before the call. With no readable
+         second there, the last readable second at or before the call.
+       - "Without the call": before + 1 for each counted power play against it that has
+         ended by the check (serve(): engine goal rules, two in the box at most).
+       - The check: CONFIRM_AFTER seconds after the call; or, if a goal by the drawing
+         team or another call comes sooner, the second before it (at least 1 s after
+         the call). If the team already has two players serving, all of that is counted
+         from when the first of them gets out instead of from the call. If a goalie is
+         out at the check, the first second after it with both goalies in, inside the
+         call's window.
+       - It counts if the edge at the check is lower than "without the call", once for
+         each skater lower (two calls that drop the edge by 1 count once).
     Penalty shots, misconducts and game misconducts never count; they don't change
     the strength.
     """
     drawn = {home: np.zeros(3), away: np.zeros(3)}
+    by_strength = {home: np.zeros(3), away: np.zeros(3)}
     unconfirmed = 0
     by_sec = defaultdict(lambda: {home: defaultdict(list), away: defaultdict(list)})
     for t, team, length, player in pens:
         if team in (home, away):
             by_sec[t][team][player if player is not None else ("bench", len(by_sec[t][team]))].append(length)
+    call_secs = sorted(by_sec)
+    goals = sorted((int(g), tm) for g, tm in goals)
     edge = {home: h_sk.astype(int) - a_sk, away: a_sk.astype(int) - h_sk}
     ok_idx = np.flatnonzero(ok)
-    for t, calls in by_sec.items():
-        left = {}
-        for team in (home, away):
-            lens = []
-            for player, ls in calls[team].items():
-                ls = sorted(ls)
-                while ls.count(2) >= 2:                  # two minors at once: one 4-minute
-                    ls.remove(2)
-                    ls.remove(2)
-                    ls.append(4)
-                lens += ls
-            left[team] = lens
-        for L in PP_LENGTHS:
-            n = min(left[home].count(L), left[away].count(L))
-            for _ in range(n):
-                left[home].remove(L)
-                left[away].remove(L)
+    counted = []                                             # (second, penalized team, minutes)
+    for n_sec, t in enumerate(call_secs):
+        left = _net(by_sec[t], home, away, join_first)
+        if not left[home] and not left[away]:
+            continue
+        served = serve(counted, goals, (home, away))
+        ended = [e for (s, e) in served if e < t]
+        prev_call = call_secs[n_sec - 1] if n_sec else -1
+        w0 = max(t - BEFORE_WINDOW, prev_call + 1, (max(ended) + 1) if ended else 0, 0)
+        tt = min(t, T - 1)
         for team, other in ((home, away), (away, home)):
             if not left[team]:
                 continue
-            i = np.searchsorted(ok_idx, min(t, T - 1), side="right") - 1
-            j = np.searchsorted(ok_idx, t + CONFIRM_AFTER, side="left")
-            if i < 0 or j >= len(ok_idx) or ok_idx[j] > t + 30:
-                n_pp = 0
-            else:
-                drop = edge[team][ok_idx[i]] - edge[team][ok_idx[j]]
-                n_pp = min(len(left[team]), max(int(drop), 0))
-            unconfirmed += len(left[team]) - n_pp
-            for r, L in enumerate(sorted(left[team], reverse=True)):
+            lens = sorted(left[team], reverse=True)
+            n_pp, cat = 0, None
+            win = ok_idx[(ok_idx >= w0) & (ok_idx <= tt)]
+            if win.size == 0:
+                i = np.searchsorted(ok_idx, tt, side="right") - 1
+                win = ok_idx[i:i + 1] if i >= 0 else win
+            if win.size:
+                before = int(edge[team][win].max())
+                cat = 0 if before == 0 else (1 if before > 0 else 2)
+                mine = [(s, e) for (s, e), c in zip(served, counted) if c[1] == team]
+                serving = [e for s, e in mine if s <= t < e]
+                s0 = int(np.ceil(min(serving))) if len(serving) >= 2 else t
+                stops = [g for g, tm in goals if tm == other and s0 < g <= s0 + CONFIRM_AFTER]
+                stops += [s for s in call_secs if s0 < s <= s0 + CONFIRM_AFTER]
+                c = max(min(stops) - 1, s0 + 1) if stops else s0 + CONFIRM_AFTER
+                wend = min(s0 + 60 * lens[0], T - 1)
+                if c < T and not ok[c]:
+                    j = ok_idx[(ok_idx > c) & (ok_idx <= wend)]
+                    c = int(j[0]) if j.size else T
+                if c < T:
+                    without = before + sum(1 for s, e in mine if t <= e < c)
+                    n_pp = min(len(lens), max(without - int(edge[team][c]), 0))
+            unconfirmed += len(lens) - n_pp
+            for r, L in enumerate(lens):
                 if r < n_pp:
                     drawn[other][PP_LENGTHS.index(L)] += 1
+                    by_strength[other][cat] += 1
+                    counted.append((t, team, L))
                 if events is not None:
-                    events.append((t, other, L, r < n_pp))
-    return drawn, unconfirmed
+                    events.append((t, other, L, r < n_pp, CATS[cat] if cat is not None else None))
+    return drawn, by_strength, unconfirmed
 
 
 def on_ice_counts(sh, gid, home, away, goalies):
@@ -158,11 +305,11 @@ def _query(seasons):
         for g, t, team, xg, goal in cur.fetchall():
             shots[g].append((t, team, xg, goal))
         cur.execute("""
-            SELECT game_id, period, period_type, shooter_team_id, empty_net
+            SELECT game_id, period, period_type, shooter_team_id, empty_net, game_seconds
             FROM shots WHERE event_type = 'goal' AND game_id = ANY(%s)""", (ids,))
         goals = defaultdict(list)
-        for g, per, ptype, team, en in cur.fetchall():
-            goals[g].append((per, ptype, team, bool(en)))
+        for g, per, ptype, team, en, secs in cur.fetchall():
+            goals[g].append((per, ptype, team, bool(en), secs))
         cur.execute("""
             SELECT game_id, game_seconds, team_id, (raw_details_json->>'duration')::int,
                    raw_details_json->>'typeCode', actor_1_id
@@ -174,6 +321,11 @@ def _query(seasons):
     return games, shifts, goalies, shots, goals, pens
 
 
+def goal_seconds(gl):
+    """(second, scoring team) for a game's goals from _query, shootout goals left out."""
+    return [(secs, team) for per, ptype, team, en, secs in gl if ptype != "SO" and secs is not None]
+
+
 def build(seasons):
     games, shifts, goalies, shots, goals, pens = _query(seasons)
     n = len(games)
@@ -181,7 +333,7 @@ def build(seasons):
         game_id=np.zeros(n, np.int64), season=np.zeros(n, np.int64),
         date=np.zeros(n, "datetime64[D]"), team=np.zeros((n, 2), np.int64),
         toi=np.zeros((n, 2, len(STATES))), xgf=np.zeros((n, 2, len(STATES))),
-        gf=np.zeros((n, 2, len(STATES))), ppd=np.zeros((n, 2, 3)),
+        gf=np.zeros((n, 2, len(STATES))), ppd=np.zeros((n, 2, 3)), ppd_cat=np.zeros((n, 2, 3)),
         length=np.zeros(n), goals_period=np.zeros((n, 2, 4)), en_goals=np.zeros((n, 2)),
         final=np.zeros((n, 2)), went_ot=np.zeros(n, bool), went_so=np.zeros(n, bool),
         home_won=np.zeros(n, bool), has_shifts=np.ones(n, bool),
@@ -197,7 +349,7 @@ def build(seasons):
         gl = goals.get(gid, [])
         out["went_so"][k] = any(x[1] == "SO" for x in gl)
         out["went_ot"][k] = out["went_so"][k] or any(x[1] == "OT" for x in gl)
-        for per, ptype, team, en in gl:
+        for per, ptype, team, en, _secs in gl:
             if ptype == "SO":
                 continue
             side = 0 if team == home else 1
@@ -227,8 +379,10 @@ def build(seasons):
                 continue
             out["xgf"][k, side, s] += xg
             out["gf"][k, side, s] += bool(goal)
-        drawn, unconf = power_plays(pens.get(gid, []), h_sk, a_sk, ok, home, away, T)
+        drawn, by_cat, unconf = power_plays(pens.get(gid, []), h_sk, a_sk, ok, home, away, T,
+                                            goals=goal_seconds(gl))
         out["ppd"][k, 0], out["ppd"][k, 1] = drawn[home], drawn[away]
+        out["ppd_cat"][k, 0], out["ppd_cat"][k, 1] = by_cat[home], by_cat[away]
         issues["calls not confirmed by the shift chart"] += unconf
     return out, dict(issues)
 

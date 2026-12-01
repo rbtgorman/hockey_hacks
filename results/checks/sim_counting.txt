@@ -1,0 +1,266 @@
+SIMULATOR v0: OLD AND NEW POWER-PLAY COUNTING RULES SIDE BY SIDE (read-only check)
+========================================================================================
+Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not loaded.
+
+1. OLD RULE VS NEW RULE, NETTING AS BEFORE (two minors on one player joined first)
+  calls left after netting: 22,593
+  counted, old: 21,364
+  counted, new: 21,921
+  games where the calls left after netting differ (should be 0): 0
+  Newly counted, with 10+ s of real power play in the call's window: 201
+    of them, review 1b's list (alone at their second, regulation): 197
+      1 power-play goal at the call's second: 50
+      2 power-play goal 1-10 s after the call: 34
+      3 called team already 2 down or at 3 (penalty waits for a box spot): 7
+      4 another call 1-30 s later: 11
+      5 edge already down before the call, nothing counted explains it (shift chart early): 7
+      6 earlier power play runs out within 10 s of the call: 43
+      7 no second with both goalies in 10-30 s after the call: 40
+      9 other: 5
+    not alone at its second: 4
+  Newly counted, with 1-9 s of real power play: 354
+  Newly counted, with no real power play: 3
+  Dropped (counted by the old rule, not the new): 1
+  Counted power plays by length (2 / 4 / 5 min):
+    old   20,697 / 620 / 47
+    new1  21,239 / 634 / 48
+
+  NEWLY COUNTED, NO REAL POWER PLAY (ice from 20 s before the call, home v away: seconds; then goals and calls, seconds from the call)
+  game 2023020012 second 3450, 2-min call drawn by away, 0 s of power play in its window
+     ice: 5v5:11 5v4:10 noG:59 4v4:20 noG:37 5v5:5 noG:8
+      -113s goal home
+       -10s penalty away MIN 2
+        +0s penalty home MIN 2
+       +59s goal home
+      +116s goal away
+  game 2023020107 second 2340, 2-min call drawn by home, 0 s of power play in its window
+     ice: 4v5:21 4v4:6 3v4:24 4v4:30 3v4:60 3v5:6 4v5:3
+       -90s penalty home MIN 2
+        +0s penalty away MIN 2
+        +6s penalty home MIN 2
+       +60s penalty home MIN 2
+  game 2025021142 second 1182, 2-min call drawn by home, 0 s of power play in its window
+     ice: 4v4:77 3v4:11 4v4:53 4v5:9
+      -120s penalty away MIN 2
+       -53s penalty home MIN 2
+        +0s penalty away MIN 2
+       +56s penalty home MIN 2
+
+  NEWLY COUNTED, 1-9 s OF POWER PLAY (ice from 20 s before the call, home v away: seconds; then goals and calls, seconds from the call) (first 40)
+  game 2023020014 second 1968, 2-min call drawn by home, 8 s of power play in its window
+     ice: 4v4:21 4v3:8 4v4:18 5v5:103
+       -94s penalty away MIN 2
+       -94s penalty home MIN 2
+        +0s penalty away MIN 2
+        +8s goal home
+  game 2023020032 second 2021, 2-min call drawn by home, 5 s of power play in its window
+     ice: 5v5:21 5v4:5 5v5:124
+        +0s penalty away MIN 2
+        +5s goal home
+  game 2023020043 second 1420, 2-min call drawn by home, 7 s of power play in its window
+     ice: 5v5:21 5v4:7 5v5:85 4v5:37
+        +0s penalty away MIN 2
+        +7s goal home
+       +92s penalty home MIN 2
+  game 2023020045 second 3385, 2-min call drawn by away, 7 s of power play in its window
+     ice: 5v5:21 4v5:7 5v5:122
+      -114s goal away
+        +0s penalty home MIN 2
+        +7s goal away
+  game 2023020053 second 1405, 2-min call drawn by away, 7 s of power play in its window
+     ice: noG:21 4v5:7 5v5:122
+        +0s penalty home MIN 2
+        +7s goal away
+  game 2023020060 second 732, 2-min call drawn by home, 6 s of power play in its window
+     ice: 5v5:8 noG:13 5v4:6 5v5:123
+        +0s penalty away MIN 2
+        +6s goal home
+  game 2023020065 second 1088, 2-min call drawn by away, 7 s of power play in its window
+     ice: 5v5:21 4v5:7 5v5:122
+       -74s goal home
+        +0s penalty home MIN 2
+        +7s goal away
+  game 2023020066 second 1052, 2-min call drawn by home, 9 s of power play in its window
+     ice: 5v5:21 5v4:9 5v5:98 4v5:22
+        +0s penalty away MIN 2
+        +9s goal home
+      +107s penalty home MIN 2
+  game 2023020070 second 804, 2-min call drawn by home, 5 s of power play in its window
+     ice: 5v5:21 5v4:5 5v5:124
+        +0s penalty away MIN 2
+        +5s goal home
+  game 2023020082 second 425, 2-min call drawn by home, 8 s of power play in its window
+     ice: noG:21 5v4:8 5v5:121
+        +0s penalty away MIN 2
+        +8s goal home
+  game 2023020087 second 2830, 2-min call drawn by away, 7 s of power play in its window
+     ice: 5v5:21 4v5:7 5v5:23 5v4:99
+        +0s penalty home MIN 2
+        +7s goal away
+       +30s penalty away MIN 2
+  game 2023020091 second 1510, 2-min call drawn by away, 6 s of power play in its window
+     ice: 5v5:21 4v5:6 5v5:123
+        +0s penalty home MIN 2
+        +6s goal away
+  game 2023020106 second 2258, 2-min call drawn by away, 6 s of power play in its window
+     ice: 5v5:21 4v5:6 4v4:114 5v4:6 5v5:3
+        +0s penalty home MIN 2
+        +6s penalty away MIN 2
+  game 2023020107 second 156, 2-min call drawn by home, 5 s of power play in its window
+     ice: 5v5:21 5v4:5 5v5:89 4v5:35
+        +0s penalty away MIN 2
+        +5s goal home
+       +94s penalty home MIN 2
+  game 2023020127 second 1343, 2-min call drawn by away, 8 s of power play in its window
+     ice: 5v5:10 noG:11 4v5:8 5v5:121
+        +0s penalty home MIN 2
+        +8s goal away
+  game 2023020140 second 2586, 2-min call drawn by away, 8 s of power play in its window
+     ice: 5v5:21 4v5:8 4v4:112 5v4:8 5v5:1
+        +0s penalty home MIN 2
+        +8s penalty away MIN 2
+       +65s goal home
+  game 2023020161 second 1375, 2-min call drawn by away, 5 s of power play in its window
+     ice: 5v5:21 4v5:5 4v4:110 noG:3 4v3:2 5v3:5 5v4:4
+        +0s penalty home MIN 2
+        +5s penalty away MIN 2
+      +118s penalty away MIN 2
+  game 2023020179 second 884, 2-min call drawn by home, 8 s of power play in its window
+     ice: 5v5:21 5v4:8 5v5:121
+       -82s goal home
+        +0s penalty away MIN 2
+        +8s goal home
+  game 2023020190 second 344, 2-min call drawn by home, 3 s of power play in its window
+     ice: 5v5:21 5v4:3 5v5:126
+        +0s penalty away MIN 2
+        +3s goal home
+       +87s goal away
+  game 2023020197 second 3206, 2-min call drawn by away, 2 s of power play in its window
+     ice: 5v5:21 4v5:2 5v5:127
+        +0s penalty home MIN 2
+        +2s goal away
+  game 2023020212 second 3169, 2-min call drawn by away, 9 s of power play in its window
+     ice: 5v5:21 4v5:9 5v5:120
+        +0s penalty home MIN 2
+        +9s goal away
+  game 2023020220 second 2265, 2-min call drawn by away, 3 s of power play in its window
+     ice: 5v5:21 4v5:3 4v4:117 5v4:3 5v5:6
+        +0s penalty home MIN 2
+        +3s penalty away MIN 2
+  game 2023020223 second 50, 2-min call drawn by away, 7 s of power play in its window
+     ice: 5v5:21 4v5:7 5v5:122
+        +0s penalty home MIN 2
+        +7s goal away
+  game 2023020227 second 1794, 2-min call drawn by away, 3 s of power play in its window
+     ice: 5v5:21 4v5:3 4v4:117 5v4:3 5v5:6
+        +0s penalty home MIN 2
+        +3s penalty away MIN 2
+  game 2023020248 second 2500, 2-min call drawn by away, 8 s of power play in its window
+     ice: 5v5:21 4v5:8 5v5:88 5v4:33
+        +0s penalty home MIN 2
+        +8s goal away
+       +96s penalty away MIN 2
+  game 2023020260 second 1674, 2-min call drawn by home, 7 s of power play in its window
+     ice: 5v5:21 5v4:7 4v4:113 4v5:7 5v5:2
+        +0s penalty away MIN 2
+        +7s penalty home MIN 2
+       +13s goal away
+  game 2023020267 second 758, 2-min call drawn by away, 5 s of power play in its window
+     ice: 5v5:21 4v5:5 5v5:124
+        +0s penalty home MIN 2
+        +5s goal away
+  game 2023020268 second 1265, 2-min call drawn by home, 6 s of power play in its window
+     ice: 5v5:21 5v4:6 5v5:123
+        +0s penalty away MIN 2
+        +6s goal home
+  game 2023020277 second 691, 2-min call drawn by away, 9 s of power play in its window
+     ice: 5v5:21 4v5:9 5v5:120
+        +0s penalty home MIN 2
+        +9s goal away
+  game 2023020279 second 1028, 2-min call drawn by away, 5 s of power play in its window
+     ice: 5v5:21 4v5:5 5v5:124
+        +0s penalty home MIN 2
+        +5s goal away
+  game 2023020290 second 1248, 2-min call drawn by home, 5 s of power play in its window
+     ice: 5v5:21 5v4:5 5v5:124
+        +0s penalty away MIN 2
+        +5s goal home
+       +61s goal away
+  game 2023020293 second 2702, 2-min call drawn by away, 6 s of power play in its window
+     ice: 5v5:6 noG:15 4v5:6 5v5:123
+       -50s goal home
+        +0s penalty home MIN 2
+        +6s goal away
+  game 2023020300 second 1946, 2-min call drawn by home, 4 s of power play in its window
+     ice: 5v5:2 noG:19 5v4:4 5v5:125
+        +0s penalty away MIN 2
+        +4s goal home
+  game 2023020303 second 2082, 2-min call drawn by home, 3 s of power play in its window
+     ice: 5v5:21 5v4:3 5v5:126
+        +0s penalty away MIN 2
+        +3s goal home
+        +3s penalty away GAM 10
+  game 2023020319 second 3064, 2-min call drawn by away, 6 s of power play in its window
+     ice: 5v5:21 4v5:6 5v5:123
+       -36s goal away
+        +0s penalty home MIN 2
+        +6s goal away
+  game 2023020322 second 2881, 2-min call drawn by home, 7 s of power play in its window
+     ice: 4v5:3 5v5:18 5v4:7 5v5:122
+        +0s penalty away MIN 2
+        +7s goal home
+  game 2023020343 second 1571, 2-min call drawn by home, 3 s of power play in its window
+     ice: 5v5:21 5v4:3 4v4:117 4v5:3 5v5:6
+        +0s penalty away MIN 2
+        +3s penalty home MIN 2
+       +56s goal away
+  game 2023020348 second 296, 2-min call drawn by home, 6 s of power play in its window
+     ice: 5v5:21 5v4:6 5v5:35 noG:19 4v5:69
+        +0s penalty away MIN 2
+        +6s goal home
+       +60s penalty home MIN 2
+  game 2023020354 second 660, 2-min call drawn by away, 8 s of power play in its window
+     ice: 5v5:21 4v5:8 5v5:121
+        +0s penalty home MIN 2
+        +8s goal away
+  game 2023020358 second 1743, 2-min call drawn by away, 8 s of power play in its window
+     ice: 4v5:8 5v5:13 4v5:8 5v5:121
+       -95s goal home
+       -11s goal away
+        +0s penalty home MIN 2
+        +8s goal away
+
+  DROPPED (ice from 20 s before the call, home v away: seconds; then goals and calls, seconds from the call)
+  game 2025020603 second 1297, 5-min call drawn by home, 174 s of power play in its window
+     ice: 5v5:17 noG:4 4v4:6 4v3:114 5v3:6 5v4:48 4v4:120 5v4:6 5v5:9
+        +0s penalty home MIN 2
+        +0s penalty away MAJ 5
+        +0s penalty away GAM 10
+        +6s penalty away MIN 2
+
+2. THE CASE A FIX (net first, then join a player's leftover two minors), new rule both times
+  Seconds whose output changes: 273
+  Seconds where the counted power plays change: 250
+    counted away 4 -> away 2: 124
+    counted home 4 -> home 2: 122
+    counted nothing -> home 2: 2
+    counted away 2 -> away 2, away 2: 1
+    counted away 4 -> away 2, away 2: 1
+  Counted power plays by length (2 / 4 / 5 min):
+    new1  21,239 / 634 / 48  (total 21,921)
+    new2  21,490 / 387 / 48  (total 21,925)
+  Counted power plays by the penalized team's strength before the call (even / pp / short-handed):
+    new1  19,728 / 1,491 / 702
+    new2  19,733 / 1,487 / 705
+  e.g. game 2023020005 second 2653: [('away', 4)] -> [('away', 2)]
+       ice from 3 s before: 5v5:4 4v5:12 5v5:287
+  e.g. game 2023020023 second 2931: [('away', 4)] -> [('away', 2)]
+       ice from 3 s before: 5v5:4 4v5:48 5v5:251
+  e.g. game 2023020031 second 2531: [('away', 4)] -> [('away', 2)]
+       ice from 3 s before: 5v5:4 4v5:120 5v5:114 5v4:11 5v5:54
+  e.g. game 2023020041 second 3248: [('away', 4)] -> [('away', 2)]
+       ice from 3 s before: 5v4:4 4v4:67 4v5:53 5v5:128 noG:51
+  e.g. game 2023020050 second 2386: [('home', 4)] -> [('home', 2)]
+       ice from 3 s before: 4v5:4 4v4:82 5v4:38 5v5:179
+  e.g. game 2023020051 second 3153: [('home', 4)] -> [('home', 2)]
+       ice from 3 s before: 5v5:4 5v4:120 5v5:179
