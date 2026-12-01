@@ -14,7 +14,7 @@ pushes. Commit hashes point to the details.
   rule recorded in CLAUDE.md. Explanations of the side-by-side next. (`1b2c424`)
 - PC: side-by-side explained (read-only, scratch): two rule gaps with proposed fixes
   (stale "before" when the goalie is out across the window; a major vs a minor on
-  the other team at one second), waiting on the owner; recorded in CLAUDE.md. (`HASH`)
+  the other team at one second), waiting on the owner; recorded in CLAUDE.md. (`81dc430`)
 
 ## 2026-11-25
 
