@@ -11,7 +11,7 @@ pushes. Commit hashes point to the details.
   `diagnostics/sim_pp_rule_old.py`; side-by-side in `diagnostics/check_sim_counting.py`
   and `results/checks/sim_counting.txt` (201 / 3 / 1 vs predicted ~207 / ~0 / ~0, plus
   354 with 1-9 s). Owner's three additions, the leftover-job plan and the selection.json
-  rule recorded in CLAUDE.md. Explanations of the side-by-side next. (`HASH`)
+  rule recorded in CLAUDE.md. Explanations of the side-by-side next. (`1b2c424`)
 
 ## 2026-11-25
 
