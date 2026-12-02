@@ -15,7 +15,7 @@ pushes. Commit hashes point to the details.
   `sim/engine.py`; `docs/SIMULATOR.md` notes them. Tests: new
   `tests/test_sim_counting.py` (in CI), 3 engine tests; all three sim scripts pass.
   `check_sim_counting.py` gained section 3 (the rule as it stands); section 1 noted
-  (new1 now has F1/F2). Waiting on the go for step 5.
+  (new1 now has F1/F2). Waiting on the go for step 5. (`2befe5b`)
 
 ## 2026-12-01
 
