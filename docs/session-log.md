@@ -3,6 +3,20 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-02
+
+- PC: simulator review step 4 done. F1 (offset minors in `serve()`'s box for 2 min,
+  every later check) and F2 (a call's own check has it and its same-second calls) in
+  `sim/data.py`; F3 not made (owner). Rerun close to the prediction: 1b list 204 of
+  207, majors 24 of 25, minors 0, all 3 with no power play counted, 4 lost calls back,
+  dropped vs old only the 4 expected, 2.789 a team-game; one call nobody predicted
+  (2024021241 s3421, right on the ice). 8 checks land after a later call (1 counted,
+  no fix). Call rates by the penalized team's strength in `sim/ratings.py` and
+  `sim/engine.py`; `docs/SIMULATOR.md` notes them. Tests: new
+  `tests/test_sim_counting.py` (in CI), 3 engine tests; all three sim scripts pass.
+  `check_sim_counting.py` gained section 3 (the rule as it stands); section 1 noted
+  (new1 now has F1/F2). Waiting on the go for step 5.
+
 ## 2026-12-01
 
 - PC: simulator review step 4, work in progress from 2026-11-30 (cut off before a

@@ -4,8 +4,12 @@ Every rating is a ratio to the league: 1.10 means 10% more than an average team.
 
 League numbers (`league`): from the last LEAGUE_WINDOW regular-season games played before
 the game's date (one season's worth, rolling). They give the league's xG per second at
-each strength, power plays drawn per second of game, the mix of 2/4/5-minute power
-plays, and the home multipliers. Home ice: hxg = sqrt(home xG rate / away xG rate) over
+each strength, the penalty-call rates, the mix of 2/4/5-minute power plays, and the home
+multipliers. Call rates depend on the penalized team's strength (CALL_CATS: even, on the
+power play, short-handed): counted power plays against teams at that strength just
+before the call (sim.data.power_plays() reads it) per second teams spent at it (shift
+charts, both goalies in). Teams call far less often when already short-handed, so one
+rate for every strength makes too many 5-on-3s and 4-on-4s (review 1a). Home ice: hxg = sqrt(home xG rate / away xG rate) over
 every strength second, the same for power plays drawn (hpp). The home team's rates get
 x h and the away team's / h, so the league average stays where it is. The shootout home
 win rate comes from every shootout in earlier seasons.
@@ -15,6 +19,9 @@ done in the same time:
     att5  xG for at 5-on-5            def5  xG against at 5-on-5
     pp    xG for on the power play    pk    xG against shorthanded
     draw  power plays drawn           give  power plays given up
+  (an average team's power plays drawn / given up in a game: its seconds at each of
+  the penalized team's strengths x that strength's call rate, so the ratings and the
+  engine count calls the same way)
 - Recent games count more: before each new game, a team's totals are multiplied by
   0.5 ** (1 / H), so a game's weight halves every H of the team's games.
 - Off-season pull: at a team's first game of a new season, its "what it did" totals move
@@ -32,7 +39,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from sim.data import MIRROR, PP_STATES, S_IDX, SH_STATES, STATES
+from sim.data import CATS as CALL_CATS
+from sim.data import EVEN_STATES, MIRROR, PP_STATES, S_IDX, SH_STATES, STATES
 
 LEAGUE_WINDOW = 1312
 CATS = ["att5", "def5", "pp", "pk", "draw", "give"]
@@ -53,8 +61,8 @@ def league(d):
     toi = d["toi"].sum(axis=1)                  # both teams, own view, [n, S]
     xgf = d["xgf"].sum(axis=1)
     rate = window_sum(xgf) / np.maximum(window_sum(toi), 1)          # xG per second, [n, S]
-    team_secs = window_sum(2 * d["length"])
-    pp_rate = window_sum(d["ppd"].sum(axis=(1, 2))) / np.maximum(team_secs, 1)
+    secs = strength_secs(d["toi"]).sum(axis=1)                       # [n, 3]: even, pp, sh
+    call_rate = window_sum(d["ppd_cat"].sum(axis=1)) / np.maximum(window_sum(secs), 1)
     mix = window_sum(d["ppd"].sum(axis=1))
     mix = mix / np.maximum(mix.sum(axis=1, keepdims=True), 1)
     hx = window_sum(d["xgf"][:, 0].sum(axis=1)) / np.maximum(window_sum(d["toi"][:, 0].sum(axis=1)), 1)
@@ -66,7 +74,7 @@ def league(d):
     ng = np.maximum(first_same - lo, 1)
     xg5 = window_sum(toi[:, I5]) / 2 / ng * rate[:, I5]
     xg_pp = (window_sum(toi[:, PP_STATES]) / 2 / ng[:, None] * rate[:, PP_STATES]).sum(axis=1)
-    pps = pp_rate * window_sum(d["length"]) / ng
+    pps = window_sum(d["ppd"].sum(axis=(1, 2))) / 2 / ng
     e1 = np.stack([xg5, xg5, xg_pp, xg_pp, pps, pps], axis=1)
     # shootout home-win rate from earlier seasons
     so_rate = np.full(n, np.nan)
@@ -74,8 +82,14 @@ def league(d):
         m = (d["season"] < s) & d["went_so"]
         if m.any():
             so_rate[d["season"] == s] = d["home_won"][m].mean()
-    return dict(rate=rate, pp_rate=pp_rate, mix=mix, hxg=hxg, hpp=hpp, e1=e1, so=so_rate,
+    return dict(rate=rate, call_rate=call_rate, mix=mix, hxg=hxg, hpp=hpp, e1=e1, so=so_rate,
                 n_window=first_same - lo)
+
+
+def strength_secs(toi):
+    """Seconds at even strength, on the power play and short-handed, own view: [..., 3]."""
+    return np.stack([toi[..., EVEN_STATES].sum(axis=-1), toi[..., PP_STATES].sum(axis=-1),
+                     toi[..., SH_STATES].sum(axis=-1)], axis=-1)
 
 
 def contributions(d, lg):
@@ -84,6 +98,7 @@ def contributions(d, lg):
     did = np.zeros((n, 2, 6))
     avg = np.zeros((n, 2, 6))
     rate = lg["rate"]
+    secs = strength_secs(d["toi"])                          # [n, 2, 3], own view
     for side in (0, 1):
         other = 1 - side
         toi = d["toi"][:, side]
@@ -98,9 +113,9 @@ def contributions(d, lg):
         mir_rate = rate[:, [MIRROR[s] for s in SH_STATES]]                # opponent's PP rate
         avg[:, side, 3] = (toi[:, SH_STATES] * mir_rate).sum(axis=1)
         did[:, side, 4] = d["ppd"][:, side].sum(axis=1)
-        avg[:, side, 4] = d["length"] * lg["pp_rate"]
+        avg[:, side, 4] = (secs[:, side][:, [0, 2, 1]] * lg["call_rate"]).sum(axis=1)  # other's view
         did[:, side, 5] = d["ppd"][:, other].sum(axis=1)
-        avg[:, side, 5] = d["length"] * lg["pp_rate"]
+        avg[:, side, 5] = (secs[:, side] * lg["call_rate"]).sum(axis=1)
     return did, avg
 
 
@@ -154,7 +169,8 @@ def game_rates(r, lg):
     """Per-second rates for the engine, from home's point of view.
 
     Returns xg_home[n, 3, 3], xg_away[n, 3, 3] indexed by (home penalties, away
-    penalties) in the box (0-2), the power-play draw rates [n, 2], the 3-on-3 overtime
+    penalties) in the box (0-2), the power-play draw rates [n, 2, 3] by the penalized
+    team's strength (CALL_CATS), the 3-on-3 overtime
     rates [n, 2], the power-play length mix [n, 3] and the shootout home-win rate [n].
     """
     n = r.shape[0]
@@ -178,8 +194,9 @@ def game_rates(r, lg):
                 xa = rate[:, s_a] * a[:, 2] * h[:, 3]
             xg_home[:, nh, na] = xh * hxg
             xg_away[:, nh, na] = xa / hxg
-    draw = np.stack([lg["pp_rate"] * h[:, 4] * a[:, 5] * hpp,
-                     lg["pp_rate"] * a[:, 4] * h[:, 5] / hpp], axis=1)
+    cr = lg["call_rate"]                                    # [n, 3]
+    draw = np.stack([cr * (h[:, 4] * a[:, 5] * hpp)[:, None],
+                     cr * (a[:, 4] * h[:, 5] / hpp)[:, None]], axis=1)
     i3 = S_IDX["3v3"]
     ot = np.stack([rate[:, i3] * h[:, 0] * a[:, 1] * hxg,
                    rate[:, i3] * a[:, 0] * h[:, 1] / hxg], axis=1)

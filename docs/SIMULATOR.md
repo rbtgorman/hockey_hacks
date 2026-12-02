@@ -54,7 +54,13 @@ Everything comes from games played **before** the game's date, regular season on
 
 **Simulating a game** (10,000 times per game):
 
-1. Three 20-minute periods. Both teams draw power plays at their matchup rates. A minor
+1. Three 20-minute periods. Both teams draw power plays at their matchup rates. The
+   league's call rate depends on the penalized team's strength (even, on the power play,
+   short-handed), from the same rolling window as the other league numbers: teams get
+   called far less when they're already a player down (review 1a: about 1.08, 0.76 and
+   0.35 x the overall rate), and one rate for every strength made too many 5-on-3s and
+   4-on-4s. A team's "average team" power plays drawn and given up in a game use the
+   same three rates, so the ratings and the engine count calls the same way. A minor
    lasts 2 minutes and ends early on a power-play goal; a double minor lasts 4 (two
    2-minute halves, and a goal ends only the half it's in); a major lasts 5 and doesn't
    end on a goal. Overlapping power plays give 5-on-3 or 4-on-4, at league goal rates

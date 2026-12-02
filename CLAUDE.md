@@ -75,28 +75,47 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-01, end of day (v1.4.1 live; simulator v0 step 1 built, step 2 in progress,
-nothing frozen; review 1a decided, 1b checked and its counting rule OK'd 2026-11-25; step 4
-in progress: fixes A and B committed as work in progress, F1-F3 decided, not made yet;
-see Waiting on the owner and Next up 1).
+Updated 2026-12-02 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
+frozen; review steps 1a, 1b and 4 done; waiting on the owner's go for step 5, the cache
+rebuild; see Next up 1).
 
-- **Simulator review step 4, work in progress** (written 2026-11-30, committed
-  2026-12-01; nothing uses it until the cache is rebuilt in step 5). `sim/data.py`:
-  `serve()` (when each counted power play runs: two in the box at most, a third waits
-  for a spot; goals end minors by the engine's rule), `power_plays()` with the new
-  counting rule, the case A fix (`join_first=False` nets first; `True` keeps the old
-  order for the side-by-side), counts by the penalized team's strength (`ppd_cat`),
-  goal seconds from the database. Old rule frozen in `diagnostics/sim_pp_rule_old.py`
-  (`check_sim_scrums.py` now uses it, so its results stay as committed). Side-by-side:
-  `diagnostics/check_sim_counting.py`, `results/checks/sim_counting.txt`. Section 1
-  (counting rule only, old netting): 201 newly counted with 10+ s of real power play
-  (197 of the 1b list's kinds 1-7, 4 not alone at their second; predicted about 207),
-  3 with none (predicted about 0), 1 dropped (predicted about 0), plus 354 with 1-9 s.
-  Section 2 (case A fix): counted power plays change at 250 seconds; 2/4/5-min totals
-  21,239 / 634 / 48 -> 21,490 / 387 / 48. Not done yet: the explanations the owner
-  asked for (Next up 1), the tests, the call rates by strength in the engine and
-  ratings. The engine drops a third penalty when two are in the box; `serve()` queues
-  it (owner: leave the engine; count the calls and minutes it affects in step 5).
+- **Simulator review step 4 done** (2026-12-02; nothing uses it until the cache is
+  rebuilt in step 5). `sim/data.py`: `serve()` (when each counted power play runs: two
+  in the box at most, a third waits for a spot; goals end minors by the engine's rule;
+  minors that offset a major sit in the box for 2 minutes, count when deciding who has
+  fewer players serving, never take a spot, never end on a goal), `power_plays()` with
+  the new counting rule, the case A fix (`join_first=False` nets first), fix A in
+  general form ("without" adjusts for every counted power play starting or ending from
+  the second "before" was read), fix B (a major vs a minor at one second: the major
+  counts, the minor offsets its first 2 minutes), F1 (offset minors in `serve()` for
+  every later check), F2 (a call's own check has the call and its same-second calls in
+  `serve()`; its own time in the box stays out of the adjustment), counts by the
+  penalized team's strength (`ppd_cat`); events carry a 6th field, "check landed after
+  a later call". `sim/ratings.py`: `call_rate` [n, 3] (even, power play, short-handed:
+  counted calls against teams at that strength per second at it, same rolling window)
+  replaces `pp_rate`; draw / give "average team" counts use the same three rates
+  (`strength_secs()`); `game_rates()` gives `draw` [n, 2, 3]. `sim/engine.py` picks the
+  rate by the penalized team's strength from who's in the box. Old rule frozen in
+  `diagnostics/sim_pp_rule_old.py`. Side-by-side `diagnostics/check_sim_counting.py`,
+  `results/checks/sim_counting.txt`; section 3 is the rule as it stands: review 1b's
+  list 204 of 207 (left: 2023020805 and 2024020272, shift chart; 2024020275, kind 2),
+  major vs minor 25 seconds, major counted 24 (2023020063 s3600 at the horn), minor 0;
+  dropped vs old by second and team only 2023020041 s2400, 2023020188 s1844,
+  2023020291 s1713, 2023020727 (F3 no); 2.789 power plays per team-game (old 2.714;
+  regulation 2.768); 8 checks land after a later call (1 counted, none changed by
+  F1/F2, no fix). Against 6a92833, 5 calls moved, all now counted: the 4 predicted
+  (2023020291 s1825, 2023020012, 2023020268, 2025020303) plus 2024021241 s3421 (a call
+  against away while away was itself on a power play; home's 5-on-3 goal ends away's
+  first minor once the call is in `serve()`; 4-on-4 on the ice, right). Section 1
+  (old netting) now has F1/F2 too, so it double-counts seconds both teams have calls
+  left (note in the file); the Dec 1 run is at `1b2c424`. Tests (scripts, all pass,
+  all in CI): `tests/test_sim_counting.py` (new, made-up games: every 1b kind, the
+  three uncounted cases, goalie out across the window, case A, major vs minor, F1, F2;
+  the F1/F2 ones fail on 6a92833), `tests/test_sim_engine.py` (+3: call rates by
+  strength), `tests/test_sim_ratings.py` (leak test covers `call_rate`). The engine
+  still drops a third penalty when two are in the box; `serve()` queues it (owner:
+  leave it; count the calls and minutes in step 5). The cache in `sim/cache/` is the
+  2026-11-17 build (no `ppd_cat`, checked), so `sim.pick` needs step 5's rebuild before it runs.
 
 - **Audit fixes done, all 3 groups** (group 3 on 2026-11-17, docs and loose ends).
   `docs/DATA_PIPELINE.md` section 5 marks every gap fixed, checked or left for later,
@@ -332,44 +351,9 @@ see Waiting on the owner and Next up 1).
 
 ## Waiting on the owner
 
-- Step 4: explanations of the side-by-side done 2026-12-01 (scratch, read-only; no
-  change to `sim/data.py`). Two rule gaps found, fixes proposed, waiting on the owner:
-  (A) stale "before": when the 15-s window has no second with both goalies in
-  (delayed penalty, goalie pulled) the fallback reads an earlier second, from before
-  the team's own earlier power play ran out; proposed: "without the call" adds +1 for
-  each counted power play against the team that ended after the second "before" was
-  read (not only from the call on). Explains 9 of the 13 of the ~207 still uncounted.
-  (B) a major on one team vs a minor on the other at one second: each call cancels the
-  other's edge drop (ice: 2 min 4-on-4 then 3 min of power play); 25 such seconds,
-  the major counted in 2 (old rule 3; the 1 dropped call, 2025020603, is one); proposed:
-  "without the call" adds +1 for each call left against the other team at that second,
-  so both calls count. Also explains 2024020549 s1304. Other findings: the 3 counted
-  with no power play are right (a call against a team on its own power play, or as its
-  earlier penalty ends: 4-on-4); the 354 are 288 even-strength calls with a power-play
-  goal 2-9 s later, 48 with another call soon after, 14 goalie out, 4 in OT; power
-  plays per team-game 2.714 -> 2.785 (regulation 2.694 -> 2.764); the 4 non-plain case
-  A changes all match the ice. **Owner's decisions (2026-12-01):** A in general form
-  ("without" = "before" adjusted for every counted power play, either team, starting
-  or ending from the second "before" was read to the check: +1 own ending / other
-  starting, -1 the reverse); B = count only the major, the minor offsets its first 2
-  minutes and is on the ice then (+1 for the major's check). Both made in `sim/data.py`
-  (work in progress, committed 2026-12-01). Rerun vs the owner's prediction NOT close,
-  stopped: 1b list 203 of 207 (predicted 204), majors 24 of 25 (predicted ~22), minors
-  0, but 4 dropped vs old (predicted 0; 2025020603 is back) and 2023020012 lost.
-  Traced (scratch): (F1) an offset minor only enters the major's own check, so a later
-  call while it runs out loses it (2023020291 s1825); proposed: offset minors are box
-  entries in `serve()` for every later check, never counted. (F2) `serve()` leaves out
-  the call being checked, so a goal by the penalized team after its call looks like a
-  power-play goal and ends the other team's minor early (ice shows 4-on-4 going on):
-  2023020012, 2023020268, 2025020303; proposed: include the call (and its same-second
-  calls) in `serve()` for its own check, leaving its own span out of the adjustment.
-  (F3) a goal by the penalized team at its own call's second (own goal into the empty
-  net during the delayed penalty), 2023020727: proposed: order it after the call;
-  owner to decide. Left as they are: 2023020041 (the ice ends the earlier minor 43 s
-  before its 2 minutes, no goal) and 2023020188 (5+2 on one player, case B in "What v0
-  leaves out"; the old rule only counted the 2 by crediting the other team's return).
-  **Owner decided F1-F3 (2026-12-01, end of day); nothing made yet, starts next
-  session:** F1 yes, F2 yes, F3 no (details and the plan in Next up 1, "Next session").
+- The go on step 5 (rebuild the cache once, rerun `diagnostics/check_sim_pp_time.py`,
+  what's left of the 0.37-min gap, the three call rates next to 1.08 / 0.76 / 0.35,
+  and the third-penalty-waits count).
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
@@ -411,48 +395,10 @@ see Waiting on the owner and Next up 1).
    counting does to power plays per team-game (2.69 now); the other 2 of the 250 case
    A changes (totals need +251 two-minute, -247 four-minute). A bug in the rule: say
    the fix before changing anything. Then wait for the go on the tests and the call
-   rates. (Done 2026-12-01; then A and B made, rerun not close, gaps F1-F3 traced, see
-   Waiting on the owner.) **Next session (owner's decisions, 2026-12-01):**
-   - F1 yes: offset minors go into `serve()` as players in the box for their 2 minutes,
-     for every later check, never counted as power plays. They count when `serve()`
-     decides who has fewer players in the box, but a goal never ends one (coincidental
-     penalties don't make either side short-handed).
-   - F2 yes: for a call's own check, `serve()` includes it and the other calls at that
-     second (offset minors too), leaving its own time in the box out of the
-     adjustment. A goal at a call's second still comes before the call, as now.
-   - F3 no: putting the penalized team's goal after its own call would also flip a
-     penalty given to the scoring team at the stoppage after its goal (scrum,
-     unsportsmanlike), where the goal really came first. 2023020727 stays as it is,
-     with 2023020041 and the 2 shift-chart problems.
-   - Sim tests are scripts, not pytest (`pytest` ran none on 2026-12-01): run
-     `.venv/bin/python tests/test_sim_engine.py` and
-     `.venv/bin/python tests/test_sim_ratings.py` after the fixes, as CI does, and
-     report the result.
-   - Then rerun `diagnostics/check_sim_counting.py` (so `results/checks/sim_counting.txt`
-     matches the code) and show it against the prediction: of the ~207, 204 counted
-     and 3 left (2 shift-chart problems, the misfiled one); majors at a major-vs-minor
-     second 24 of 25 (2023020063 s3600 at the horn stays out), minors never; all 3
-     with no power play counted (2023020012 back); of the 8 lost against the draft, 4
-     back (2023020291 s1825, 2023020012, 2023020268, 2025020303) and 4 still lost
-     (2023020291 s1713, 2023020188 s1844, 2023020727, 2023020041 s2400); dropped
-     against the old rule only calls from those last 4; power plays per team-game
-     about 2.788. List anything else that moves. Also count checks that land after a
-     later call (goalie out moves the check past the next call, which isn't in
-     `serve()` yet): the count and what it does to those calls, no fix.
-   - Close: go on with the rest of step 4 (tests, call rates by strength in engine and
-     ratings), commit, report, wait for the go on step 5. Not close: stop and show.
-   - Tests on top of those already planned: an offset minor running out during a later
-     call's check (the later call counts); a call against a team on its own power play
-     followed by its own goal at 4-on-4 (the call counts, the other team's minor keeps
-     running). Already planned: one per kind the rule now catches (goal at the call's
-     second, goal 1-10 s after, earlier power play runs out, goalie pulled, shift chart
-     early, waiting for a box spot, another call soon after); the two that must stay
-     uncounted (a call that changes nothing; the same call right after the team's own
-     power play ends); case A (2+2 vs 2 = one 2-min; 2+2 alone = one 4-min); a delayed
-     penalty with the goalie pulled across the whole window after the team's earlier
-     power play ran out (counts); a call that changes nothing made a few seconds
-     before the other team's penalty runs out (uncounted); a major vs a minor at one
-     second (the major counts once, the minor doesn't).
+   rates. (Done 2026-12-01; then A and B made, rerun not close, gaps F1-F3 traced.)
+   Then F1 yes, F2 yes, F3 no (owner, 2026-12-01).
+   **Step 4 done 2026-12-02** (see Where things stand): F1, F2, the tests, the call
+   rates by strength in ratings and engine; rerun close to the prediction.
    **Step 5 also:** the cache sim.pick reads is
    `load(HISTORY + BUILD, refresh=True)` (2022-23 to 2025-26; files are named by
    their seasons, so rebuild exactly that list); say how many calls and minutes the
