@@ -3,7 +3,8 @@
 Regulation, 3 x 20 minutes, one simulated game at a time but thousands side by side:
 - Four things can happen at any moment, each at its own steady rate: a home goal, an away
   goal, the home team draws a power play, the away team draws one. The rates depend on
-  who's in the box (sim.ratings.game_rates). The wait until the next one is random
+  who's in the box (sim.ratings.game_rates): goal rates on the strength, and the rate of
+  calls against a team on its strength (even, on the power play, short-handed). The wait until the next one is random
   (exponential), the standard way to simulate things that happen at a steady rate.
 - A power play is 2, 4 or 5 minutes, drawn from the league mix. A team can have at most
   two players in the box (a third call in the simulation is dropped; it's rare).
@@ -79,7 +80,7 @@ def _simulate_chunk(rates, games, n_sims, seed, track_time):
     gi = np.repeat(np.arange(G), n_sims)
     xh = rates["xg_home"][games].reshape(G, 9)
     xa = rates["xg_away"][games].reshape(G, 9)
-    dh, da = rates["draw"][games, 0], rates["draw"][games, 1]
+    dh, da = rates["draw"][games, 0], rates["draw"][games, 1]      # [G, 3]: penalized team's strength
     mix_cum = np.cumsum(rates["mix"][games], axis=1)
 
     t = np.zeros(M)
@@ -93,7 +94,10 @@ def _simulate_chunk(rates, games, n_sims, seed, track_time):
         n_box = (rem[live] > 0).sum(axis=2)          # [m, 2]
         k = n_box[:, 0] * 3 + n_box[:, 1]
         g = gi[live]
-        rh, ra, ph, pa = xh[g, k], xa[g, k], dh[g], da[g]
+        nh, na = n_box[:, 0], n_box[:, 1]
+        cat_a = np.where(na == nh, 0, np.where(na < nh, 1, 2))     # away: even, power play, short-handed
+        cat_h = np.where(nh == na, 0, np.where(nh < na, 1, 2))
+        rh, ra, ph, pa = xh[g, k], xa[g, k], dh[g, cat_a], da[g, cat_h]
         total = rh + ra + ph + pa
         with np.errstate(divide="ignore"):
             wait = rng.exponential(1.0, live.size) / total     # inf if nothing can happen

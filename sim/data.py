@@ -53,12 +53,16 @@ BEFORE_WINDOW = 15                                          # seconds read for "
 CATS = ["even", "pp", "sh"]                                 # penalized team's strength
 
 
-def serve(calls, goals, teams):
+def serve(calls, goals, teams, offsets=()):
     """When each counted power play really runs on the ice: [(start, end)] per call.
 
     calls: (second, penalized team, minutes), in time order. goals: (second, scoring
-    team), in time order, shootout goals left out. The box works as in the NHL, with
-    sim.engine's goal rules (engine._end_one_minor):
+    team), in time order, shootout goals left out. offsets: (second, team), minors that
+    offset an opponent's major (power_plays() step 1): each is a player in the box from
+    its second for exactly 2 minutes. It counts when deciding which team has fewer
+    players serving, but it never takes one of the two spots, never makes a call wait,
+    and a goal never ends it (coincidental penalties leave neither side short-handed).
+    The box works as in the NHL, with sim.engine's goal rules (engine._end_one_minor):
     - a team has at most two players serving at once; a third penalty starts when a
       spot frees up;
     - a goal by the team with more skaters (fewer of its players serving) ends the
@@ -119,7 +123,8 @@ def serve(calls, goals, teams):
         if scorer not in teams:
             continue
         other = teams[1] if scorer == teams[0] else teams[0]
-        if len(active[scorer]) >= len(active[other]):
+        off = {tm: sum(1 for s, tm2 in offsets if tm2 == tm and s < t < s + 60 * MINOR_LEN) for tm in teams}
+        if len(active[scorer]) + off[scorer] >= len(active[other]) + off[other]:
             continue                                     # even or short-handed: ends nothing
         elig = [i for i in active[other] if calls[i][2] != MAJOR_LEN]
         if not elig:
@@ -183,7 +188,7 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
     team's strength just before the call (CATS: even, on a power play, short-handed);
     unconfirmed is the number of calls left after netting that didn't count. If `events`
     is a list, each call left after netting is appended as (second, team that drew it,
-    minutes, counted?, penalized team's strength).
+    minutes, counted?, penalized team's strength, check landed after a later call?).
 
     pens: (second, penalized team, minutes, player); goals: (second, scoring team), no
     shootout goals. A power play is a penalty that leaves one side short-handed:
@@ -205,9 +210,15 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
        - "Without the call": "before", adjusted for every counted power play (either
          team) that started or ended from the second "before" was read up to the check
          (serve(): engine goal rules, two in the box at most): +1 for one against this
-         team ending or one against the other team starting, -1 for the reverse. A minor
-         that offset this team's major (step 1) counts as the other team's, on the ice
-         from the call for 2 minutes.
+         team ending or one against the other team starting, -1 for the reverse. For the
+         call's own check, serve() also has the call itself and every other call left at
+         its second (either team), so a goal by the penalized team after its call is a
+         short-handed goal and ends nothing; the call's own time in the box (this team's
+         calls at this second) stays out of the adjustment, the other team's calls at
+         that second are in it. Minors that offset a major (step 1), at this second or
+         earlier, are in serve()'s box for their 2 minutes and in the adjustment the
+         same way (+1 for one against this team ending, and so on); they never count as
+         power plays.
        - The check: CONFIRM_AFTER seconds after the call; or, if a goal by the drawing
          team or another call comes sooner, the second before it (at least 1 s after
          the call). If the team already has two players serving, all of that is counted
@@ -231,11 +242,15 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
     edge = {home: h_sk.astype(int) - a_sk, away: a_sk.astype(int) - h_sk}
     ok_idx = np.flatnonzero(ok)
     counted = []                                             # (second, penalized team, minutes)
+    offsets = []                                             # (second, team): offset minors
     for n_sec, t in enumerate(call_secs):
         left, offset = _net(by_sec[t], home, away, join_first)
+        offsets += [(t, tm) for tm in (home, away) for _ in range(offset[tm])]
         if not left[home] and not left[away]:
             continue
-        served = serve(counted, goals, (home, away))
+        here = [(t, tm, L) for tm in (home, away) for L in sorted(left[tm], reverse=True)]
+        served_all = serve(counted + here, goals, (home, away), offsets)
+        served, served_here = served_all[:len(counted)], served_all[len(counted):]
         ended = [e for (s, e) in served if e < t]
         prev_call = call_secs[n_sec - 1] if n_sec else -1
         w0 = max(t - BEFORE_WINDOW, prev_call + 1, (max(ended) + 1) if ended else 0, 0)
@@ -244,7 +259,7 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
             if not left[team]:
                 continue
             lens = sorted(left[team], reverse=True)
-            n_pp, cat = 0, None
+            n_pp, cat, late = 0, None, False
             win = ok_idx[(ok_idx >= w0) & (ok_idx <= tt)]
             if win.size == 0:
                 i = np.searchsorted(ok_idx, tt, side="right") - 1
@@ -264,9 +279,11 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
                 if c < T and not ok[c]:
                     j = ok_idx[(ok_idx > c) & (ok_idx <= wend)]
                     c = int(j[0]) if j.size else T
+                late = c < T and any(t < s <= c for s in call_secs)
                 if c < T:
                     spans = [(s, e, 1 if c2[1] == team else -1) for (s, e), c2 in zip(served, counted)]
-                    spans += [(t, t + 60 * MINOR_LEN, -1)] * offset[other]
+                    spans += [(s, e, -1) for (s, e), c2 in zip(served_here, here) if c2[1] == other]
+                    spans += [(s, s + 60 * MINOR_LEN, 1 if tm == team else -1) for s, tm in offsets]
                     without = before
                     for s, e, sgn in spans:                   # sgn +1: against this team
                         without += sgn * ((b <= e < c) - (b <= s < c))
@@ -278,7 +295,7 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
                     by_strength[other][cat] += 1
                     counted.append((t, team, L))
                 if events is not None:
-                    events.append((t, other, L, r < n_pp, CATS[cat] if cat is not None else None))
+                    events.append((t, other, L, r < n_pp, CATS[cat] if cat is not None else None, late))
     return drawn, by_strength, unconfirmed
 
 

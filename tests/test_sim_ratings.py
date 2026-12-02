@@ -37,6 +37,7 @@ def fake_games(seed):
         team=np.array([(r[2], r[3]) for r in rows]),
         toi=rng.uniform(0, 3000, (n, 2, S)), xgf=rng.uniform(0, 3, (n, 2, S)),
         gf=rng.integers(0, 3, (n, 2, S)).astype(float), ppd=rng.integers(0, 4, (n, 2, 3)).astype(float),
+        ppd_cat=rng.integers(0, 4, (n, 2, 3)).astype(float),
         length=np.full(n, 3600.0), goals_period=np.zeros((n, 2, 4)), en_goals=np.zeros((n, 2)),
         final=np.zeros((n, 2)), went_ot=rng.random(n) < 0.2, went_so=rng.random(n) < 0.07,
         home_won=rng.random(n) < 0.55, has_shifts=np.ones(n, bool),
@@ -48,7 +49,7 @@ def scramble(d, cut, seed):
     rng = np.random.default_rng(seed)
     e = {k: v.copy() for k, v in d.items()}
     m = e["date"] >= cut
-    for k in ("toi", "xgf", "gf", "ppd"):
+    for k in ("toi", "xgf", "gf", "ppd", "ppd_cat"):
         e[k][m] = rng.permutation(e[k][m].ravel()).reshape(e[k][m].shape) * 1.7
     e["home_won"][m] = ~e["home_won"][m]
     e["went_so"][m] = ~e["went_so"][m]
@@ -68,7 +69,7 @@ def main():
     upto = d["date"] <= cut
     print(f"Scrambling every game from {cut} on; checking the {upto.sum()} games up to that date")
     lg_d, lg_e = R.league(d), R.league(e)
-    for k in ("rate", "pp_rate", "mix", "hxg", "hpp", "e1"):
+    for k in ("rate", "call_rate", "mix", "hxg", "hpp", "e1"):
         failures += not check(f"league {k} unchanged", np.allclose(lg_d[k][upto], lg_e[k][upto]))
     failures += not check("shootout home rate unchanged (earlier seasons only)",
                           np.allclose(lg_d["so"][upto], lg_e["so"][upto], equal_nan=True))

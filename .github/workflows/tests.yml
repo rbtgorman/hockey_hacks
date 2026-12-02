@@ -112,3 +112,5 @@ jobs:
         run: python tests/test_sim_engine.py
       - name: Simulator ratings and Elo use only earlier games (synthetic, no database)
         run: python tests/test_sim_ratings.py
+      - name: Simulator power-play counting rule (synthetic, no database)
+        run: python tests/test_sim_counting.py

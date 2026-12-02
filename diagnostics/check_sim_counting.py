@@ -21,6 +21,14 @@ Three versions of sim.data.power_plays() on every game:
    with the ice and the goals and calls around it.
 2. new1 vs new2 (the case A fix): seconds whose output changes, and the counted power
    plays by length before and after.
+3. new2 (the rule as it stands: case A, fix A in general form, fix B, F1, F2) against
+   the old rule: review 1b's list (calls the old rule missed, alone at their second,
+   regulation, 10+ s of real power play, kinds 1-7) and how many new2 counts; seconds
+   with a major on one team against a minor on the other (the major should count, the
+   minor never); calls the old rule counted that new2 doesn't, matched by second and
+   drawing team (so case A's 4 -> 2 minutes isn't a drop); power plays per team-game;
+   and checks that land after a later call (goalie out moves the check past the next
+   call, which isn't in serve() for that check), listed, no fix.
 
 Writes results/checks/sim_counting.txt.
 Run: .venv/bin/python -m diagnostics.check_sim_counting
@@ -125,6 +133,8 @@ def main():
     by_len = {v: Counter() for v in ("old", "new1", "new2")}
     by_cat = {v: Counter() for v in ("new1", "new2")}
     n_games = 0
+    k3 = Counter()
+    k3_left, k3_drop, k3_late, k3_mvm = [], [], [], []
     for k, (gid, season, date, home, away, *_r) in enumerate(games):
         sh = shifts[st[k]:en[k]]
         if len(sh) == 0:
@@ -185,6 +195,48 @@ def main():
                 newly["dropped"] += -d
                 listed["dropped"].append((gid, t, side(tm), L, pp_secs, ice(h, a, ok, t - 20, t + 60 * L + 10),
                                           context(t)))
+        # 3. new2 against the old rule and the prediction
+        c2 = Counter()
+        for x in ev["new2"]:
+            c2[(x[0], x[1])] += x[3]
+            if x[5]:
+                k3_late.append((gid, x[0], side(x[1]), x[2], x[3]))
+        co = Counter()
+        for x in ev["old"]:
+            co[(x[0], x[1])] += x[3]
+        for key, n_old in co.items():
+            if c2[key] < n_old:
+                k3_drop.append((gid, key[0], side(key[1]), n_old, c2[key]))
+        for x in ev["new2"]:
+            k3["counted"] += x[3]
+            k3["counted, regulation"] += x[3] and x[0] < REG
+        for t, tm, L, c in ev["old"]:
+            if c or t >= REG or sum(p[0] == t for p in P) > 1:
+                continue
+            own, opp = (h, a) if tm == home else (a, h)
+            if int((ok & (own > opp))[t + 1:t + 1 + 60 * L].sum()) < 10:
+                continue
+            kd = kind_1b(t, tm, L, ev["old"], P, gl, CALLS[gid], own, opp, ok)
+            if kd <= 7:
+                k3["1b list, kinds 1-7"] += 1
+                if c2[(t, tm)]:
+                    k3["  counted by new2"] += 1
+                else:
+                    k3_left.append((gid, t, side(tm), KINDS[kd]))
+        by_sec = defaultdict(lambda: {home: defaultdict(list), away: defaultdict(list)})
+        for t, tm, Ln, pl in P:
+            if tm in (home, away):
+                by_sec[t][tm][pl if pl is not None else ("bench", len(by_sec[t][tm]))].append(Ln)
+        for t, calls_t in by_sec.items():
+            _left, off = SD._net(calls_t, home, away, False)
+            for tm in (home, away):                  # tm took the minor, so tm draws the major
+                if off[tm]:
+                    maj = sum(x[3] for x in ev["new2"] if x[0] == t and x[1] == tm and x[2] == 5)
+                    k3["major vs minor seconds"] += 1
+                    k3["  major counted"] += maj > 0
+                    k3["  minor counted"] += sum(x[3] for x in ev["new2"] if x[0] == t and x[1] != tm and x[2] == 2)
+                    if not maj:
+                        k3_mvm.append((gid, t, ice(h, a, ok, t - 3, t + 30)))
         # 2. new1 vs new2 (case A fix)
         e1 = defaultdict(list)
         e2 = defaultdict(list)
@@ -211,6 +263,12 @@ def main():
     w(f"Regular season 2023-24 to 2025-26, {n_games:,} games with shift charts. 2026-27 not loaded.")
     w("")
     w("1. OLD RULE VS NEW RULE, NETTING AS BEFORE (two minors on one player joined first)")
+    w("  Note (2026-12-02): new1 now also has F1 and F2. F2 puts the other team's calls at the")
+    w("  same second into each check, so where both teams have calls left after the old netting")
+    w("  (a major vs a minor, no fix B here; 2+2 on one player vs 2+2 on two, case A) each cancels")
+    w("  the other's edge drop and both count: that's most of the 'no real power play' and")
+    w("  'not alone' calls below. new1 is no longer the counting rule alone; that run (2026-12-01,")
+    w("  201 / 3 / 1) is in git at 1b2c424. Section 3 is the rule as it stands.")
     for key in ("calls left after netting", "counted, old", "counted, new",
                 "games where the calls left after netting differ (should be 0)"):
         w(f"  {key}: {C[key]:,}")
@@ -254,6 +312,24 @@ def main():
     for gid, t, c1, c2, s in fixA_ex:
         w(f"  e.g. game {gid} second {t}: {c1} -> {c2}")
         w(f"       ice from 3 s before: {s}")
+    w("")
+    w("3. THE RULE AS IT STANDS (new2: case A, fixes A and B, F1, F2) AGAINST THE OLD RULE")
+    w(f"  Review 1b's list, kinds 1-7: {k3['1b list, kinds 1-7']}, counted by new2: {k3['  counted by new2']}")
+    for gid, t, tm, kd in k3_left:
+        w(f"    left: game {gid} second {t}, drawn by {tm} ({kd})")
+    w(f"  Major on one team vs a minor on the other at one second: {k3['major vs minor seconds']}; "
+      f"major counted {k3['  major counted']}, minor counted {k3['  minor counted']}")
+    for gid, t, s in k3_mvm:
+        w(f"    major not counted: game {gid} second {t}, ice from 3 s before: {s}")
+    w(f"  Counted by the old rule, not by new2 (matched by second and drawing team): {len(k3_drop)}")
+    for gid, t, tm, n_old, n_new in k3_drop:
+        w(f"    game {gid} second {t}, drawn by {tm}: old {n_old}, new2 {n_new}")
+    n_tg = 2 * n_games
+    w(f"  Power plays per team-game: old {by_len['old'].total() / n_tg:.3f}, new2 {k3['counted'] / n_tg:.3f} "
+      f"(regulation calls only: {k3['counted, regulation'] / n_tg:.3f})")
+    w(f"  Checks that land after a later call: {len(k3_late)}, counted {sum(x[4] for x in k3_late)}")
+    for gid, t, tm, Ln, c in k3_late:
+        w(f"    game {gid} second {t}, {Ln}-min call drawn by {tm}, {'counted' if c else 'not counted'}")
     OUT.write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

@@ -19,11 +19,16 @@ def check(name, ok, detail=""):
 
 
 def rates(n=1, xh=None, xa=None, draw=(0.0, 0.0), ot=(0.0, 0.0), mix=(1.0, 0.0, 0.0), so=0.5):
-    """One game's rates; xh / xa are 3x3 tables by (home in box, away in box), per second."""
+    """One game's rates; xh / xa are 3x3 tables by (home in box, away in box), per second.
+
+    draw: (home, away) calls drawn per second, the same at every strength, or two rows of
+    3 by the penalized team's strength (even, on the power play, short-handed)."""
+    draw = np.asarray(draw, float)
+    draw = np.repeat(draw[:, None], 3, axis=1) if draw.ndim == 1 else draw
     return dict(
         xg_home=np.tile(np.zeros((3, 3)) if xh is None else np.asarray(xh, float), (n, 1, 1)),
         xg_away=np.tile(np.zeros((3, 3)) if xa is None else np.asarray(xa, float), (n, 1, 1)),
-        draw=np.tile(np.asarray(draw, float), (n, 1)), ot=np.tile(np.asarray(ot, float), (n, 1)),
+        draw=np.tile(draw, (n, 1, 1)), ot=np.tile(np.asarray(ot, float), (n, 1)),
         mix=np.tile(np.asarray(mix, float), (n, 1)), so=np.full(n, so),
     )
 
@@ -98,6 +103,24 @@ def main():
     o = E.simulate(rates(xh=even, draw=(3 / 3600, 3 / 3600)), [0], n, seed=9, track_time=True)
     failures += not check("a goal at 4-on-4 ends nothing (4-on-4 time still builds up)",
                           o["toi"][0, S_IDX["4v4"]] > 1.0, f"{o['toi'][0, S_IDX['4v4']]:.1f} s")
+
+    print("Call rates by the penalized team's strength")
+    r3 = 3 / 3600
+    o = E.simulate(rates(draw=((r3, 0, 0), (r3, 0, 0))), [0], n, seed=10, track_time=True)
+    odd = sum(o["toi"][0, S_IDX[s]] for s in ("4v4", "5v3", "3v5"))
+    failures += not check("calls only at even strength: never 4-on-4 or 5-on-3",
+                          odd == 0 and o["toi"][0, S_IDX["5v4"]] > 0 and o["toi"][0, S_IDX["4v5"]] > 0,
+                          f"{odd:.1f} s at 4-on-4 / 5-on-3 / 3-on-5")
+    o = E.simulate(rates(draw=((0, 0, r3), (0, 0, r3))), [0], n, seed=11, track_time=True)
+    failures += not check("calls only against a short-handed team: none ever start",
+                          o["pp_drawn"][0] == 0 and abs(o["toi"][0, S_IDX["5v5"]] - 3600) < 1e-6)
+    o = E.simulate(rates(draw=((0, r3, 0), (0, 0, 0))), [0], n, seed=12)
+    failures += not check("the rate is the penalized team's: home draws only while away is on "
+                          "the power play, away never draws, so nobody ever does",
+                          o["pp_drawn"][0] == 0)
+    o = E.simulate(rates(draw=((0, r3, 0), (r3, 0, 0))), [0], n, seed=13, track_time=True)
+    failures += not check("  and once away draws one (away on the power play), home can draw: 4-on-4 builds up",
+                          o["toi"][0, S_IDX["4v4"]] > 1.0, f"{o['toi'][0, S_IDX['4v4']]:.1f} s at 4-on-4")
 
     print(f"\n{'All passed' if failures == 0 else f'{failures} FAILED'}")
     return failures
