@@ -1,6 +1,6 @@
 # Hockey Hacks
 
-My personal NHL stats project. It pulls every game from the NHL's free public API, rates every shot with an expected-goals (xG) model, and shows how teams do period by period, with the luck taken into account.
+My personal NHL stats project. It pulls every game from the NHL's free public API into PostgreSQL, checks it for problems, rates every shot with an expected-goals (xG) model, and shows how teams do period by period, with the luck taken into account.
 
 **Site:** [hockeyhacks.netlify.app](https://hockeyhacks.netlify.app). Every number on it is explained on the [How it works](https://hockeyhacks.netlify.app/methods) page.
 
@@ -13,7 +13,19 @@ So I'm building it in order, and testing each piece before anything gets stacked
 1. **Get the data.** Done. 5,877 games (regular season and playoffs) from 2022-23 through November 9, 2026, and 502,509 unblocked shots.
 2. **Figure out shot quality.** In progress. The xG model works. It doesn't know who shot or who was in net, on purpose, so goals minus xG means something.
 3. **Size up teams fairly.** In progress. That's the [period scoring page](https://hockeyhacks.netlify.app/periods).
-4. **Simulate games.** Planned ([docs/SIMULATOR.md](docs/SIMULATOR.md)), not built. A team-level version comes first, then goalie and shooter skill as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes a test on a season it never saw.
+4. **Simulate games.** In progress ([docs/SIMULATOR.md](docs/SIMULATOR.md)). The engine and ratings are built and tested in `sim/`, but nothing's locked in yet. A team-level version comes first, then goalie and shooter skill as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes a test on a season it never saw.
+
+## Getting the data in, and catching problems
+
+Every step is safe to rerun. During the season, the update checks itself as it goes, and if something looks off, it just stops, before anything gets scored or ends up on the site.
+
+- **Where it comes from:** play-by-play, shift charts and box scores from the NHL's public API, loaded into PostgreSQL. Only finished games get loaded. Sometimes a game's shift chart comes back empty, so those get rebuilt from the NHL's HTML shift reports.
+- **What stops it:** `export/refresh.sh` bails at the first step that fails, and three steps are there to fail on purpose:
+  - `ingest/check_ingest.py` stops it if a game is missing, a download failed, the goals don't add up to the final score, or the parser dropped a shot. Every play the parser skips gets counted, so nothing disappears quietly.
+  - `ingest/fix_shifts.py` stops it if the play-by-play has a goalie in net that neither shift source has on the ice.
+  - `features/build_features_fenwick.py` runs 12 checks on the shot table, and four of them have to come back zero or the build stops: goals on missed shots, a label that gives the answer away, labels that only exist for some of the seasons, and a shot whose "play right before" is the stoppage it caused.
+- **Tests on every push:** GitHub Actions runs the parser tests (on Python 3.10 and 3.12), the period and profile math, the calibration stats, and leak tests that make sure a later game can't change an earlier rating. None of it needs the database or the API.
+- **What isn't checked yet:** that's written down too, with every check above, in [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md).
 
 ## How the model works
 
@@ -44,7 +56,7 @@ AUC only compares within the same test season. The table shows each model's numb
 
 ## Stuff I learned the hard way
 
-- **The way shots get recorded seems to have changed.** The shots-on-goal models all came in 7–8% short on goals in 2024-25. Goals per shot on goal went up, but goals per unblocked shot barely moved. That's what you'd see if some saves were getting written down as misses, which [David Johnson at Hockey Analysis](https://hockeyanalysis.com/2025/03/21/are-changes-in-nhl-shot-data-tracking-hiding-that-teams-are-getting-better-at-defending/) thinks puck tracking might be doing. Switching to unblocked shots cut the miss to 3%.
+- **The way shots get recorded seems to have changed.** The shots-on-goal models all came in 7-8% short on goals in 2024-25. Goals per shot on goal went up, but goals per unblocked shot barely moved. That's what you'd see if some saves were getting written down as misses, which [David Johnson at Hockey Analysis](https://hockeyanalysis.com/2025/03/21/are-changes-in-nhl-shot-data-tracking-hiding-that-teams-are-getting-better-at-defending/) thinks puck tracking might be doing. Switching to unblocked shots cut the miss to 3%.
 - **A leak can look like a win.** One shooter-skill version (v2.2) mixed validation-season results into its inputs. Of the three shots-on-goal versions, it had the best validation score and the worst test score.
 - **Silent bugs are the worst bugs:**
   - Assuming which way the rink faced put about 28% of shots more than 100 feet from the net.
@@ -59,12 +71,14 @@ The full write-up is in [docs/FINDINGS.md](docs/FINDINGS.md).
 |---|---|
 | `ingest/` | Pulls play-by-play, shifts and box scores from `api-web.nhle.com` and `api.nhle.com` into PostgreSQL. Only finished games get loaded. |
 | `db/` | Schemas, migrations and SQL checks |
+| `diagnostics/` | One-off checks (shot drift, tip-ins, rinks, on-ice counts and more). What they found is in `results/checks/`. |
 | `features/` | Builds the shot tables and the shooter and goalie skill estimates |
 | `model/` | Trains each version and saves every shot's xG to `shot_xg` |
-| `export/` | Builds the period scoring data in `site/data/` |
+| `sim/` | The game simulator (still being built) |
+| `export/` | Builds the data for the period scoring, team and player pages in `site/data/` |
 | `site/` | The Netlify site: plain HTML, no build step |
 | `results/` | Metrics, logs and calibration plots for every version |
-| `tests/` | Script-style tests. Run them with `python tests/test_period_math.py` and so on, not pytest. |
+| `tests/` | Script-style tests, and GitHub Actions runs them on every push. Run them yourself with `python tests/test_period_math.py` and so on, not pytest. |
 
 The whole path from the NHL's API to the site, with every check along the way and what isn't checked yet, is in [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md).
 
@@ -99,6 +113,6 @@ During the season, `export/refresh.sh` runs the whole update for the current sea
 
 ## Credits
 
-Data from the NHL's public API. Not affiliated with the NHL. The period stats follow the period charts at Otto's Hockey Portal (@PsuOtto). Nothing here is betting advice. If gambling is a problem, call 1-800-GAMBLER (US).
+Data from the NHL's public API. Not affiliated with the NHL. The period stats follow the period charts at Otto's Hockey Portal (@PsuOtto).
 
 MIT license.
