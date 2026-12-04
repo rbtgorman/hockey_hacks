@@ -11,7 +11,7 @@ pushes. Commit hashes point to the details.
   `diagnostics/` and `sim/`. The gambling disclaimer is gone from the README and the
   footers of `site/periods.html`, `site/linemates.html` and `site/methods.html`, and the
   `export/period_tables.py` docstring credits Otto's period charts by name. No numbers
-  or data changed.
+  or data changed. (`dda200b`)
 
 ## 2026-12-02
 
