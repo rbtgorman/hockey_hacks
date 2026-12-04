@@ -3,6 +3,16 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-04
+
+- Cloud: README in a casual voice gets a section on getting the data in and catching
+  problems (the three steps that stop `export/refresh.sh`, what CI runs, a link to
+  `docs/DATA_PIPELINE.md`); the simulator line says in progress; the folder table adds
+  `diagnostics/` and `sim/`. The gambling disclaimer is gone from the README and the
+  footers of `site/periods.html`, `site/linemates.html` and `site/methods.html`, and the
+  `export/period_tables.py` docstring credits Otto's period charts by name. No numbers
+  or data changed.
+
 ## 2026-12-02
 
 - PC: simulator review step 4 done. F1 (offset minors in `serve()`'s box for 2 min,

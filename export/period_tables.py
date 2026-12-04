@@ -11,8 +11,8 @@ any window (season, last 10) with its sample size and nothing is rounded twice.
 
 DEFINITIONS
 -----------
-These follow the period charts bettors use (reports/Period scoring xG website
-plan.md checks them against NHL data):
+These follow the period charts at Otto's Hockey Portal (reports/Period scoring
+xG website plan.md checks them against NHL data):
     regulation only   periods 1-3; overtime and shootout goals never count
     empty-net goals   count, and are kept apart so the 3rd period can also be
                       shown without them
