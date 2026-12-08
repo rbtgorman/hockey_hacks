@@ -9,7 +9,7 @@ pushes. Commit hashes point to the details.
   brought up to the new counting rule and rerun. Power-play time 4.608 simulated vs
   4.662 real (gap 0.37 -> 0.054); call rates 1.07 / 0.86 / 0.42 x overall. Traced: the
   simulated count is 2% high (goalie-out seconds), too-many-men calls read as power
-  play (0.86, 0.74 without). No fixes. Waiting on the go for step 6. (`HASH`)
+  play (0.86, 0.74 without). No fixes. Waiting on the go for step 6. (`892b2a5`)
 
 ## 2026-12-04
 
