@@ -202,7 +202,9 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
        side-by-side check.)
     2. What's left counts when the shift charts show the penalized team more short-handed
        than it would have been without it. Its skater edge is its skaters minus the
-       other side's, read only at seconds with both goalies in.
+       other side's, read only at seconds with a strength (both goalies in, 3 to 5
+       skaters a side, the seconds toi counts), so the extra man on a too-many-men call
+       doesn't read as a power play.
        - "Before": its best edge in the BEFORE_WINDOW seconds up to the call's second,
          starting after the previous call (either team) and after the end of the last
          counted power play (either team) that ended before the call. With no readable
@@ -222,9 +224,9 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
        - The check: CONFIRM_AFTER seconds after the call; or, if a goal by the drawing
          team or another call comes sooner, the second before it (at least 1 s after
          the call). If the team already has two players serving, all of that is counted
-         from when the first of them gets out instead of from the call. If a goalie is
-         out at the check, the first second after it with both goalies in, inside the
-         call's window.
+         from when the first of them gets out instead of from the call. If the
+         check's second has no strength (a goalie out), the first second after it that
+         does, inside the call's window.
        - It counts if the edge at the check is lower than "without the call", once for
          each skater lower (two calls that drop the edge by 1 count once).
     Penalty shots, misconducts and game misconducts never count; they don't change
@@ -240,6 +242,7 @@ def power_plays(pens, h_sk, a_sk, ok, home, away, T, events=None, goals=(), join
     call_secs = sorted(by_sec)
     goals = sorted((int(g), tm) for g, tm in goals)
     edge = {home: h_sk.astype(int) - a_sk, away: a_sk.astype(int) - h_sk}
+    ok = ok & (h_sk >= 3) & (h_sk <= 5) & (a_sk >= 3) & (a_sk <= 5)      # seconds with a strength
     ok_idx = np.flatnonzero(ok)
     counted = []                                             # (second, penalized team, minutes)
     offsets = []                                             # (second, team): offset minors

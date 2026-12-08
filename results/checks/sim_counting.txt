@@ -11,10 +11,10 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
   201 / 3 / 1) is in git at 1b2c424. Section 3 is the rule as it stands.
   calls left after netting: 22,593
   counted, old: 21,364
-  counted, new: 22,003
+  counted, new: 21,998
   games where the calls left after netting differ (should be 0): 0
-  Newly counted, with 10+ s of real power play in the call's window: 241
-    of them, review 1b's list (alone at their second, regulation): 209
+  Newly counted, with 10+ s of real power play in the call's window: 242
+    of them, review 1b's list (alone at their second, regulation): 210
       1 power-play goal at the call's second: 50
       2 power-play goal 1-10 s after the call: 34
       3 called team already 2 down or at 3 (penalty waits for a box spot): 7
@@ -23,14 +23,14 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
       6 earlier power play runs out within 10 s of the call: 43
       7 no second with both goalies in 10-30 s after the call: 40
       8 drawing team's power play starts more than 30 s after the call: 1
-      9 other: 6
+      9 other: 7
     not alone at its second: 32
   Newly counted, with 1-9 s of real power play: 356
-  Newly counted, with no real power play: 49
-  Dropped (counted by the old rule, not the new): 7
+  Newly counted, with no real power play: 48
+  Dropped (counted by the old rule, not the new): 12
   Counted power plays by length (2 / 4 / 5 min):
     old   20,697 / 620 / 47
-    new1  21,286 / 647 / 70
+    new1  21,281 / 647 / 70
 
   NEWLY COUNTED, NO REAL POWER PLAY (ice from 20 s before the call, home v away: seconds; then goals and calls, seconds from the call) (first 40)
   game 2023020012 second 3450, 2-min call drawn by away, 0 s of power play in its window
@@ -183,11 +183,6 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
         +0s penalty away MAJ 5
         +0s penalty home MIS 10
         +0s penalty away GAM 10
-  game 2024020301 second 1679, 2-min call drawn by home, 0 s of power play in its window
-     ice: 5v6:12 5v5:9 4v5:120 5v5:9
-        +0s penalty home MIN 2
-        +0s penalty home MIN 2
-        +0s penalty away MIN 2
   game 2024020343 second 2123, 4-min call drawn by home, 0 s of power play in its window
      ice: 5v5:123 noG:6 4v5:120 5v5:21
         +0s penalty away MIN 2
@@ -306,6 +301,16 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
         +0s penalty away GAM 10
         +6s penalty away MIN 2
   game 2025020683 second 3525, 2-min call drawn by away, 0 s of power play in its window
+     ice: 5v5:96 noG:1
+       -46s goal home
+        +0s penalty away MIN 2
+        +0s penalty home MIN 2
+        +0s penalty home MIN 2
+        +0s penalty away MIN 2
+        +0s penalty away MIS 10
+        +0s penalty home MIS 10
+       +25s goal home
+  game 2025020683 second 3525, 4-min call drawn by home, 0 s of power play in its window
      ice: 5v5:96 noG:1
        -46s goal home
         +0s penalty away MIN 2
@@ -527,11 +532,22 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
        +20s goal away
        +61s goal home
       +107s penalty away MIN 2
+  game 2023020295 second 1182, 2-min call drawn by home, 22 s of power play in its window
+     ice: 5v5:18 5v6:3 5v5:18 5v4:22 4v4:80 4v5:9
+        +0s penalty away BEN 2
+       +40s penalty home MIN 2
+       +95s goal away
   game 2023020727 second 2650, 2-min call drawn by away, 72 s of power play in its window
      ice: noG:21 4v4:48 4v5:72 5v5:9
        -72s penalty away MIN 2
         +0s goal home
         +0s penalty home MIN 2
+  game 2024020262 second 3567, 2-min call drawn by home, 0 s of power play in its window
+     ice: 5v4:13 5v7:8 5v5:33 noG:1
+      -128s goal home
+      -128s penalty away MIN 2
+      -128s penalty away MIS 10
+        +0s penalty away MIN 2
   game 2024020723 second 1652, 2-min call drawn by away, 120 s of power play in its window
      ice: 5v5:21 4v5:120 5v5:9
       -125s penalty away MIN 2
@@ -541,6 +557,9 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
         +0s penalty home MIN 2
         +0s penalty away MAJ 5
         +0s penalty home MAJ 5
+  game 2024021014 second 1066, 2-min call drawn by home, 67 s of power play in its window
+     ice: 5v5:17 5v6:4 5v5:53 5v4:67 5v5:9
+        +0s penalty away BEN 2
   game 2024021193 second 3278, 2-min call drawn by home, 32 s of power play in its window
      ice: 6v4:9 4v4:12 4v3:20 4v4:88 5v4:12 5v5:9
       -100s penalty away MIN 2
@@ -562,32 +581,40 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
         +0s penalty home MAJ 5
         +0s penalty away MIS 10
         +0s penalty home MIS 10
+  game 2025020293 second 2913, 2-min call drawn by home, 0 s of power play in its window
+     ice: 5v7:21 5v6:56 5v5:70 noG:3
+        +0s penalty away MIN 2
+       +56s goal home
   game 2025021128 second 2074, 2-min call drawn by home, 120 s of power play in its window
      ice: noG:21 5v4:120 5v5:9
         +0s penalty away MIN 2
+  game 2025021163 second 2148, 2-min call drawn by away, 42 s of power play in its window
+     ice: 5v5:7 noG:14 4v5:3 4v6:17 5v6:22 5v5:87
+        +0s penalty home MIN 2
+       +20s goal away
 
 2. THE CASE A FIX (net first, then join a player's leftover two minors), new rule both times
   Seconds whose output changes: 302
   Seconds where the counted power plays change: 290
-    counted away 4 -> away 2: 120
+    counted away 4 -> away 2: 121
     counted home 4 -> home 2: 120
     counted away 5, home 2 -> away 5: 12
     counted away 2, home 5 -> home 5: 11
     counted away 2, home 4 -> nothing: 8
     counted nothing -> home 2: 5
     counted away 4, home 2 -> nothing: 4
-    counted away 4, home 2 -> away 2: 4
+    counted away 4, home 2 -> away 2: 3
     counted away 2, home 4 -> home 2: 2
     counted nothing -> away 2: 1
     counted away 2 -> away 2, away 2: 1
     counted away 4 -> away 2, away 2: 1
     counted away 4, home 2, home 2 -> home 2: 1
   Counted power plays by length (2 / 4 / 5 min):
-    new1  21,286 / 647 / 70  (total 22,003)
-    new2  21,499 / 387 / 70  (total 21,956)
+    new1  21,281 / 647 / 70  (total 21,998)
+    new2  21,495 / 387 / 70  (total 21,952)
   Counted power plays by the penalized team's strength before the call (even / pp / short-handed):
-    new1  19,796 / 1,492 / 715
-    new2  19,754 / 1,485 / 717
+    new1  20,002 / 1,282 / 714
+    new2  19,960 / 1,276 / 716
   e.g. game 2023020005 second 2653: [('away', 4)] -> [('away', 2)]
        ice from 3 s before: 5v5:4 4v5:12 5v5:287
   e.g. game 2023020023 second 2931: [('away', 4)] -> [('away', 2)]
@@ -608,14 +635,18 @@ Regular season 2023-24 to 2025-26, 3,936 games with shift charts. 2026-27 not lo
     left: game 2024020275 second 3351, drawn by home (power-play goal 1-10 s after the call)
   Major on one team vs a minor on the other at one second: 25; major counted 24, minor counted 0
     major not counted: game 2023020063 second 3600, ice from 3 s before: noG:5
-  Counted by the old rule, not by new2 (matched by second and drawing team): 4
+  Counted by the old rule, not by new2 (matched by second and drawing team): 9
     game 2023020041 second 2400, drawn by away: old 1, new2 0
     game 2023020188 second 1844, drawn by away: old 2, new2 1
     game 2023020291 second 1713, drawn by home: old 1, new2 0
+    game 2023020295 second 1182, drawn by home: old 1, new2 0
     game 2023020727 second 2650, drawn by away: old 1, new2 0
+    game 2024020262 second 3567, drawn by home: old 1, new2 0
+    game 2024021014 second 1066, drawn by home: old 1, new2 0
+    game 2025020293 second 2913, drawn by home: old 1, new2 0
+    game 2025021163 second 2148, drawn by away: old 1, new2 0
   Power plays per team-game: old 2.714, new2 2.789 (regulation calls only: 2.768)
-  Checks that land after a later call: 8, counted 1
-    game 2023020301 second 3574, 2-min call drawn by home, not counted
+  Checks that land after a later call: 7, counted 1
     game 2023020430 second 3493, 2-min call drawn by away, not counted
     game 2023020884 second 3506, 2-min call drawn by home, not counted
     game 2024020275 second 3299, 2-min call drawn by away, not counted

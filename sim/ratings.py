@@ -8,7 +8,8 @@ each strength, the penalty-call rates, the mix of 2/4/5-minute power plays, and 
 multipliers. Call rates depend on the penalized team's strength (CALL_CATS: even, on the
 power play, short-handed): counted power plays against teams at that strength just
 before the call (sim.data.power_plays() reads it) per second teams spent at it (shift
-charts, both goalies in). Teams call far less often when already short-handed, so one
+charts). Seconds with no strength (nearly all a goalie out) count as even strength here:
+calls made then are in the counts, and the engine plays all 60 minutes at a strength. Teams call far less often when already short-handed, so one
 rate for every strength makes too many 5-on-3s and 4-on-4s (review 1a). Home ice: hxg = sqrt(home xG rate / away xG rate) over
 every strength second, the same for power plays drawn (hpp). The home team's rates get
 x h and the away team's / h, so the league average stays where it is. The shootout home
@@ -61,7 +62,7 @@ def league(d):
     toi = d["toi"].sum(axis=1)                  # both teams, own view, [n, S]
     xgf = d["xgf"].sum(axis=1)
     rate = window_sum(xgf) / np.maximum(window_sum(toi), 1)          # xG per second, [n, S]
-    secs = strength_secs(d["toi"]).sum(axis=1)                       # [n, 3]: even, pp, sh
+    secs = strength_secs(d["toi"], d["length"]).sum(axis=1)          # [n, 3]: even, pp, sh
     call_rate = window_sum(d["ppd_cat"].sum(axis=1)) / np.maximum(window_sum(secs), 1)
     mix = window_sum(d["ppd"].sum(axis=1))
     mix = mix / np.maximum(mix.sum(axis=1, keepdims=True), 1)
@@ -86,9 +87,12 @@ def league(d):
                 n_window=first_same - lo)
 
 
-def strength_secs(toi):
-    """Seconds at even strength, on the power play and short-handed, own view: [..., 3]."""
-    return np.stack([toi[..., EVEN_STATES].sum(axis=-1), toi[..., PP_STATES].sum(axis=-1),
+def strength_secs(toi, length):
+    """Each team-game's seconds for the call rates: even strength, on the power play and
+    short-handed, own view, [n, 2, 3]. toi is [n, 2, S], length [n] (the game's seconds).
+    Seconds at no strength (length minus every strength) go in with even strength."""
+    none = np.maximum(length[:, None] - toi.sum(axis=-1), 0)
+    return np.stack([toi[..., EVEN_STATES].sum(axis=-1) + none, toi[..., PP_STATES].sum(axis=-1),
                      toi[..., SH_STATES].sum(axis=-1)], axis=-1)
 
 
@@ -98,7 +102,7 @@ def contributions(d, lg):
     did = np.zeros((n, 2, 6))
     avg = np.zeros((n, 2, 6))
     rate = lg["rate"]
-    secs = strength_secs(d["toi"])                          # [n, 2, 3], own view
+    secs = strength_secs(d["toi"], d["length"])             # [n, 2, 3], own view
     for side in (0, 1):
         other = 1 - side
         toi = d["toi"][:, side]

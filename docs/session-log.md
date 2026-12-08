@@ -10,6 +10,11 @@ pushes. Commit hashes point to the details.
   4.662 real (gap 0.37 -> 0.054); call rates 1.07 / 0.86 / 0.42 x overall. Traced: the
   simulated count is 2% high (goalie-out seconds), too-many-men calls read as power
   play (0.86, 0.74 without). No fixes. Waiting on the go for step 6. (`892b2a5`)
+- PC: two fixes before step 6 (owner): `power_plays()` reads only seconds with a
+  strength (too-many-men calls now read as even strength), and goalie-out seconds count
+  as even strength in the call rates. Cache rebuilt, checks rerun: rates 1.07 / 0.76 /
+  0.42, power plays 2.764 vs 2.768 real, power-play time 4.552 vs 4.662. 8 build-season
+  calls changed whether they count (2 gained, 6 lost). (`HASH`)
 
 ## 2026-12-04
 

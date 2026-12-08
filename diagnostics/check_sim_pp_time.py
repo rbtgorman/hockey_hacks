@@ -27,12 +27,12 @@ METHOD
 6. Penalty-call rates by the penalized team's strength: the ones the engine gets. Counted
    calls by the strength power_plays() gives each one (its "before": the best skater edge
    in the 15 s up to the call), over the seconds sim.ratings.league() divides by
-   (strength_secs(), overtime included), pooled over the three seasons from the cache.
+   (strength_secs(), overtime included; seconds at no strength count as even), pooled over the three seasons from the cache.
    Beside them, the same for regulation only, and the 2026-11-18 numbers (old rule,
    strength at the last readable second at or before the call, regulation). Then why
    the two readings differ: every counted call by power_plays()'s reading and by the
    2026-11-18 one (the last second with both goalies in and 3-5 skaters a side), and
-   which are too-many-men calls.
+   which are too-many-men calls (both skip seconds with 6+ skaters since 2026-12-08).
 7. Simulated side: one middle setting from step 2's grid (H 40, K5 10, Kst 15, keep 0.5),
    1,000 simulations a game, regulation only (the engine doesn't simulate overtime time).
    Power-play minutes and power plays drawn per team-game; average simulated length =
@@ -128,6 +128,7 @@ def real_side(seasons):
             A["pp_ot"] += int((pp & (sec > REG)).sum())
             for c, states in (("even", SD.EVEN_STATES), ("pp", SD.PP_STATES), ("sh", SD.SH_STATES)):
                 call_secs[c] += int((np.isin(st, states) & reg).sum())
+            call_secs["even"] += int(((st < 0) & reg).sum())       # no strength: even, as in strength_secs()
             for t, tm, L, c, cat, _late in ev:     # calls against `team`: drawn by the other
                 if tm != team and c and t < REG:
                     call_n[cat] += 1
@@ -289,9 +290,8 @@ def main():
     w(f"  Counted calls, overtime         {A['n_counted_ot'] / n_tg:.3f}")
     w(f"  Simulated, regulation           {sim_n:.3f}  (includes any dropped as a third penalty)")
     off = A["no_strength_reg"] / (n_tg / 2) / REG
-    w(f"  Regulation seconds at no strength (nearly all a goalie out): {100 * off:.1f}%. Calls then are in the engine's")
-    w(f"  call rates but the seconds aren't, and the engine plays all 60 minutes at a strength:")
-    w(f"  real regulation calls / {1 - off:.3f} = {A['n_counted_reg'] / n_tg / (1 - off):.3f}. Simulated minutes at the real count: "
+    w(f"  Regulation seconds at no strength (nearly all a goalie out): {100 * off:.1f}%, counted as even strength in the")
+    w(f"  call rates since 2026-12-08. Simulated minutes at the real count: "
       f"about {sim_min * A['n_counted_reg'] / n_tg / sim_n:.3f}")
     w(f"  Calls left after netting that weren't counted: {A['n_uncounted'] / n_tg:.3f} per team-game")
     w("")
@@ -325,7 +325,7 @@ def main():
       f"{A['six_ot'] / (n_tg / 2) / 60:.3f} in overtime")
     w("")
     w("6. PENALTY CALLS AGAINST A TEAM, BY ITS STRENGTH (the engine's rates, three seasons pooled)")
-    n3, s3 = D["ppd_cat"][BI].sum(axis=(0, 1)), strength_secs(D["toi"][BI]).sum(axis=(0, 1))
+    n3, s3 = D["ppd_cat"][BI].sum(axis=(0, 1)), strength_secs(D["toi"][BI], D["length"][BI]).sum(axis=(0, 1))
     rn = np.array([call_n[c] for c in SD.CATS], float)
     rs = np.array([call_secs[c] for c in SD.CATS], float)
     r3, rr = n3 / s3 * 3600, rn / rs * 3600
@@ -345,7 +345,6 @@ def main():
         w(f"    {lab:13s} " + " / ".join(cell))
     w("  Read as power play by power_plays() but not the 2026-11-18 way: " +
       ", ".join(f"{k} {v}" for k, v in X["why"].most_common()))
-    w("    (the extra man is on the shift chart, 6v5 with both goalies in, so 'before' reads +1)")
     base = sum(v for k, v in X["cross"].items() if k[1] == "pp")
     w(f"    with the 2026-11-18 reading: {base:,} calls, {base / s3[1] * 3600:.2f} per 60, {base / s3[1] * 3600 / o3:.2f} x overall")
     w("")
