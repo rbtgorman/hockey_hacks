@@ -7,44 +7,274 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
   Real, regulation + overtime     4.662  (what step 2's report compared against)
   Real, regulation only           4.626
   Real, overtime only             0.036  (mostly 4-on-3)
-  Simulated, regulation           4.290
+  Simulated, regulation           4.608
 
 2. POWER PLAYS PER TEAM-GAME
-  Counted calls, all              2.714  (sim cache: 2.714)
-  Counted calls, regulation       2.694
-  Counted calls, overtime         0.020
-  Simulated, regulation           2.687  (includes any dropped as a third penalty)
-  Calls left after netting that weren't counted: 0.156 per team-game
+  Counted calls, all              2.789  (sim cache: 2.789)
+  Counted calls, regulation       2.768
+  Counted calls, overtime         0.021
+  Simulated, regulation           2.828  (includes any dropped as a third penalty)
+  Regulation seconds at no strength (nearly all a goalie out): 2.2%. Calls then are in the engine's
+  call rates but the seconds aren't, and the engine plays all 60 minutes at a strength:
+  real regulation calls / 0.978 = 2.830. Simulated minutes at the real count: about 4.511
+  Calls left after netting that weren't counted: 0.041 per team-game
 
 3. AVERAGE LENGTH OF A POWER PLAY (minutes)
-  Real, regulation: power-play seconds inside counted windows / counted calls  1.698
-  Simulated: power-play minutes / power plays drawn                          1.597
+  Real, regulation: power-play seconds inside counted windows / counted calls  1.665
+  Simulated: power-play minutes / power plays drawn                          1.630
   Lone regulation power plays (no other call in the window), real:
-    2-minute: 17,959 calls, 1.762 min of power play each; first second on the power play 3.3 s after the call, first unbroken run 1.760 min
-    4-minute:    468 calls, 2.906 min of power play each; first second on the power play 3.0 s after the call, first unbroken run 2.897 min
-    5-minute:     34 calls, 4.887 min of power play each; first second on the power play 5.1 s after the call, first unbroken run 4.887 min
+    2-minute: 18,561 calls, 1.737 min of power play each; first second on the power play 3.3 s after the call, first unbroken run 1.735 min
+    4-minute:    309 calls, 3.512 min of power play each; first second on the power play 3.6 s after the call, first unbroken run 3.491 min
+    5-minute:     48 calls, 4.342 min of power play each; first second on the power play 36.1 s after the call, first unbroken run 4.279 min
 
 4. REAL POWER-PLAY SECONDS OUTSIDE EVERY COUNTED POWER PLAY (minutes per team-game)
-  Short runs (under 10 s), regulation: 0.058 runs, 0.006 min
-  Short runs (under 10 s), overtime:   0.003 runs, 0.000 min
+  Short runs (under 10 s), regulation: 0.008 runs, 0.001 min
+  Short runs (under 10 s), overtime:   0.002 runs, 0.000 min
   Long runs, ot , no call             11 runs (0.001 per team-game), 0.001 min, 33 s each
-  Long runs, reg, no call             40 runs (0.005 per team-game), 0.014 min, 170 s each
-  Long runs, reg, uncounted call     188 runs (0.024 per team-game), 0.033 min, 84 s each
-  Short runs by length (s): 1: 14, 2: 31, 3: 38, 4: 55, 5: 60, 6: 71, 7: 84, 8: 71, 9: 58
+  Long runs, reg, no call             49 runs (0.006 per team-game), 0.015 min, 147 s each
+  Long runs, reg, uncounted call       8 runs (0.001 per team-game), 0.001 min, 85 s each
+  Short runs by length (s): 1: 12, 2: 18, 3: 9, 4: 16, 5: 10, 6: 4, 7: 7, 8: 6, 9: 2
 
 5. LINE-CHANGE TIMING SCALE
   Seconds with both goalies in and a side on 6 skaters (thrown out): 0.028 min a game in regulation, 0.000 in overtime
 
-6. PENALTY CALLS AGAINST A TEAM, BY ITS STRENGTH (counted calls, regulation)
-  even strength      19,355 calls in  6,486 team-hours = 2.98 per 60  (1.08 x the overall rate)
-  on the power play   1,263 calls in    607 team-hours = 2.08 per 60  (0.76 x the overall rate)
-  shorthanded           587 calls in    607 team-hours = 0.97 per 60  (0.35 x the overall rate)
-  overall            2.75 per 60; calls with no readable second before them: 0
-  The engine uses one rate whatever the strength.
+6. PENALTY CALLS AGAINST A TEAM, BY ITS STRENGTH (the engine's rates, three seasons pooled)
+                       calls  team-hours  per 60  x overall | regulation only: calls, per 60, x | 2026-11-18: per 60, x
+  even strength        19,754       6,569    3.01       1.07 |                19,601     3.02  1.07 |            2.98  1.08
+  on the power play     1,485         612    2.43       0.86 |                 1,476     2.43  0.86 |            2.08  0.76
+  short-handed            717         612    1.17       0.42 |                   716     1.18  0.42 |            0.97  0.35
+  overall              21,956       7,792    2.82            |                21,793     2.83
+  Counted calls by power_plays()'s reading (rows) and the 2026-11-18 reading, as of the
+  call (columns: even / power play / short-handed); in brackets, calls the old rule didn't count:
+    even          19,748 (456) / 0 (0) / 6 (4)
+    power play    210 (0) / 1,274 (4) / 1 (0)
+    short-handed  1 (1) / 0 (0) / 716 (131)
+  Read as power play by power_plays() but not the 2026-11-18 way: too many men 193, other 18
+    (the extra man is on the shift chart, 6v5 with both goalies in, so 'before' reads +1)
+    with the 2026-11-18 reading: 1,274 calls, 2.08 per 60, 0.74 x overall
 
 7. WHERE THE GAP GOES
-  Real (reg + OT) minus simulated: +0.372 min per team-game
+  Real (reg + OT) minus simulated: +0.054 min per team-game
     overtime power play                 +0.036
-    regulation short runs (<10 s)       +0.006
-    regulation long runs outside        +0.048
-    rest (regulation, inside windows)   +0.283  (= real counted-PP time minus simulated)
+    regulation short runs (<10 s)       +0.001
+    regulation long runs outside        +0.017
+    rest (regulation, inside windows)   +0.001  (= real counted-PP time minus simulated)
+
+8. THIRD PENALTIES THAT WAIT FOR A BOX SPOT (the engine drops them)
+  Counted calls that waited: 9 of 21,956; never started before the game ended: 0
+  Wait, the ones that started: mean 24 s, median 20, longest 67
+  Real power-play time while they're served: 17.5 min in all (0.0022 per team-game); that's only a power play because of them: 13.7 min (0.0017 per team-game)
+  Simulated calls dropped as a third penalty: 0.0017 per team-game (real calls that waited: 0.0011)
+    game 2023020255 second 2315, 2-min drawn by away: waited 30 s, 120 s of power play, 120 s only because of it
+    game 2023020532 second 2145, 2-min drawn by home: waited 42 s, 120 s of power play, 92 s only because of it
+    game 2023020822 second 589, 2-min drawn by away: waited 20 s, 120 s of power play, 81 s only because of it
+    game 2023021190 second 3347, 2-min drawn by home: waited 11 s, 120 s of power play, 84 s only because of it
+    game 2024020367 second 1037, 2-min drawn by home: waited 2 s, 120 s of power play, 93 s only because of it
+    game 2024021289 second 2076, 5-min drawn by away: waited 7 s, 209 s of power play, 209 s only because of it
+    game 2025020524 second 638, 2-min drawn by away: waited 34 s, 40 s of power play, 14 s only because of it
+    game 2025020873 second 2145, 2-min drawn by home: waited 5 s, 120 s of power play, 97 s only because of it
+    game 2025020927 second 2108, 2-min drawn by away: waited 67 s, 82 s of power play, 33 s only because of it
+
+9. COUNTED CALLS WITH NO REAL POWER PLAY IN THEIR WINDOW
+  67, of them not counted by the old rule: 4
+  game 2023020012 second 3450, 2-min drawn by away, penalized team pp, newly counted, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 noG:59 4v4:20 noG:37 5v5:5 noG:3
+     -113s goal home; -10s penalty away 2; +0s penalty home 2; +59s goal home; +116s goal away
+  game 2023020025 second 782, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:32 noG:18 4v3:13 4v4:57 5v4:4
+     -57s penalty away 2; +0s penalty home 2; +50s penalty away 2
+  game 2023020090 second 3049, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     -43s penalty away 2; -43s penalty away 2; +0s penalty home 2
+  game 2023020107 second 2340, 2-min drawn by home, penalized team pp, newly counted, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:6 3v4:24 4v4:30 3v4:60 3v5:4
+     -90s penalty home 2; +0s penalty away 2; +6s penalty home 2; +60s penalty home 2
+  game 2023020154 second 253, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -97s penalty home 4; +0s penalty away 2
+  game 2023020188 second 1951, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -107s penalty home 2; -107s penalty home 5; -87s goal away; -46s goal home; +0s penalty away 2
+  game 2023020189 second 2112, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:49 4v3:17 4v4:54 5v4:4
+     -39s penalty away 2; +0s penalty home 2; +49s penalty away 2; +66s goal home
+  game 2023020228 second 3366, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:15 noG:2 3v4:20 4v4:83 4v5:4
+     -117s penalty home 2; -117s penalty home 2; +0s penalty away 2; +17s penalty home 2; +37s goal away
+  game 2023020231 second 3489, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:26 noG:86
+     -81s penalty home 2; +0s penalty away 2
+  game 2023020240 second 1474, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -65s penalty home 4; +0s penalty away 2
+  game 2023020275 second 888, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:42 4v3:12 4v4:66 5v4:4
+     -66s penalty away 2; -48s goal away; +0s penalty home 2; +42s penalty away 2
+  game 2023020282 second 1096, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:45 3v4:40 4v4:35 4v5:4
+     -35s penalty home 2; +0s penalty away 2; +19s goal away; +45s penalty home 2
+  game 2023020320 second 3023, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:10 noG:51 4v4:59 5v4:4
+     -72s penalty away 2; +0s penalty home 2; +61s penalty away 2
+  game 2023020422 second 3425, 4-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:87 noG:89
+     -67s goal away; -19s penalty home 2; +0s penalty away 2; +0s penalty away 2; +73s goal home
+  game 2023020423 second 478, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:31 4v3:42 4v4:47 5v4:4
+     -47s penalty away 2; +0s penalty home 2; +31s penalty away 2
+  game 2023020434 second 631, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v5:2 5v4:4 4v4:10 noG:9 4v3:97 4v4:4 5v4:4
+     -60s penalty home 2; -11s goal away; -4s penalty away 2; +0s penalty home 2; +19s penalty away 2
+  game 2023020437 second 2290, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v5:3 5v4:3 4v4:39 4v3:78 4v4:3 5v4:4
+     -3s penalty away 2; +0s penalty home 2; +39s penalty away 2
+  game 2023020506 second 2107, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3895
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -25s penalty home 2; -25s penalty home 2; +0s penalty away 2
+  game 2023020532 second 2090, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:28 4v3:92 5v3:4
+     -113s penalty home 2; -66s goal away; -23s penalty away 2; +0s penalty home 2; +28s penalty away 2; +55s penalty away 2
+  game 2023020583 second 1059, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:47 4v3:54 4v4:19 5v4:4
+     -104s goal home; -19s penalty away 2; +0s penalty home 2; +47s penalty away 2
+  game 2023020676 second 3189, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -8s penalty home 4; +0s penalty away 2
+  game 2023020779 second 2791, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:74 4v3:29 4v4:17 5v4:4
+     -76s goal home; -17s penalty away 2; +0s penalty home 2; +74s penalty away 2
+  game 2023020815 second 1842, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3696
+     ice from 5 s before (home v away): 5v4:6 4v4:13 noG:2 4v3:42 4v4:63 5v4:4
+     -50s penalty away 2; +0s penalty home 2; +15s penalty away 2; +57s goal home
+  game 2023020829 second 3868, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 3v4:6 3v3:32 noG:1
+     -77s penalty home 2; +0s penalty away 2
+  game 2023020964 second 979, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 4v5:6 4v4:100 3v4:6 4v4:14 4v5:4
+     -14s penalty home 2; +0s penalty away 2; +100s penalty home 2
+  game 2023020980 second 3254, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:17 noG:107
+     -105s goal away; -33s penalty away 2; -33s penalty home 2; -33s penalty home 5; +0s penalty away 2
+  game 2023020992 second 1766, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): noG:6 4v4:43 3v4:6 4v4:71 4v5:4
+     -71s penalty home 2; +0s penalty away 2; +43s penalty home 2
+  game 2023021085 second 696, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:5 noG:1 4v4:120 4v5:4
+     -52s penalty home 2; +0s penalty away 2
+  game 2023021109 second 2287, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 5v4:6 4v4:60 4v3:4 4v4:56 5v4:4
+     -56s penalty away 2; +0s penalty home 2; +60s penalty away 4; +107s goal away
+  game 2023021130 second 855, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:60 3v4:29 4v4:31 4v5:4
+     -31s penalty home 2; +0s penalty away 2; +60s penalty home 2
+  game 2023021173 second 3073, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:32 3v4:20 4v4:68 4v5:4
+     -124s goal away; -68s penalty home 2; +0s penalty away 2; +32s penalty home 2
+  game 2024020154 second 1858, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:65 noG:43 4v4:12 4v5:4
+     -51s penalty home 2; +0s penalty away 2; +108s penalty home 2
+  game 2024020182 second 1313, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:39 3v4:22 4v4:59 4v5:4
+     -7s penalty home 2; +0s penalty away 2; +39s penalty home 2; +61s goal away
+  game 2024020261 second 1380, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): noG:2 4v5:4 4v4:89 3v4:27 4v4:4 4v5:4
+     -4s penalty home 2; +0s penalty away 2; +89s penalty home 2
+  game 2024020262 second 3567, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v7:6 5v5:33 noG:1
+     -128s goal home; -128s penalty away 2; +0s penalty away 2
+  game 2024020367 second 984, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:27 4v3:19 noG:7 4v3:67 5v3:4
+     -65s penalty away 2; +0s penalty home 2; +27s penalty away 2; +53s penalty away 2
+  game 2024020537 second 3550, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3615
+     ice from 5 s before (home v away): 4v5:6 4v4:50 3v3:14 3v4:1 noG:1
+     -62s penalty home 4; +0s penalty away 2; +65s goal away
+  game 2024020796 second 3585, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:15 noG:1
+     -108s goal away; -64s penalty away 2; +0s penalty home 2
+  game 2024020809 second 1344, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:83 3v4:13 4v4:24 4v5:4
+     -90s goal home; -24s penalty home 2; +0s penalty away 2; +83s penalty home 2
+  game 2024020826 second 1958, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     -32s penalty away 4; +0s penalty home 2
+  game 2024021127 second 1163, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:28 3v4:82 4v4:10 4v5:4
+     -10s penalty home 2; +0s penalty away 2; +28s penalty home 2
+  game 2024021131 second 2688, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     -55s penalty away 2; -55s penalty away 2; +0s penalty home 2
+  game 2024021193 second 3266, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 6v4:6 4v4:12 4v3:20 4v4:88 5v4:4
+     -88s penalty away 2; -88s penalty away 2; -88s penalty home 2; +0s penalty away 2; +0s penalty away 5; +0s penalty home 2; +0s penalty home 2; +0s penalty home 5; +12s penalty away 2; +12s penalty away 5; +12s penalty home 5
+  game 2024021232 second 2529, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:66 3v4:42 4v4:12 4v5:4
+     +0s penalty away 2; +66s penalty home 2
+  game 2024021241 second 3398, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3716
+     ice from 5 s before (home v away): 5v4:6 4v4:11 noG:64 4v4:29 noG:20
+     -77s goal away; -41s penalty away 2; -19s goal away; +0s penalty home 2; +23s penalty away 2; +75s goal home
+  game 2024021241 second 3421, 2-min drawn by home, penalized team even, newly counted, shifts end at 3716
+     ice from 5 s before (home v away): noG:58 4v4:29 noG:43
+     -100s goal away; -64s penalty away 2; -42s goal away; -23s penalty home 2; +0s penalty away 2; +52s goal home
+  game 2024021303 second 2414, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:36 3v4:12 4v4:72 4v5:4
+     -72s penalty home 2; +0s penalty away 2; +36s penalty home 2
+  game 2025020050 second 666, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3805
+     ice from 5 s before (home v away): 4v5:6 4v4:34 3v4:21 4v4:65 4v5:4
+     -65s penalty home 2; +0s penalty away 2; +34s penalty home 2
+  game 2025020180 second 1850, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:41 4v3:42 4v4:37 5v4:4
+     -37s penalty away 2; +0s penalty home 2; +41s penalty away 2
+  game 2025020218 second 3861, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3894
+     ice from 5 s before (home v away): 3v3:3 4v3:3 3v3:33 noG:1
+     -3s penalty away 2; +0s penalty home 2; +33s goal home
+  game 2025020293 second 2913, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v7:6 5v6:56 5v5:68
+     +0s penalty away 2; +56s goal home
+  game 2025020310 second 2872, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     -64s penalty away 4; -14s goal away; +0s penalty home 2
+  game 2025020416 second 3290, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:53 4v3:12 4v4:55 5v4:4
+     -71s goal away; -55s penalty away 2; +0s penalty home 2; +53s penalty away 2
+  game 2025020468 second 631, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 4v5:6 4v4:23 3v4:43 4v4:54 4v5:4
+     -54s penalty home 2; +0s penalty away 2; +23s penalty home 2; +91s goal away
+  game 2025020498 second 105, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 5v4:6 4v4:26 4v3:54 4v4:40 5v4:4
+     -33s penalty away 2; +0s penalty home 2; +26s penalty away 2; +80s goal home
+  game 2025020575 second 2981, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:16 4v3:73 4v4:31 5v4:4
+     -31s penalty away 2; +0s penalty home 2; +16s penalty away 2; +114s goal home
+  game 2025020603 second 1471, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     +0s penalty home 2
+  game 2025020745 second 2360, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -89s penalty away 5; -89s penalty home 5; -50s penalty away 2; -50s penalty home 2; -50s penalty home 2; -50s penalty home 2; +0s penalty away 2
+  game 2025020818 second 2640, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3647
+     ice from 5 s before (home v away): 5v5:4 4v5:2 4v4:120 4v5:4
+     -2s penalty home 4; +0s penalty away 2; +30s goal home
+  game 2025020842 second 702, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:80 4v3:31 4v4:9 5v4:4
+     -9s penalty away 2; +0s penalty home 2; +80s penalty away 2
+  game 2025020961 second 1247, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -100s penalty home 2; -100s penalty home 2; +0s penalty away 2; +48s goal home
+  game 2025020967 second 1451, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:13 4v3:35 4v4:6 4v3:66 5v3:4
+     -61s penalty away 2; +0s penalty home 2; +13s penalty away 2; +48s goal home; +54s penalty away 2
+  game 2025021097 second 3244, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     +0s penalty home 2
+  game 2025021128 second 3038, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
+     +0s penalty home 2
+  game 2025021142 second 1182, 2-min drawn by home, penalized team even, newly counted, shifts end at 3600
+     ice from 5 s before (home v away): 4v4:62 3v4:11 4v4:53 4v5:4
+     -120s penalty away 2; -53s penalty home 2; +0s penalty away 2; +56s penalty home 2
+  game 2025021235 second 3120, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3900
+     ice from 5 s before (home v away): 4v5:6 4v4:120 4v5:4
+     -98s penalty home 2; -98s penalty home 2; +0s penalty away 2
+  game 2025021267 second 553, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
+     ice from 5 s before (home v away): 5v4:6 4v4:63 4v3:9 4v4:48 5v4:4
+     +0s penalty home 2; +63s penalty away 2

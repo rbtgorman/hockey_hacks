@@ -75,12 +75,27 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-02 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
-frozen; review steps 1a, 1b and 4 done; waiting on the owner's go for step 5, the cache
-rebuild; see Next up 1).
+Updated 2026-12-08 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
+frozen; review steps 1a, 1b, 4 and 5 done; waiting on the owner's go for step 6, the
+search; see Next up 1).
 
-- **Simulator review step 4 done** (2026-12-02; nothing uses it until the cache is
-  rebuilt in step 5). `sim/data.py`: `serve()` (when each counted power play runs: two
+- **Simulator review step 5 done** (2026-12-08). Cache rebuilt once, 2022-23 to 2025-26
+  (against the Nov 17 one only `ppd` changed, plus the new `ppd_cat`).
+  `diagnostics/check_sim_pp_time.py` brought up to the new rule and rerun
+  (`results/checks/sim_pp_time.txt`): power-play time 4.608 simulated vs 4.662 real, so
+  0.054 of the 0.37-min gap is left, 0.036 of it overtime. Simulated power plays 2.828 a
+  team-game vs 2.768 real in regulation: the call rates divide by seconds at a strength,
+  2.2% of regulation is at none (a goalie out), and the engine plays all 60 minutes at
+  one. At the real count the simulated time would be about 4.51, so part of the match is
+  that offset (real power plays run 1.665 min, simulated 1.630). Call rates x overall:
+  even 1.07, power play 0.86, short-handed 0.42 (was 1.08 / 0.76 / 0.35). The power-play
+  0.86 is too-many-men calls: the extra man is on the shift chart (6v5 with both goalies
+  in), so "before" reads +1; 193 such calls (+18 others), without them 0.74. Third
+  penalties that waited: 9 calls, mean 24 s, 13.7 min in three seasons (0.0017 a
+  team-game). 67 counted calls have no real power play in their window, 4 of them newly
+  counted; 64 are calls against a team on its own power play, going to 4-on-4. No fix made.
+
+- **Simulator review step 4 done** (2026-12-02; in the cache since step 5). `sim/data.py`: `serve()` (when each counted power play runs: two
   in the box at most, a third waits for a spot; goals end minors by the engine's rule;
   minors that offset a major sit in the box for 2 minutes, count when deciding who has
   fewer players serving, never take a spot, never end on a goal), `power_plays()` with
@@ -114,8 +129,7 @@ rebuild; see Next up 1).
   the F1/F2 ones fail on 6a92833), `tests/test_sim_engine.py` (+3: call rates by
   strength), `tests/test_sim_ratings.py` (leak test covers `call_rate`). The engine
   still drops a third penalty when two are in the box; `serve()` queues it (owner:
-  leave it; count the calls and minutes in step 5). The cache in `sim/cache/` is the
-  2026-11-17 build (no `ppd_cat`, checked), so `sim.pick` needs step 5's rebuild before it runs.
+  leave it; count the calls and minutes in step 5). The cache was rebuilt in step 5.
 
 - **Audit fixes done, all 3 groups** (group 3 on 2026-11-17, docs and loose ends).
   `docs/DATA_PIPELINE.md` section 5 marks every gap fixed, checked or left for later,
@@ -351,9 +365,9 @@ rebuild; see Next up 1).
 
 ## Waiting on the owner
 
-- The go on step 5 (rebuild the cache once, rerun `diagnostics/check_sim_pp_time.py`,
-  what's left of the 0.37-min gap, the three call rates next to 1.08 / 0.76 / 0.35,
-  and the third-penalty-waits count).
+- The go on step 6 (the search), and first, whether to fix how too-many-men calls are
+  read (they count as calls against a team on the power play; fixing it means one more
+  22-second cache rebuild before the search).
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
@@ -399,7 +413,7 @@ rebuild; see Next up 1).
    Then F1 yes, F2 yes, F3 no (owner, 2026-12-01).
    **Step 4 done 2026-12-02** (see Where things stand): F1, F2, the tests, the call
    rates by strength in ratings and engine; rerun close to the prediction.
-   **Step 5 also:** the cache sim.pick reads is
+   **Step 5 done 2026-12-08** (see Where things stand). It asked: the cache sim.pick reads is
    `load(HISTORY + BUILD, refresh=True)` (2022-23 to 2025-26; files are named by
    their seasons, so rebuild exactly that list); say how many calls and minutes the
    third-penalty-waits difference affects, and put it in the step-2 report.
