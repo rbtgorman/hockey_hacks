@@ -14,7 +14,7 @@ pushes. Commit hashes point to the details.
   strength (too-many-men calls now read as even strength), and goalie-out seconds count
   as even strength in the call rates. Cache rebuilt, checks rerun: rates 1.07 / 0.76 /
   0.42, power plays 2.764 vs 2.768 real, power-play time 4.552 vs 4.662. 8 build-season
-  calls changed whether they count (2 gained, 6 lost). (`HASH`)
+  calls changed whether they count (2 gained, 6 lost). (`f552212`)
 
 ## 2026-12-04
 
