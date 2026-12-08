@@ -7,23 +7,22 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
   Real, regulation + overtime     4.662  (what step 2's report compared against)
   Real, regulation only           4.626
   Real, overtime only             0.036  (mostly 4-on-3)
-  Simulated, regulation           4.608
+  Simulated, regulation           4.552
 
 2. POWER PLAYS PER TEAM-GAME
   Counted calls, all              2.789  (sim cache: 2.789)
   Counted calls, regulation       2.768
   Counted calls, overtime         0.021
-  Simulated, regulation           2.828  (includes any dropped as a third penalty)
-  Regulation seconds at no strength (nearly all a goalie out): 2.2%. Calls then are in the engine's
-  call rates but the seconds aren't, and the engine plays all 60 minutes at a strength:
-  real regulation calls / 0.978 = 2.830. Simulated minutes at the real count: about 4.511
-  Calls left after netting that weren't counted: 0.041 per team-game
+  Simulated, regulation           2.764  (includes any dropped as a third penalty)
+  Regulation seconds at no strength (nearly all a goalie out): 2.2%, counted as even strength in the
+  call rates since 2026-12-08. Simulated minutes at the real count: about 4.558
+  Calls left after netting that weren't counted: 0.042 per team-game
 
 3. AVERAGE LENGTH OF A POWER PLAY (minutes)
   Real, regulation: power-play seconds inside counted windows / counted calls  1.665
-  Simulated: power-play minutes / power plays drawn                          1.630
+  Simulated: power-play minutes / power plays drawn                          1.647
   Lone regulation power plays (no other call in the window), real:
-    2-minute: 18,561 calls, 1.737 min of power play each; first second on the power play 3.3 s after the call, first unbroken run 1.735 min
+    2-minute: 18,558 calls, 1.737 min of power play each; first second on the power play 3.3 s after the call, first unbroken run 1.735 min
     4-minute:    309 calls, 3.512 min of power play each; first second on the power play 3.6 s after the call, first unbroken run 3.491 min
     5-minute:     48 calls, 4.342 min of power play each; first second on the power play 36.1 s after the call, first unbroken run 4.279 min
 
@@ -32,39 +31,38 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
   Short runs (under 10 s), overtime:   0.002 runs, 0.000 min
   Long runs, ot , no call             11 runs (0.001 per team-game), 0.001 min, 33 s each
   Long runs, reg, no call             49 runs (0.006 per team-game), 0.015 min, 147 s each
-  Long runs, reg, uncounted call       8 runs (0.001 per team-game), 0.001 min, 85 s each
-  Short runs by length (s): 1: 12, 2: 18, 3: 9, 4: 16, 5: 10, 6: 4, 7: 7, 8: 6, 9: 2
+  Long runs, reg, uncounted call       9 runs (0.001 per team-game), 0.001 min, 74 s each
+  Short runs by length (s): 1: 12, 2: 18, 3: 10, 4: 16, 5: 10, 6: 4, 7: 6, 8: 6, 9: 2
 
 5. LINE-CHANGE TIMING SCALE
   Seconds with both goalies in and a side on 6 skaters (thrown out): 0.028 min a game in regulation, 0.000 in overtime
 
 6. PENALTY CALLS AGAINST A TEAM, BY ITS STRENGTH (the engine's rates, three seasons pooled)
                        calls  team-hours  per 60  x overall | regulation only: calls, per 60, x | 2026-11-18: per 60, x
-  even strength        19,754       6,569    3.01       1.07 |                19,601     3.02  1.07 |            2.98  1.08
-  on the power play     1,485         612    2.43       0.86 |                 1,476     2.43  0.86 |            2.08  0.76
-  short-handed            717         612    1.17       0.42 |                   716     1.18  0.42 |            0.97  0.35
-  overall              21,956       7,792    2.82            |                21,793     2.83
+  even strength        19,960       6,741    2.96       1.07 |                19,807     2.97  1.07 |            2.98  1.08
+  on the power play     1,276         612    2.09       0.76 |                 1,267     2.09  0.75 |            2.08  0.76
+  short-handed            716         612    1.17       0.42 |                   715     1.18  0.43 |            0.97  0.35
+  overall              21,952       7,965    2.76            |                21,789     2.77
   Counted calls by power_plays()'s reading (rows) and the 2026-11-18 reading, as of the
   call (columns: even / power play / short-handed); in brackets, calls the old rule didn't count:
-    even          19,748 (456) / 0 (0) / 6 (4)
-    power play    210 (0) / 1,274 (4) / 1 (0)
-    short-handed  1 (1) / 0 (0) / 716 (131)
-  Read as power play by power_plays() but not the 2026-11-18 way: too many men 193, other 18
-    (the extra man is on the shift chart, 6v5 with both goalies in, so 'before' reads +1)
-    with the 2026-11-18 reading: 1,274 calls, 2.08 per 60, 0.74 x overall
+    even          19,954 (458) / 0 (0) / 6 (4)
+    power play    2 (0) / 1,274 (4) / 0 (0)
+    short-handed  0 (0) / 0 (0) / 716 (131)
+  Read as power play by power_plays() but not the 2026-11-18 way: other 2
+    with the 2026-11-18 reading: 1,274 calls, 2.08 per 60, 0.76 x overall
 
 7. WHERE THE GAP GOES
-  Real (reg + OT) minus simulated: +0.054 min per team-game
+  Real (reg + OT) minus simulated: +0.110 min per team-game
     overtime power play                 +0.036
     regulation short runs (<10 s)       +0.001
     regulation long runs outside        +0.017
-    rest (regulation, inside windows)   +0.001  (= real counted-PP time minus simulated)
+    rest (regulation, inside windows)   +0.057  (= real counted-PP time minus simulated)
 
 8. THIRD PENALTIES THAT WAIT FOR A BOX SPOT (the engine drops them)
-  Counted calls that waited: 9 of 21,956; never started before the game ended: 0
+  Counted calls that waited: 9 of 21,952; never started before the game ended: 0
   Wait, the ones that started: mean 24 s, median 20, longest 67
   Real power-play time while they're served: 17.5 min in all (0.0022 per team-game); that's only a power play because of them: 13.7 min (0.0017 per team-game)
-  Simulated calls dropped as a third penalty: 0.0017 per team-game (real calls that waited: 0.0011)
+  Simulated calls dropped as a third penalty: 0.0016 per team-game (real calls that waited: 0.0011)
     game 2023020255 second 2315, 2-min drawn by away: waited 30 s, 120 s of power play, 120 s only because of it
     game 2023020532 second 2145, 2-min drawn by home: waited 42 s, 120 s of power play, 92 s only because of it
     game 2023020822 second 589, 2-min drawn by away: waited 20 s, 120 s of power play, 81 s only because of it
@@ -76,7 +74,7 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
     game 2025020927 second 2108, 2-min drawn by away: waited 67 s, 82 s of power play, 33 s only because of it
 
 9. COUNTED CALLS WITH NO REAL POWER PLAY IN THEIR WINDOW
-  67, of them not counted by the old rule: 4
+  65, of them not counted by the old rule: 4
   game 2023020012 second 3450, 2-min drawn by away, penalized team pp, newly counted, shifts end at 3600
      ice from 5 s before (home v away): 5v4:6 noG:59 4v4:20 noG:37 5v5:5 noG:3
      -113s goal home; -10s penalty away 2; +0s penalty home 2; +59s goal home; +116s goal away
@@ -179,9 +177,6 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
   game 2024020261 second 1380, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
      ice from 5 s before (home v away): noG:2 4v5:4 4v4:89 3v4:27 4v4:4 4v5:4
      -4s penalty home 2; +0s penalty away 2; +89s penalty home 2
-  game 2024020262 second 3567, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
-     ice from 5 s before (home v away): 5v7:6 5v5:33 noG:1
-     -128s goal home; -128s penalty away 2; +0s penalty away 2
   game 2024020367 second 984, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
      ice from 5 s before (home v away): 5v4:6 4v4:27 4v3:19 noG:7 4v3:67 5v3:4
      -65s penalty away 2; +0s penalty home 2; +27s penalty away 2; +53s penalty away 2
@@ -227,9 +222,6 @@ Simulated: H 40, K5 10, Kst 15, keep 0.5, 1,000 simulations a game, regulation o
   game 2025020218 second 3861, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3894
      ice from 5 s before (home v away): 3v3:3 4v3:3 3v3:33 noG:1
      -3s penalty away 2; +0s penalty home 2; +33s goal home
-  game 2025020293 second 2913, 2-min drawn by home, penalized team pp, counted by the old rule too, shifts end at 3600
-     ice from 5 s before (home v away): 5v7:6 5v6:56 5v5:68
-     +0s penalty away 2; +56s goal home
   game 2025020310 second 2872, 2-min drawn by away, penalized team pp, counted by the old rule too, shifts end at 3600
      ice from 5 s before (home v away): 5v4:6 4v4:120 5v4:4
      -64s penalty away 4; -14s goal away; +0s penalty home 2

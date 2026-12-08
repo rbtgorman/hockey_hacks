@@ -93,7 +93,20 @@ search; see Next up 1).
   in), so "before" reads +1; 193 such calls (+18 others), without them 0.74. Third
   penalties that waited: 9 calls, mean 24 s, 13.7 min in three seasons (0.0017 a
   team-game). 67 counted calls have no real power play in their window, 4 of them newly
-  counted; 64 are calls against a team on its own power play, going to 4-on-4. No fix made.
+  counted; 64 are calls against a team on its own power play, going to 4-on-4.
+  **Then two fixes (owner, same day), cache rebuilt again:** (1) `power_plays()` reads
+  "before" and the check only at seconds with a strength (both goalies in, 3-5 skaters a
+  side), so too-many-men calls read as even strength; (2) `strength_secs(toi, length)` in
+  `sim/ratings.py` counts seconds at no strength as even strength for the call rates and
+  each team's average-team calls. Engine untouched. Now: call rates x overall 1.07 / 0.76
+  / 0.42 (regulation 1.07 / 0.75 / 0.43), simulated power plays 2.764 vs 2.768 real,
+  power-play time 4.552 vs 4.662 real (gap 0.110: overtime 0.036, outside counted power
+  plays 0.018, the rest simulated ones running 1% short, 1.647 vs 1.665 min). 8 calls in
+  the build seasons changed whether they count: 2 gained (2023020857 s3513, 2024020051
+  s968), 6 lost (2023020295 s1182, 2024020262 s3567, 2024021014 s1066, 2025020293 s2913,
+  2025021046 s3449, 2025021163 s2148); 2022-23 gained 1 (2022020758 s2172). The
+  play-by-play says all 9 were real penalties; the shift chart is off. `sim_counting.txt`
+  rerun. New tests in `test_sim_counting.py` and `test_sim_ratings.py`.
 
 - **Simulator review step 4 done** (2026-12-02; in the cache since step 5). `sim/data.py`: `serve()` (when each counted power play runs: two
   in the box at most, a third waits for a spot; goals end minors by the engine's rule;
@@ -365,9 +378,7 @@ search; see Next up 1).
 
 ## Waiting on the owner
 
-- The go on step 6 (the search), and first, whether to fix how too-many-men calls are
-  read (they count as calls against a team on the power play; fixing it means one more
-  22-second cache rebuild before the search).
+- The go on step 6 (the search).
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 

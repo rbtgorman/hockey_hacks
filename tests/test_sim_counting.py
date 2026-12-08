@@ -56,6 +56,24 @@ def main():
     got = drawn([(1000, A, 2, 21)], [(1001, 1120, 5, 4)])
     f += not check("a minor that puts a team short-handed counts", got == ONE, str(got))
 
+    print("The strength a call is read at")
+    # Too many men on away: 5v6 with both goalies in just before the call, even strength.
+    for name, spans in (("a 6v5 second with both goalies in before the call (too many men)", [(995, 1000, 5, 6)]),
+                        ("7v5 too", [(992, 999, 5, 7), (1000, 1000, 5, 6)]),
+                        ("6v5 through the whole 15 s window", [(980, 1000, 5, 6)])):
+        h, a, ok = ice(*spans, (1001, 1120, 5, 4))
+        d, cat, _u = power_plays([(1000, A, 2, 21)], h, a, ok, H, A, T)
+        f += not check(f"{name}: one power play, read as even strength",
+                       d[H].tolist() == [1, 0, 0] and cat[H].tolist() == [1, 0, 0], str(cat[H].tolist()))
+    # A real power play for away still reads as one (the test above can fail).
+    h, a, ok = ice((900, 1000, 4, 5), (1001, 1019, 4, 4), (1020, 1120, 5, 4))
+    d, cat, _u = power_plays([(899, H, 2, 11), (1000, A, 2, 21)], h, a, ok, H, A, T)
+    f += not check("a call against a team on its own power play reads as power play",
+                   cat[H].tolist() == [0, 1, 0], str(cat[H].tolist()))
+    # The check too: home has an extra man on the ice by mistake at 1010, not a power play.
+    got = drawn([(1000, A, 2, 21)], [(1010, 1010, 6, 5)])
+    f += not check("6v5 at the check's second, 5v5 otherwise: stays uncounted", got == NONE, str(got))
+
     print("Kinds the rule catches (review 1b)")
     # 1. Power-play goal at the call's second: away is already short (minor at 900); a
     #    delayed call on away, home scores at 1000: the goal ends the first minor, the
