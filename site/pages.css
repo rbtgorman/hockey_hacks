@@ -77,15 +77,13 @@ details ul { padding-left: 20px; color: var(--ink-2); display: flex; flex-direct
 .flabel, .mg-label { display: block; font-weight: 750; margin-bottom: 8px; }
 select, input[type="search"] { font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 9px 12px; min-height: 48px; max-width: 100%; }
 .seg { display: inline-flex; border: 2px solid var(--ink); }
-.seg button, .chip { font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); background: #fff; border: 0; }
+.seg button { font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); background: #fff; border: 0; }
 .seg button { padding: 9px 18px; min-height: 44px; }
 .seg button + button { border-left: 2px solid var(--ink); }
 .mgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 22px 40px; }
 .mg-label { font-size: 16px; color: var(--ink-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 8px 13px; min-height: 44px; text-align: left; font-size: 16px; line-height: 1.25; }
-.chip:hover, .seg button:hover { background: var(--black); color: #fff; }
-.seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--orange); color: #000; }
+.seg button:hover { background: var(--black); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--orange); color: #000; }
 .summary { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; color: var(--ink-2); max-width: 60ch; }
 .card { position: relative; display: flex; flex-direction: column; gap: 18px; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; color: var(--ink-2); align-items: center; }

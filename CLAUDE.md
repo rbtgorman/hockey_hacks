@@ -77,7 +77,7 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
 frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
-waiting on the owner; see Waiting on the owner).
+a second one with lower values started the same day).
 
 - **Simulator step 6, the search, done** (2026-12-15, once, 192 settings, 39 min), nothing
   frozen; `selection.json` is on the PC, uncommitted. `results/sim_v0/build_report.txt` and
@@ -310,7 +310,11 @@ waiting on the owner; see Waiting on the owner).
   output first; the log keeps only from the "to date:" line down. Through Dec 14: log loss
   v1.4.1 0.22928, v1.4 0.22922, v1.3 0.22951, v1.2 0.23126; O/E 1.024; AUC 0.7810. v1.4's
   edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0003 now; the copy says it goes
-  back and forth. 40-60 ft shots run over (O/E 1.118); the page doesn't list that one.
+  back and forth.
+  The run also writes `site/data/model_checks.json`, which feeds the filters on "Where it
+  still struggles" (distance, angle, shot type, strength, play before; 500+ shots), so
+  that section updates itself. Each bar shows the luck range, 100 ± 196/sqrt(xG): through
+  Dec 14 only 40-60 ft (112) and wrist/snap (104) are outside it, both barely.
 - **v1.3-fenwick** (`model/train_v1_3_fenwick.py`, log in `results/v1_3_fenwick_train.log`):
   trained on 2022-23 to 2025-26 with recency weights (half-life 1 season). Chosen on late
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
@@ -320,7 +324,7 @@ waiting on the owner; see Waiting on the owner).
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
   fine-tuning (`#v14`) and tip-ins (`#v13`, which the profile pages' xG note links to),
-  "Where it still struggles" (tip-ins 92, 60+ ft 90), and "Why xG doesn't know who's
+  "Where it still struggles" (filters, drawn from `site/data/model_checks.json`), and "Why xG doesn't know who's
   shooting" (`#finishing`, the ~8% story). When 2026-27 fills in, refresh those numbers from
   `results/test_to_date/`.
 - **Rink check done, no fix** (2026-11-10, `diagnostics/check_rinks.py`,
@@ -395,11 +399,8 @@ waiting on the owner; see Waiting on the owner).
 
 ## Waiting on the owner
 
-- Read the step-2 report and pick: (a) one more search with lower values (recommended: the
-  pick sits on the grid's low edge and the slope misses 1), or (b) freeze as is. Don't
-  start either without the go.
-- Two home page wording changes: list 40-60 ft shots (112 per 100 expected) under "Where it
-  still struggles", and change "Simulate games" from "Not started" to "In progress".
+- Nothing until the second search is done (owner's go, 2026-12-15: same seasons, lower
+  values, `results/sim_v0/search2/`); then read its report and decide on freezing.
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 

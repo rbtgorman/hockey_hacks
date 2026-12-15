@@ -9,6 +9,8 @@ Writes results/test_to_date/:
     summary.csv       one row per model: log loss, AUC, O/E, tip-in O/E, n, dates
     reliability.csv   the live model's ten equal-count groups
     segments.csv      O/E by segment for every model
+and site/data/model_checks.json, the live model's segments for the home page's "Where it
+still struggles" filters (kinds of shot with SITE_MIN_SHOTS or more).
 
 Usage (repo root, with the project venv's python):
     .venv/bin/python3 -m model.report_test_to_date
@@ -16,6 +18,7 @@ Usage (repo root, with the project venv's python):
 from __future__ import annotations
 
 import importlib
+import json
 import warnings
 
 import joblib
@@ -33,6 +36,24 @@ warnings.filterwarnings("ignore", message="pandas only supports SQLAlchemy")
 OUT = RESULTS_DIR / "test_to_date"
 VERSIONS = ["v1.4.1-fenwick", "v1.4-fenwick", "v1.3-fenwick", "v1.2-fenwick"]
 TARGET = v14.TARGET
+SITE_JSON = RESULTS_DIR.parent / "site" / "data" / "model_checks.json"
+SITE_DIMENSIONS = ["distance", "angle", "shot_type", "strength", "last_event"]
+SITE_MIN_SHOTS = 500
+
+
+def write_site_json(segs: pd.DataFrame, first, last) -> None:
+    live = segs[segs.model == DEFAULT_VERSION]
+    old = segs[segs.model == "v1.2-fenwick"].set_index(["dimension", "segment"])["o_e"]
+    views = {}
+    for dim in SITE_DIMENSIONS:
+        d = live[(live.dimension == dim) & (live.n >= SITE_MIN_SHOTS)]
+        views[dim] = [{"key": str(r.segment), "shots": int(r.n), "goals": int(r.observed),
+                       "xg": round(float(r.predicted), 1),
+                       "v12": round(100 * float(old[(dim, r.segment)]))}
+                      for r in d.itertuples()]
+    SITE_JSON.write_text(json.dumps({"model": DEFAULT_VERSION, "first": str(first),
+                                     "last": str(last), "min_shots": SITE_MIN_SHOTS,
+                                     "views": views}, indent=1) + "\n")
 
 
 def main() -> None:
@@ -73,6 +94,7 @@ def main() -> None:
     rel.to_csv(OUT / "reliability.csv", index=False)
     segs = pd.concat(frames, ignore_index=True)
     segs.to_csv(OUT / "segments.csv", index=False)
+    write_site_json(segs, first, last)
 
     print(f"{v13.TEST_SEASON} to date: {first} to {last}, {summary.games[0]} games, "
           f"{len(base):,} attempts, {int(y.sum()):,} goals. Live model: {DEFAULT_VERSION}.")

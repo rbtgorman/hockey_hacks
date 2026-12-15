@@ -91,12 +91,24 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 thead th { border-bottom: 3px solid var(--ink); font-weight: 800; }
 
 /* ---- where it still struggles ---- */
-.weakrow { display: grid; grid-template-columns: clamp(130px,19vw,290px) minmax(0,1fr); gap: 8px clamp(20px,4vw,64px); align-items: center; padding: 34px 0; border-top: 2px solid var(--ink); }
-.weakrow .big { font-size: clamp(120px,17vw,250px); line-height: .76; }
-.weakrow h3 { font-size: 26px; }
-.bar { height: 26px; margin: 14px 0 4px; background: repeating-linear-gradient(115deg,var(--rule) 0 3px,transparent 3px 9px); border-right: 4px solid var(--ink); }
-.bar i { display: block; height: 100%; background: var(--orange); }
-.barl { text-align: right; font-size: 15px; color: var(--muted); }
+.weakhead { margin-bottom: 40px; align-items: end; }
+.weakhead p + p { margin-top: 12px; }
+#weakrows { margin-top: 28px; border-bottom: 2px solid var(--ink); }
+.weakrow { display: grid; grid-template-columns: clamp(120px, 15vw, 220px) minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px clamp(20px, 4vw, 64px); align-items: center; padding: 24px 0 20px; border-top: 2px solid var(--ink); }
+.weakrow .big { font-size: clamp(88px, 10.5vw, 160px); line-height: .76; }
+.weakrow h3 { font-size: 24px; }
+.weakrow p { font-size: 16px; color: var(--ink-2); line-height: 1.45; }
+/* Bars run from 100 (right on): orange is more goals than expected, blue is fewer. The
+   striped box is what luck alone usually covers; a bar that stays inside it is gray. */
+.dev { position: relative; height: 34px; margin-bottom: 26px; border-bottom: 1px solid var(--axis); }
+.dev .luck { position: absolute; inset-block: 0; background: repeating-linear-gradient(115deg, var(--rule) 0 2px, transparent 2px 8px); }
+.dev .fill { position: absolute; inset-block: 8px; background: #6b757c; }
+.dev .fill.more { background: var(--orange); }
+.dev .fill.fewer { background: var(--cold); }
+.dev .mid { position: absolute; left: 50%; inset-block: -4px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.dev span { position: absolute; top: 38px; font-size: 15px; line-height: 1.2; color: var(--muted); transform: translateX(-50%); }
+.dev span:first-of-type { transform: none; left: 0; }
+.dev span:last-of-type { transform: none; right: 0; }
 .step .ttl { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .9; }
 .cap b { font-weight: 600; }
 .foot .big { font-size: clamp(50px,16vw,270px); line-height: .74; white-space: nowrap; padding-top: 64px; }
@@ -119,7 +131,7 @@ thead th { border-bottom: 3px solid var(--ink); font-weight: 800; }
   .nums span { font-size: 14px; line-height: 1.3; display: block; }
   .corner, .corner.l { padding-inline: var(--pad); }
   .corner { padding-left: 44px; margin-left: 0; }
-  .weakrow { grid-template-columns: minmax(0,1fr); }
+  .weakrow { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .stat .n { font-size: 15px; }
 }
 @media (max-width: 430px) {
