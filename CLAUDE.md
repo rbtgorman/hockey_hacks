@@ -76,9 +76,16 @@ Cloud sessions can't see those, so anything that matters goes here too.
 ## Where things stand
 
 Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
-frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, started 2026-12-15;
-see Next up 1).
+frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
+waiting on the owner; see Waiting on the owner).
 
+- **Simulator step 6, the search, done** (2026-12-15, once, 192 settings, 39 min), nothing
+  frozen; `selection.json` is on the PC, uncommitted. `results/sim_v0/build_report.txt` and
+  `step2_notes.md`. Pick H 10, K5 5, Kst 5, keep 0.75 (the first three on the low edge of
+  the grid). Log loss v0 0.67053, Elo 0.67358, home rate 0.69017; v0 minus Elo -0.0030
+  (-0.0068 to 0.0009). **Calibration slope 1.285 (1.090 to 1.495) misses 1**, so v0 would
+  fail pass rule 3 on its own build seasons: chances too bunched. Overtime 17.2% vs 22.1%,
+  goals 5.56 vs 5.74, power-play time 4.54 vs 4.66 min.
 - **Site redesigned** (2026-12-15, owner's call; the old look was "too cookie cutter",
   models were truefantravel.com and sportsbusinessleaders.com). Huge slanted capitals
   (Sofia Sans Extra Condensed, body in Sofia Sans, both served from `site/fonts/`, OFL),
@@ -388,8 +395,11 @@ see Next up 1).
 
 ## Waiting on the owner
 
-- Nothing for step 6 yet: the owner gave the go on 2026-12-15 and the search is running;
-  the step-2 report comes next.
+- Read the step-2 report and pick: (a) one more search with lower values (recommended: the
+  pick sits on the grid's low edge and the slope misses 1), or (b) freeze as is. Don't
+  start either without the go.
+- Two home page wording changes: list 40-60 ft shots (112 per 100 expected) under "Where it
+  still struggles", and change "Simulate games" from "Not started" to "In progress".
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 

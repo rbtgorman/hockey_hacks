@@ -1,0 +1,85 @@
+SIMULATOR v0, STEP 2: SETTINGS PICKED ON 2023-24 TO 2025-26 (report)
+============================================================================================
+Games: 3,936 regular-season games (2022-23 used only as history). 2026-27 not loaded.
+Power-play calls the shift charts didn't confirm (left out), 2022-23 to 2025-26: 422
+Caveat: v1.4.1 learned from 2022-23 to 2025-26 shots, so xG is in-sample here and flatters v0 a bit.
+The real test is 2026-27.
+
+1. THE PICKS
+  v0: H = 10 games, K5 = 5 games, Kst = 5 games, keep = 0.75
+      note: H = 10 is on the edge of its grid [10, 20, 40, 80]
+      note: K5 = 5 is on the edge of its grid [5, 10, 20, 40]
+      note: Kst = 5 is on the edge of its grid [5, 15, 40]
+  Elo: K = 8, home bonus = 30, keep = 0.7
+  v0's ten best settings at 1,000 simulations (log loss):
+    H=20  K5=5   Kst=5   keep=0.75  0.67027
+    H=10  K5=5   Kst=5   keep=1.0   0.67075
+    H=20  K5=5   Kst=15  keep=1.0   0.67079
+    H=10  K5=5   Kst=5   keep=0.5   0.67100
+    H=10  K5=5   Kst=5   keep=0.75  0.67118
+    H=20  K5=10  Kst=15  keep=1.0   0.67131
+    H=20  K5=5   Kst=15  keep=0.5   0.67135
+    H=10  K5=5   Kst=15  keep=0.5   0.67140
+    H=20  K5=5   Kst=5   keep=1.0   0.67156
+    H=20  K5=10  Kst=5   keep=0.75  0.67165
+  Spread over all 192 settings: 0.67027 to 0.68213
+  Finalists at 10,000 simulations:
+    H=10  K5=5   Kst=5   keep=0.75  0.67053
+    H=20  K5=5   Kst=15  keep=1.0   0.67071
+    H=20  K5=5   Kst=5   keep=0.75  0.67077
+    H=10  K5=5   Kst=5   keep=1.0   0.67077
+    H=10  K5=5   Kst=5   keep=0.5   0.67095
+
+2. LOG LOSS (lower is better; ranges are 95% from 1,000 game resamples)
+  v0         0.67053 (0.6651 to 0.6757)
+  elo        0.67358 (0.6673 to 0.6799)
+  home_rate  0.69017 (0.6882 to 0.6922)
+  v0 minus home rate  -0.01964 (-0.0246 to -0.0150)
+  v0 minus Elo        -0.00304 (-0.0068 to 0.0009)
+  Elo minus home rate -0.01660 (-0.0222 to -0.0109)
+  By season:
+    20232024: v0 0.66228  Elo 0.66335  home rate 0.69037  (home teams won 0.541)
+    20242025: v0 0.66801  Elo 0.66779  home rate 0.68714  (home teams won 0.562)
+    20252026: v0 0.68130  Elo 0.68958  home rate 0.69300  (home teams won 0.522)
+
+3. CALIBRATION LINE (slope near 1 and intercept near 0 is right)
+  v0   slope 1.285 (1.090 to 1.495)   intercept -0.032 (-0.105 to 0.033)
+  elo  slope 0.995 (0.815 to 1.176)   intercept +0.001 (-0.069 to 0.067)
+  v0's ten groups (predicted home-win share vs. actual, range on actual):
+     394 games  predicted 0.399  actual 0.386 (0.343 to 0.437)
+     394 games  predicted 0.458  actual 0.452 (0.403 to 0.503)
+     394 games  predicted 0.487  actual 0.457 (0.406 to 0.510)
+     394 games  predicted 0.510  actual 0.523 (0.472 to 0.569)
+     394 games  predicted 0.529  actual 0.543 (0.492 to 0.591)
+     394 games  predicted 0.550  actual 0.536 (0.487 to 0.586)
+     393 games  predicted 0.571  actual 0.542 (0.496 to 0.588)
+     393 games  predicted 0.593  actual 0.613 (0.565 to 0.662)
+     393 games  predicted 0.622  actual 0.639 (0.590 to 0.684)
+     393 games  predicted 0.674  actual 0.730 (0.687 to 0.774)   predicted outside the range
+  Spread of v0's chances: 10th to 90th percentile 0.437 to 0.640; Elo's 0.425 to 0.655
+
+4. OVERTIME AND SHOOTOUTS (share of games)
+  20232024  overtime: predicted 0.171, actual 0.207   shootout: predicted 0.064, actual 0.062
+  20242025  overtime: predicted 0.176, actual 0.207   shootout: predicted 0.066, actual 0.059
+  20252026  overtime: predicted 0.168, actual 0.248   shootout: predicted 0.062, actual 0.091
+  all       overtime: predicted 0.172, actual 0.221   shootout: predicted 0.064, actual 0.071
+
+5. GOALS PER GAME (real goals without empty-net goals; overtime goal counted, shootout not)
+  Combined: predicted 5.562, actual 5.740; empty-net goals left out: 0.376 a game
+  By period (both teams): P1 predicted 1.813 actual 1.760, P2 predicted 1.821 actual 2.062, P3 predicted 1.821 actual 1.769
+  Home / away (regulation): predicted 2.846 / 2.608, actual 2.893 / 2.698
+  Spread of combined goals (share of games):
+    goals         0     1     2     3     4     5     6     7     8     9    10    11   12+
+    predicted 0.002 0.027 0.044 0.136 0.121 0.208 0.125 0.151 0.069 0.064 0.024 0.018 0.011
+    actual    0.001 0.023 0.035 0.130 0.106 0.212 0.121 0.169 0.073 0.073 0.023 0.025 0.009
+
+6. MINUTES AT EACH STRENGTH, PER TEAM PER GAME (simulated regulation vs. the shift charts)
+  5-on-5        simulated  50.60   shift charts  48.70
+  power play    simulated   4.54   shift charts   4.66
+  penalty kill  simulated   4.54   shift charts   4.66
+  4-on-4        simulated   0.32   shift charts   0.76
+  power plays drawn per team-game: simulated 2.76, counted 2.79; calls the shift charts didn't confirm still play out in real games but aren't counted
+  (The shift charts also have 0.61 min of 3-on-3, nearly all overtime, which the engine works out without simulating time.)
+  By team-season, power-play and penalty-kill minutes per game (simulated vs. shift charts):
+    power play    correlation 0.89, mean gap -0.12 min, typical miss 0.18 min (96 team-seasons)
+    penalty kill  correlation 0.92, mean gap -0.12 min, typical miss 0.18 min (96 team-seasons)
