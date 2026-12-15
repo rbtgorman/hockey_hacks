@@ -144,8 +144,8 @@
       <dl class="parts">
         <dt>What it is</dt><dd>O/E for one kind of shot, times 100.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/segments.csv</code>, the v1.4.1-fenwick rows.</dd>
-        <dt>How it's figured</dt><dd>Goals ÷ total xG for that kind of shot in 2026-27 so far, × 100. <span class="ex">Tip-ins 92 (4,391 shots), shots from 60+ feet 90 (5,065 shots).</span> On the same shots, v1.3 has tip-ins at 90 and v1.2 at 79.</dd>
-        <dt>What it tells you</dt><dd>100 means it's right. Under 100, the model's too high on that kind of shot. That's where the next version needs to get better.</dd>
+        <dt>How it's figured</dt><dd>Goals ÷ total xG for that kind of shot in 2026-27 so far, × 100. <span class="ex">Shots from 40 to 60 feet 112 (10,298 shots), shots from 60+ feet 90 (5,065 shots), tip-ins 92 (4,391 shots).</span> On the same shots, v1.3 has tip-ins at 90 and v1.2 at 79. The striped luck range is 100 give or take 196 ÷ the square root of the expected goals. <span class="ex">From 40 to 60 feet it expected 278 goals, so luck covers about 88 to 112.</span> The 112 there is just barely outside it (111.79 against 111.75).</dd>
+        <dt>What it tells you</dt><dd>100 means it's right. Under 100, the model's too high on that kind of shot. Over 100, it's too low. If the number's inside the luck range, you can't tell a real miss from a few lucky bounces yet. And with this many kinds of shots to look at, one or two will land outside it by chance.</dd>
       </dl>
     </article>
 

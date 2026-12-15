@@ -20,6 +20,9 @@ pushes. Commit hashes point to the details.
   v0 beats the home-win rate clearly and Elo narrowly (range includes zero), but the
   calibration slope is 1.285 (1.090 to 1.495) and three settings sit on the grid's low
   edge. Not frozen, `selection.json` not committed; waiting on the owner.
+- PC: "Where it still struggles" has filters and a luck range on every bar, drawn from
+  `site/data/model_checks.json` (new output of report_test_to_date); 40-60 ft shots are
+  on it now. "Simulate games" says in progress. Second search (lower values) is next.
 
 ## 2026-12-08
 

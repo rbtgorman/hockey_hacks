@@ -1,0 +1,186 @@
+{
+ "model": "v1.4.1-fenwick",
+ "first": "2026-09-29",
+ "last": "2026-12-14",
+ "min_shots": 500,
+ "views": {
+  "distance": [
+   {
+    "key": "20-40 ft",
+    "shots": 14798,
+    "goals": 1166,
+    "xg": 1126.9,
+    "v12": 107
+   },
+   {
+    "key": "40-60 ft",
+    "shots": 10298,
+    "goals": 311,
+    "xg": 278.2,
+    "v12": 114
+   },
+   {
+    "key": "60+ ft",
+    "shots": 5065,
+    "goals": 143,
+    "xg": 159.3,
+    "v12": 83
+   },
+   {
+    "key": "<20 ft",
+    "shots": 13580,
+    "goals": 1739,
+    "xg": 1715.0,
+    "v12": 100
+   }
+  ],
+  "angle": [
+   {
+    "key": "0-15 deg",
+    "shots": 10534,
+    "goals": 1035,
+    "xg": 975.4,
+    "v12": 106
+   },
+   {
+    "key": "15-30 deg",
+    "shots": 10914,
+    "goals": 880,
+    "xg": 872.1,
+    "v12": 103
+   },
+   {
+    "key": "30-45 deg",
+    "shots": 10487,
+    "goals": 623,
+    "xg": 660.2,
+    "v12": 94
+   },
+   {
+    "key": "45-60 deg",
+    "shots": 6906,
+    "goals": 537,
+    "xg": 507.4,
+    "v12": 106
+   },
+   {
+    "key": "60+ deg",
+    "shots": 4900,
+    "goals": 284,
+    "xg": 264.3,
+    "v12": 104
+   }
+  ],
+  "shot_type": [
+   {
+    "key": "backhand",
+    "shots": 3106,
+    "goals": 283,
+    "xg": 282.7,
+    "v12": 99
+   },
+   {
+    "key": "deflected",
+    "shots": 747,
+    "goals": 85,
+    "xg": 82.3,
+    "v12": 104
+   },
+   {
+    "key": "slap",
+    "shots": 4881,
+    "goals": 257,
+    "xg": 248.6,
+    "v12": 107
+   },
+   {
+    "key": "tip-in",
+    "shots": 4391,
+    "goals": 300,
+    "xg": 326.2,
+    "v12": 79
+   },
+   {
+    "key": "wrist-snap",
+    "shots": 29981,
+    "goals": 2370,
+    "xg": 2275.5,
+    "v12": 107
+   }
+  ],
+  "strength": [
+   {
+    "key": "5v5",
+    "shots": 34872,
+    "goals": 2304,
+    "xg": 2239.6,
+    "v12": 104
+   },
+   {
+    "key": "PK",
+    "shots": 1027,
+    "goals": 81,
+    "xg": 76.1,
+    "v12": 101
+   },
+   {
+    "key": "PP",
+    "shots": 6354,
+    "goals": 693,
+    "xg": 671.2,
+    "v12": 102
+   },
+   {
+    "key": "other",
+    "shots": 1488,
+    "goals": 281,
+    "xg": 292.6,
+    "v12": 94
+   }
+  ],
+  "last_event": [
+   {
+    "key": "blocked-shot",
+    "shots": 4953,
+    "goals": 425,
+    "xg": 404.2,
+    "v12": 106
+   },
+   {
+    "key": "faceoff",
+    "shots": 11108,
+    "goals": 680,
+    "xg": 686.6,
+    "v12": 100
+   },
+   {
+    "key": "giveaway",
+    "shots": 6084,
+    "goals": 466,
+    "xg": 466.3,
+    "v12": 97
+   },
+   {
+    "key": "hit",
+    "shots": 7238,
+    "goals": 439,
+    "xg": 434.4,
+    "v12": 104
+   },
+   {
+    "key": "takeaway",
+    "shots": 1610,
+    "goals": 148,
+    "xg": 138.4,
+    "v12": 109
+   },
+   {
+    "key": "unblocked-shot",
+    "shots": 12737,
+    "goals": 1199,
+    "xg": 1146.7,
+    "v12": 105
+   }
+  ]
+ }
+}

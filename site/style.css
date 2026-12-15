@@ -63,6 +63,12 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
 .line { height: 14px; background: var(--blue); }
 .line.center { background: repeating-linear-gradient(90deg, #fff 0 22px, var(--red) 22px 64px); border-block: 4px solid var(--red); }
 
+/* ---- filter buttons ---- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; color: var(--ink); background: #fff; border: 0; padding: 8px 13px; min-height: 44px; }
+.chip:hover { background: var(--black); color: #fff; }
+.chip[aria-pressed="true"] { background: var(--orange); color: #000; }
+
 /* ---- chart tooltip ---- */
 .tip { position: absolute; pointer-events: none; opacity: 0; background: var(--black); color: #fff; padding: 8px 12px; font-size: 15px; line-height: 1.45; white-space: nowrap; z-index: 20; }
 
