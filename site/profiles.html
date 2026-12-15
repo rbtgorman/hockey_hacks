@@ -61,8 +61,9 @@
   const cur = index.seasons[0].season;
   const teams = index.teams.filter((t) => t[3] === cur).sort((a, b) => a[1].localeCompare(b[1]));
   const gone = index.teams.filter((t) => t[3] !== cur);
+  const teamStyle = (t) => (TEAM_COLORS[t] || []).map((c, i) => `--t${i}:${c}`).join(";");
   $("teams").replaceChildren(...teams.concat(gone).map((t) =>
-    h("a", { href: `team.html?team=${t[0]}` }, h("b", {}, t[0]), h("span", {}, t[1]),
+    h("a", { href: `team.html?team=${t[0]}`, style: teamStyle(t[0]) }, h("b", {}, t[0]), h("span", {}, t[1]),
       t[3] !== cur ? h("small", {}, `through ${String(t[3]).slice(0, 4)}-${String(t[3]).slice(6)}`) : null)));
 
   const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

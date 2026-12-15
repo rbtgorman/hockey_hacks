@@ -177,3 +177,45 @@ function updatedLine(index) {
 
 /* The note every profile shows about the model behind the xG. */
 const XG_NOTE_HTML = "<p class=\"note\"><strong>About the xG here.</strong> It comes from the shot model, <span class=\"mv\"></span>, which was retrained in November 2026 because the NHL started calling a lot more shots tip-ins (<a href=\"index.html#v13\">the story</a>). It doesn't know who's shooting or who's in net, on purpose: that's what makes goals minus xG mean something (<a href=\"index.html#finishing\">why</a>). Every number says what it's based on, and the ones with too little behind them are greyed out.</p>";
+
+/* Team colors for the tiles on profiles.html: [background, letters, name, stripe, stripe].
+   From the NHL's own logo files (assets.nhle.com/logos/nhl/svg/XXX_light.svg), led by the
+   color each team's NHL.com site uses or its home sweater. Tampa's blue and Anaheim's
+   orange are from their NHL.com sites. Vancouver's green isn't in the logo file; it's the
+   NHL.com palette's green. Letters are 3:1 or better, names 4.5:1. Arizona is gray: the
+   team is gone. */
+const TEAM_COLORS = {
+  ANA: ["#d14900", "#010101", "#010101", "#010101", "#89734c"],
+  ARI: ["#ccd3d7", "#59636a", "#4b545a", "#a9b3b9", "#a9b3b9"],
+  BOS: ["#010101", "#ffb81c", "#ffffff", "#ffb81c", "#ffffff"],
+  BUF: ["#003087", "#ffb81c", "#ffffff", "#ffb81c", "#ffffff"],
+  CAR: ["#cd001a", "#ffffff", "#ffffff", "#010101", "#a2aaad"],
+  CBJ: ["#041e42", "#ffffff", "#ffffff", "#c8102e", "#a2aaad"],
+  CGY: ["#c8102e", "#f1be48", "#ffffff", "#f1be48", "#ffffff"],
+  CHI: ["#c8102e", "#ffffff", "#ffffff", "#010101", "#ffffff"],
+  COL: ["#862633", "#ffffff", "#ffffff", "#236192", "#c1c6c8"],
+  DAL: ["#00843d", "#ffffff", "#ffffff", "#010101", "#ffffff"],
+  DET: ["#c8102e", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+  EDM: ["#00205b", "#cf4520", "#ffffff", "#cf4520", "#ffffff"],
+  FLA: ["#c8102e", "#ffffff", "#ffffff", "#041e42", "#b9975b"],
+  LAK: ["#010101", "#a2aaad", "#ffffff", "#a2aaad", "#ffffff"],
+  MIN: ["#154734", "#ddcba4", "#ffffff", "#a6192e", "#eaaa00"],
+  MTL: ["#a6192e", "#ffffff", "#ffffff", "#ffffff", "#001e62"],
+  NJD: ["#cd001a", "#ffffff", "#ffffff", "#010101", "#ffffff"],
+  NSH: ["#ffb81c", "#041e42", "#041e42", "#041e42", "#ffffff"],
+  NYI: ["#003087", "#fc4c02", "#ffffff", "#fc4c02", "#ffffff"],
+  NYR: ["#0033a0", "#ffffff", "#ffffff", "#c8102e", "#ffffff"],
+  OTT: ["#010101", "#c8102e", "#ffffff", "#c8102e", "#b9975b"],
+  PHI: ["#dc4405", "#010101", "#010101", "#010101", "#ffffff"],
+  PIT: ["#010101", "#ffb81c", "#ffffff", "#ffffff", "#ffb81c"],
+  SEA: ["#041c2c", "#9cdbd9", "#ffffff", "#6ba4b8", "#c8102e"],
+  SJS: ["#00778b", "#ffffff", "#ffffff", "#010101", "#e57200"],
+  STL: ["#006ac6", "#ffb81c", "#ffffff", "#ffb81c", "#ffffff"],
+  TBL: ["#122797", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+  TOR: ["#00205b", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
+  UTA: ["#6cace4", "#010101", "#010101", "#010101", "#ffffff"],
+  VAN: ["#00205b", "#ffffff", "#ffffff", "#00843d", "#ffffff"],
+  VGK: ["#333f48", "#b9975b", "#ffffff", "#b9975b", "#010101"],
+  WPG: ["#041e42", "#ffffff", "#ffffff", "#a6192e", "#a2aaad"],
+  WSH: ["#c8102e", "#ffffff", "#ffffff", "#041e42", "#ffffff"],
+};
