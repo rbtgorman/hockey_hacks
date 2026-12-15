@@ -1,0 +1,87 @@
+/* Shared by every page: fonts, colors, the nav, the dark top of the page, the footer.
+   home.css adds the home page's sections; pages.css adds the tables, tiles and filters
+   on the other pages. Colors are rink colors: ice, black boards, blue line, red line,
+   with the orange as the one accent. Fonts are served from here (license: fonts/OFL.txt). */
+@font-face { font-family: Disp; src: url(fonts/sofia-sans-extra-condensed-italic.woff2) format("woff2"); font-weight: 800 900; font-style: italic; font-display: swap; }
+@font-face { font-family: Body; src: url(fonts/sofia-sans.woff2) format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink:       #101214;
+  --ink-2:     #3d444a;
+  --muted:     #566067;
+  --ice:       #eef3f6;
+  --black:     #0d0e0f;
+  --orange:    #f74902;
+  --blue:      #1d4f9c;
+  --red:       #c8102e;
+  --on-dark:   #c9ced2;
+  --on-dark-2: #b3babf;
+  /* Names the charts and tables ask for. */
+  --plane:     var(--ice);
+  --surface:   #eef3f6;
+  --rule:      #b9c4cb;
+  --rule-soft: #d3dce1;
+  --axis:      #87939b;
+  --ring:      #b9c4cb;
+  --s1:        #f74902;
+  --hot:       #f74902;
+  --cold:      #2563c9;
+  --neutral:   #6b757c;
+  --shamrock:  #4cae6b;
+  --display:   Disp, "Arial Narrow", Impact, sans-serif;
+  --pad:       clamp(20px, 5vw, 72px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 400 18px/1.55 Body, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }
+h1, h2, .brand, .big { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .9; text-wrap: balance; overflow-wrap: break-word; }
+h3 { font-size: 20px; font-weight: 750; line-height: 1.25; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.dark :focus-visible, .topnav :focus-visible { outline-color: #fff; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
+
+.in { max-width: 1360px; margin: 0 auto; padding-inline: var(--pad); }
+.dark { background: var(--black); color: #fff; }
+
+/* ---- nav: the same block on every page ---- */
+.topnav { background: var(--black); color: #fff; position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top, 0px); }
+.topnav .in { display: flex; align-items: stretch; gap: 0 clamp(16px, 3vw, 40px); min-height: 64px; }
+.brand { font-size: 32px; text-decoration: none; display: flex; align-items: center; margin-right: auto; white-space: nowrap; }
+.brand i { color: var(--orange); margin-left: .18em; }
+.topnav .l { display: flex; align-items: center; font-size: 16px; font-weight: 600; text-decoration: none; border-block: 4px solid transparent; white-space: nowrap; }
+.topnav .l:hover { border-bottom-color: #fff; }
+.topnav .l[aria-current] { border-bottom-color: var(--orange); }
+
+/* ---- rink lines between sections ---- */
+.line { height: 14px; background: var(--blue); }
+.line.center { background: repeating-linear-gradient(90deg, #fff 0 22px, var(--red) 22px 64px); border-block: 4px solid var(--red); }
+
+/* ---- chart tooltip ---- */
+.tip { position: absolute; pointer-events: none; opacity: 0; background: var(--black); color: #fff; padding: 8px 12px; font-size: 15px; line-height: 1.45; white-space: nowrap; z-index: 20; }
+
+/* ---- footer ---- */
+footer { font-size: 16px; color: var(--on-dark-2); padding-block: 48px 40px; display: flex; flex-direction: column; gap: 12px; }
+footer ul { padding-left: 18px; }
+.credit { display: flex; gap: 8px; align-items: center; }
+.credit svg { width: 16px; height: 16px; flex: none; color: var(--shamrock); }
+
+@media (max-width: 900px) {
+  html { scroll-padding-top: 16px; }
+  .topnav { position: static; }
+  .topnav .in { flex-wrap: wrap; padding-top: 12px; }
+  .brand { width: 100%; }
+  .topnav .l { min-height: 48px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .topnav .in { display: grid; grid-template-columns: 1fr 1fr; }
+  .brand { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

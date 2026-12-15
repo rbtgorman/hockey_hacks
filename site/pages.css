@@ -1,0 +1,183 @@
+/* Period scoring, profiles, how it works and the linemates write-up. Loaded after style.css. */
+:root { --better: #0f6a33; --middle: #1d4f9c; --worse: #b3122a; --ev: #f74902; --pp: #2563c9; }
+
+/* ---- top of the page ---- */
+.masthead { border-bottom: 14px solid var(--blue); }
+.masthead .in { padding-block: clamp(40px, 6vw, 84px) clamp(32px, 4vw, 52px); display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: clamp(60px, 10vw, 148px); line-height: .82; }
+.lede { font-size: clamp(18px, 1.5vw, 21px); color: var(--on-dark); max-width: 60ch; margin-top: 24px; }
+.kicker, .crumb { font-weight: 700; color: var(--on-dark-2); margin-bottom: 14px; display: block; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; color: var(--on-dark-2); }
+.toc { display: flex; flex-wrap: wrap; gap: 10px 28px; font-weight: 650; }
+.toc a { padding-block: 6px; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+.toc a:hover { color: var(--orange); }
+
+main { padding-bottom: clamp(56px, 8vw, 110px); }
+section { margin-top: clamp(48px, 6vw, 88px); display: flex; flex-direction: column; gap: 20px; }
+section > *, .card, .tablewrap { min-width: 0; }
+h2 { font-size: clamp(42px, 5.4vw, 72px); }
+.section-head { display: flex; flex-direction: column; gap: 12px; }
+.hint, .intro { color: var(--ink-2); max-width: 70ch; }
+.cap { font-size: 16px; color: var(--muted); max-width: 84ch; }
+.cap b { font-weight: 600; }
+.more { font-size: 16px; color: var(--ink-2); }
+.prose { max-width: 66ch; color: var(--ink-2); display: flex; flex-direction: column; gap: 16px; }
+.prose strong, .note strong, .list strong, .found strong, .summary strong, .parts strong { color: var(--ink); font-weight: 750; }
+.note, .callout, .error { background: #fff; color: var(--ink-2); padding: 18px 22px; max-width: 78ch; }
+.note.warn, .error { background: var(--orange); color: #000; }
+.note.warn strong { color: #000; }
+.callout { background: var(--black); color: var(--on-dark); font-size: 19px; padding: 26px 28px; border-radius: 0 0 64px 0; }
+
+/* ---- tables ---- */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 4px; }
+thead th { font-size: 15px; font-weight: 750; border-bottom: 3px solid var(--ink); vertical-align: bottom; }
+tbody tr:hover td { background-color: #fff; }
+td.thin, td.none { color: var(--muted); }
+#ktable td { white-space: normal; }
+caption { text-align: left; }
+details { font-size: 17px; }
+summary { cursor: pointer; font-weight: 750; padding: 10px 0; }
+details ul { padding-left: 20px; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
+
+/* ---- number tiles: a heavy rule and a big number, no box ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px clamp(20px, 2.6vw, 40px); }
+.stat { border-top: 4px solid var(--ink); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stat .k { font-weight: 750; line-height: 1.25; }
+.stat .v { font: italic 900 72px/.86 var(--display); margin: 6px 0 4px; overflow-wrap: anywhere; }
+.stat .lg { font-size: 16px; color: var(--ink-2); }
+.stat .n, .stat .d { font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.stat .smp { margin-top: auto; padding-top: 4px; font-size: 15px; color: var(--muted); }
+.stat.thin { border-top-color: var(--axis); }
+.stat.thin .v { color: var(--axis); }
+.stat.thin .smp { color: var(--worse); }
+/* Rank tags by third: white on the solid color, 6:1 or better. */
+.stat .vs { align-self: flex-start; font-size: 16px; font-weight: 700; line-height: 1.3; padding: 4px 10px; color: #fff; font-variant-numeric: tabular-nums; }
+.stat .vs.top { background: var(--better); }
+.stat .vs.mid { background: var(--middle); }
+.stat .vs.bot { background: var(--worse); }
+.legend .key { display: inline; font-size: inherit; font-weight: 750; }
+.legend .key.top { color: var(--better); }
+.legend .key.mid { color: var(--middle); }
+.legend .key.bot { color: var(--worse); }
+
+/* ---- an orange band of tiles (periods, linemates) ---- */
+.band { background: var(--orange); color: #000; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: clamp(24px, 3vw, 40px) 0; border-radius: clamp(48px, 8vw, 110px) 0 0 0; }
+.band .stat { border: 0; border-left: 2px solid #000; padding: 4px clamp(16px, 2.4vw, 36px); }
+.band .stat:first-child { border-left: 0; padding-left: clamp(36px, 5vw, 72px); }
+.band .stat .v { font-size: clamp(64px, 8.4vw, 124px); line-height: .8; order: -1; }
+.band .stat .n, .band .stat .d, .band .gl { color: #000; }
+.band .stat .d { font-weight: 700; }
+
+/* ---- period scoring ---- */
+.filters { display: flex; flex-direction: column; gap: 26px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: end; }
+.flabel, .mg-label { display: block; font-weight: 750; margin-bottom: 8px; }
+select, input[type="search"] { font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 0; padding: 9px 12px; min-height: 48px; max-width: 100%; }
+.seg { display: inline-flex; border: 2px solid var(--ink); }
+.seg button, .chip { font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); background: #fff; border: 0; }
+.seg button { padding: 9px 18px; min-height: 44px; }
+.seg button + button { border-left: 2px solid var(--ink); }
+.mgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 22px 40px; }
+.mg-label { font-size: 16px; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 8px 13px; min-height: 44px; text-align: left; font-size: 16px; line-height: 1.25; }
+.chip:hover, .seg button:hover { background: var(--black); color: #fff; }
+.seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--orange); color: #000; }
+.summary { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; color: var(--ink-2); max-width: 60ch; }
+.card { position: relative; display: flex; flex-direction: column; gap: 18px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 16px; color: var(--ink-2); align-items: center; }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key svg { width: auto; height: 12px; display: inline-block; flex: none; }
+.sw { width: 24px; height: 16px; display: inline-block; flex: none; }
+.gl { font-style: normal; font-size: .8em; margin-right: 4px; }
+.gl.hot { color: #b83500; }
+.gl.cold { color: var(--blue); }
+.band .gl.hot, .band .gl.cold { color: #000; }
+/* Color follows direction (orange = more, blue = fewer), and only appears when luck alone would rarely do it. */
+.hot2, tbody tr:hover td.hot2 { background-color: color-mix(in srgb, var(--hot) 34%, var(--surface)); }
+.cold2, tbody tr:hover td.cold2 { background-color: color-mix(in srgb, var(--cold) 26%, var(--surface)); }
+thead th button { all: unset; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; min-height: 28px; }
+thead th button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+thead th[aria-sort] button::after { content: ""; border-inline: 5px solid transparent; }
+thead th[aria-sort="descending"] button::after { border-top: 6px solid var(--ink); }
+thead th[aria-sort="ascending"] button::after { border-bottom: 6px solid var(--ink); }
+#goals thead tr + tr th:first-child { text-align: right; padding-left: 12px; }
+thead th.grp { text-align: center; border-bottom: 1px solid var(--rule); }
+td.team { font: italic 900 26px/1 var(--display); }
+td .sub { display: block; font-size: 14px; color: var(--ink-2); line-height: 1.25; }
+td.range, th.range { padding-block: 0; }
+td.range svg, th.range svg { width: 168px; height: 22px; margin-left: auto; }
+th.range svg { height: 16px; }
+.tick text { font-size: 12px; fill: var(--muted); font-weight: 500; }
+td.num-strong { font-weight: 750; }
+.cols, .prose dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 28px; color: var(--ink-2); max-width: 84ch; }
+.cols { font-size: 17px; margin-top: 12px; }
+.cols dt, .prose dt, .defs dt { color: var(--ink); font-weight: 750; }
+body > .tip { position: fixed; white-space: normal; max-width: 280px; }
+.tip strong { display: block; font-size: 17px; }
+.tip.on { opacity: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- teams and players ---- */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+.ctl { display: inline-flex; align-items: center; gap: 12px; font-weight: 650; }
+input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60px; padding-inline: 18px; }
+#body h3 { margin-top: 12px; }
+.bar { display: inline-block; height: 12px; background: var(--s1); vertical-align: middle; margin-right: 4px; }
+.bar.lg { background: var(--axis); }
+.teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap: 2px; background: var(--ice); }
+.teamgrid a { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 16px 18px 18px; min-height: 148px; background: var(--black); color: #fff; text-decoration: none; line-height: 1.25; }
+.teamgrid b { font: italic 900 76px/.8 var(--display); }
+.teamgrid span { font-size: 16px; color: var(--on-dark); }
+.teamgrid small { font-size: 15px; color: var(--on-dark-2); }
+.teamgrid a:hover, .teamgrid a:hover :is(span, small) { background: var(--orange); color: #000; }
+.results { display: flex; flex-direction: column; max-width: 640px; }
+.results a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 12px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; font-weight: 700; }
+.results a:hover { background: var(--orange); color: #000; }
+.results small { font-size: 16px; font-weight: 400; color: var(--ink-2); }
+.results a:hover small { color: #000; }
+
+/* ---- how it works ---- */
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px clamp(24px, 4vw, 64px); border-top: 4px solid var(--ink); padding: 18px 0 30px; }
+.entry h3 { font: italic 900 clamp(30px, 3vw, 42px)/.95 var(--display); text-transform: uppercase; text-wrap: balance; }
+.entry > :not(h3) { grid-column: 2; }
+.entry .shown { font-size: 16px; color: var(--muted); }
+.parts { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 24px; color: var(--ink-2); }
+.parts dt { font-weight: 700; color: var(--ink); }
+.ex { color: var(--ink); font-weight: 600; }
+.list, .found, .checks { padding-left: 24px; display: flex; flex-direction: column; gap: 14px; color: var(--ink-2); max-width: 70ch; }
+.found li::marker { font-weight: 800; color: var(--ink); }
+
+/* ---- linemates ---- */
+.defs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px 28px; max-width: 1000px; color: var(--ink-2); }
+.card > .legend { display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.legend i { width: 22px; height: 4px; display: inline-block; position: relative; }
+.card > .legend span { display: inline-flex; align-items: center; gap: 9px; }
+.legend i::after { content: ""; position: absolute; left: 6px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+#fig-lift { max-width: 900px; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
+
+@media (max-width: 760px) {
+  .entry, .parts, .defs { grid-template-columns: minmax(0, 1fr); }
+  .entry > :not(h3) { grid-column: 1; }
+  .parts, .defs { gap: 2px; }
+  .parts dd, .defs dd { margin-bottom: 12px; }
+  .band { grid-template-columns: minmax(0, 1fr); padding: 34px 24px 28px 34px; gap: 26px; border-radius: 64px 0 0 0; }
+  .band .stat, .band .stat:first-child { border-left: 0; padding: 0; }
+  .band .stat + .stat { border-top: 2px solid #000; padding-top: 26px; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: clamp(54px, 18vw, 84px); }
+  .stats:not(.band) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 18px; }
+  .stats:not(.band) .stat .v { font-size: 56px; }
+  .teamgrid b { font-size: 60px; }
+  th, td { padding: 8px; }
+  td.range svg, th.range svg { width: 120px; }
+  .cols, .prose dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .cols dd, .prose dd { margin-bottom: 10px; }
+}
+@media (forced-colors: active) { .hot2, .cold2 { forced-color-adjust: none; } }

@@ -9,6 +9,11 @@ pushes. Commit hashes point to the details.
   passed, 0 parse warnings. report_test_to_date: log loss v1.4.1 0.22928, v1.4 0.22922,
   v1.3 0.22951, v1.2 0.23126; O/E 1.024; AUC 0.7810. Model tab and methods updated
   (tip-ins 92, 60+ ft 90). Step-6 search started (owner's go), running separately.
+  (`de5a427`)
+- PC: site redesign on all seven pages (owner's go to push): shared `style.css`,
+  `home.css`, `pages.css`, own fonts, goal map on the home page (`export/goal_map.py`,
+  added to `refresh.sh`). Wording unchanged except the home page's top. Checked in
+  Chrome at 320, 375, 768 and 1440 px, plus filters, search, season switch and links.
 
 ## 2026-12-08
 

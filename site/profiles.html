@@ -5,42 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Teams and players: Hockey Hacks</title>
 <meta name="description" content="Profiles for every NHL team and player since 2022-23: goals, expected goals, ice time, and how much of it is luck.">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0d0e0f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
-<link rel="stylesheet" href="profiles.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Site">
-  <div class="topnav-in">
-    <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="var(--s1)"/><rect x="22" y="54" width="12" height="26" fill="#000"/><rect x="44" y="38" width="12" height="42" fill="#000"/><rect x="66" y="22" width="12" height="58" fill="#000"/></svg>Hockey Hacks</a>
-    <div class="tabs">
-      <a class="tab" href="./">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-        <span><b>xG model</b><small>What this is, and is it any good</small></span>
-      </a>
-      <a class="tab" href="periods.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16M3 9.5h18"/></svg>
-        <span><b>Period scoring</b><small>Every team, period by period</small></span>
-      </a>
-      <a class="tab" href="profiles.html" aria-current="page">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 3 6.5l2 4 2.2-1V20.5h9.6V9.5l2.2 1 2-4-5.5-3c-.6 1.6-1.9 2.6-3.5 2.6s-2.9-1-3.5-2.6Z"/></svg>
-        <span><b>Teams &amp; players</b><small>Profiles, season by season</small></span>
-      </a>
-      <a class="tab" href="methods.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>
-        <span><b>How it works</b><small>Every number explained</small></span>
-      </a>
-    </div>
-  </div>
-</nav>
-<div class="wrap">
-  <header class="masthead">
+<nav class="topnav" aria-label="Site"><div class="in">
+  <a class="brand" href="./">Hockey<i>Hacks</i></a>
+  <a class="l" href="./">xG model</a>
+  <a class="l" href="periods.html">Period scoring</a>
+  <a class="l" href="profiles.html" aria-current="page">Teams &amp; players</a>
+  <a class="l" href="methods.html">How it works</a>
+</div></nav>
+<header class="masthead dark"><div class="in">
     <div>
       <h1>Teams and players</h1>
       <p class="lede">Every team and every player since 2022-23. Goals, expected goals, ice time, where the shots come from, and next to each one, the league average and how much it's based on.</p>
     </div>
     <div class="meta-row"><span id="updated"></span><span id="mv"></span><span><a href="methods.html">How every number gets figured</a></span></div>
-  </header>
+  </div></header>
+<main class="in">
 
   <section>
     <div class="section-head"><h2>Find a player</h2><p class="hint">Type part of a name. Names come from the NHL's play-by-play, so first names are often just an initial.</p></div>
@@ -57,11 +42,13 @@
     <div class="section-head"><h2>What's coming</h2></div>
     <p class="hint">The pages draw whatever stats the exporter sends, so new ones can drop in without a redesign. Next up: NHL EDGE tracking numbers (skating and shot speed) once they're loaded.</p>
   </section>
+</main>
+<div class="dark"><div class="in">
   <footer>
     <div>Data: NHL public play-by-play and shift charts, regular season. Not affiliated with the NHL.</div>
     <div><a href="./">The xG model and its test results</a> · <a href="methods.html">How every number gets figured</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
-</div>
+</div></div>
 <script src="profiles.js"></script>
 <script>
 (async function () {
