@@ -13,7 +13,7 @@ pushes. Commit hashes point to the details.
 - PC: site redesign on all seven pages (owner's go to push): shared `style.css`,
   `home.css`, `pages.css`, own fonts, goal map on the home page (`export/goal_map.py`,
   added to `refresh.sh`). Wording unchanged except the home page's top. Checked in
-  Chrome at 320, 375, 768 and 1440 px, plus filters, search, season switch and links.
+  Chrome at 320, 375, 768 and 1440 px, plus filters, search, season switch and links. (`3411d80`)
 
 ## 2026-12-08
 
