@@ -28,3 +28,31 @@ Against the three pass rules, on the build seasons (xG is in-sample here, which 
 - Third penalties: a third penalty with two already in the box waits in real games, and
   the engine drops it. That's 9 calls and 13.7 minutes in three seasons (0.0017 minutes a
   team-game).
+
+## Second search, lower values (`search2/`, 2026-12-15)
+
+144 settings on the same games with the same random numbers, 35 minutes, 2026-27 not
+loaded, nothing frozen. `search2/selection.json` is uncommitted too. Code at 6f43840.
+
+**Pick:** H 10, K5 1, Kst 2.5, keep 0.5.
+
+| | First search | Second search |
+|---|---|---|
+| Log loss | 0.67053 | 0.66990 |
+| Better than the home-win rate by | 0.0196 (0.0150 to 0.0246) | 0.0203 (0.0148 to 0.0260) |
+| Better than Elo by | 0.0030 (-0.0009 to 0.0068) | 0.0037 (-0.0006 to 0.0079) |
+| Calibration slope | 1.285 (1.090 to 1.495), misses 1 | 1.089 (0.921 to 1.264), includes 1 |
+| Calibration intercept | -0.032 (-0.105 to 0.033) | 0.000 (-0.069 to 0.060) |
+| Groups of ten inside their range | 9 | 10 |
+
+- All three pass rules hold on the build seasons. The second pick's log loss is 0.0006
+  better than the first's, give or take 0.0010, so the slope is the real reason to prefer it.
+- K5 is on the edge again, at the lowest value that works. The surface is flat there
+  (best at K5 1: 0.66997, at 2.5: 0.66966, at 1,000 simulations), so a third search
+  wouldn't buy anything. keep 0.5 is this grid's edge; the first grid tried 0.25 and it
+  was worse.
+- By season the slope is 1.24, 1.07 and 0.92. 2024-25 is still a tie with Elo.
+- Overtime (17.1% vs 22.1%), goals a game (5.55 vs 5.74) and power-play time (4.55 vs
+  4.66) didn't change: those come from the engine, not the settings.
+- Risk: xG is in-sample on these seasons, which could favor trusting a team's own games
+  more than it should. Only 2026-27 can tell.

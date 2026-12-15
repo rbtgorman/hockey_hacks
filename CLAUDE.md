@@ -77,9 +77,15 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
 frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
-a second one with lower values started the same day).
+second one done the same day, its pick
+waiting on the owner's go to freeze).
 
-- **Simulator step 6, the search, done** (2026-12-15, once, 192 settings, 39 min), nothing
+- **Second simulator search done** (2026-12-15, `python -m sim.pick --lower`, 144 lower
+  settings, 35 min, `results/sim_v0/search2/`). Pick H 10, K5 1, Kst 2.5, keep 0.5: log
+  loss 0.66990 (0.0037 better than Elo, -0.0006 to 0.0079), **calibration slope 1.089
+  (0.921 to 1.264), so all three pass rules hold on the build seasons**. Recommended for
+  freezing. Not frozen; both `selection.json` files are on the PC, uncommitted.
+- **First simulator search** (2026-12-15, once, 192 settings, 39 min), nothing
   frozen; `selection.json` is on the PC, uncommitted. `results/sim_v0/build_report.txt` and
   `step2_notes.md`. Pick H 10, K5 5, Kst 5, keep 0.75 (the first three on the low edge of
   the grid). Log loss v0 0.67053, Elo 0.67358, home rate 0.69017; v0 minus Elo -0.0030
@@ -399,8 +405,9 @@ a second one with lower values started the same day).
 
 ## Waiting on the owner
 
-- Nothing until the second search is done (owner's go, 2026-12-15: same seasons, lower
-  values, `results/sim_v0/search2/`); then read its report and decide on freezing.
+- The go to freeze the second search's pick (H 10, K5 1, Kst 2.5, keep 0.5): copy
+  `search2/selection.json` to `results/sim_v0/selection.json` with the real date in
+  "frozen" and commit it. Then step 3 waits for 800 games in 2026-27.
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
