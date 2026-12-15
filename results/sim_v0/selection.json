@@ -1,0 +1,88 @@
+{
+  "frozen": "2026-12-15",
+  "code_commit": "6f43840",
+  "picked_on": "2023-24 to 2025-26 regular season",
+  "history": "2022-23",
+  "test": "2026-27 at 800 games, once (not touched)",
+  "v0": {
+    "H": 10,
+    "K5": 1,
+    "Kst": 2.5,
+    "keep": 0.5,
+    "n_sims": 10000,
+    "seed": 20261117,
+    "league_window_games": 1312,
+    "xg_model": "v1.4.1-fenwick",
+    "log_loss_build": 0.6699
+  },
+  "elo": {
+    "K": 8,
+    "home_bonus": 30,
+    "keep": 0.7,
+    "log_loss_build": 0.673576
+  },
+  "home_rate": "league home-win rate from the seasons before the game's",
+  "grids": {
+    "v0": {
+      "H": [
+        5,
+        10,
+        20
+      ],
+      "K5": [
+        1,
+        2.5,
+        5,
+        10
+      ],
+      "Kst": [
+        1,
+        2.5,
+        5,
+        15
+      ],
+      "keep": [
+        0.5,
+        0.75,
+        1.0
+      ]
+    },
+    "elo": {
+      "K": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20,
+        25
+      ],
+      "home_bonus": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80
+      ],
+      "keep": [
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ]
+    },
+    "stage1_sims": 1000,
+    "finalists": 5
+  },
+  "search": "second search, sim.pick --lower (results/sim_v0/search2/)"
+}

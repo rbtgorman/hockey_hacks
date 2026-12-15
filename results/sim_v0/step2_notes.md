@@ -56,3 +56,6 @@ loaded, nothing frozen. `search2/selection.json` is uncommitted too. Code at 6f4
   4.66) didn't change: those come from the engine, not the settings.
 - Risk: xG is in-sample on these seasons, which could favor trusting a team's own games
   more than it should. Only 2026-27 can tell.
+
+**Frozen 2026-12-15** (owner's go): the second search's pick, in `selection.json`. One test,
+on 2026-27 at 800 games, no re-picking.
