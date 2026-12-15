@@ -28,6 +28,8 @@ pushes. Commit hashes point to the details.
   seasons. Not frozen; waiting on the owner.
 - PC: simulator v0 frozen (owner's go): `results/sim_v0/selection.json`, H 10, K5 1, Kst
   2.5, keep 0.5; Elo K 8, home bonus 30, keep 0.7. Step 3 waits for 800 games.
+- PC: team tiles on the Teams & players page are in each team's official colors, with
+  sweater stripes; Arizona is gray (`TEAM_COLORS` in `site/profiles.js`).
 
 ## 2026-12-08
 
