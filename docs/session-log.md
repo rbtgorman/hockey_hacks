@@ -16,6 +16,10 @@ pushes. Commit hashes point to the details.
   Chrome at 320, 375, 768 and 1440 px, plus filters, search, season switch and links. (`3411d80`)
 - PC: links straight to a section (like `#v13`) landed past it once the fonts loaded;
   fonts preload on every page and the jump reruns when they're in. Checked live.
+- PC: simulator step-6 search finished (`results/sim_v0/`, notes in `step2_notes.md`):
+  v0 beats the home-win rate clearly and Elo narrowly (range includes zero), but the
+  calibration slope is 1.285 (1.090 to 1.495) and three settings sit on the grid's low
+  edge. Not frozen, `selection.json` not committed; waiting on the owner.
 
 ## 2026-12-08
 
