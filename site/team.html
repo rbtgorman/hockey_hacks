@@ -32,6 +32,11 @@
   </div></header>
 <main class="in">
   <div id="body">
+    <section>
+      <div class="section-head"><h2>What stands out</h2></div>
+      <div id="standouts"></div>
+      <div data-key="rank luck best"></div>
+    </section>
     <section id="notes"></section>
     <div id="tiles"></div>
     <section>
@@ -42,14 +47,14 @@
       <div id="zones-against"></div>
     </section>
     <section>
-      <div class="section-head"><h2>Who played</h2><p class="hint">Everyone who played for this team that season, most minutes first. The numbers only count games with this team, so a player traded midseason shows just this part of the season.</p></div>
+      <div class="section-head"><h2>Who played</h2><p class="hint">Everyone who played for this team that season, most minutes first. Goals are colored next to each player's xG, and xG share next to every forward or defenseman in the league. ★ is the most on the team. The numbers only count games with this team, so a player traded midseason shows just this part of the season.</p></div>
       <h3>Skaters</h3>
       <div id="skaters"></div>
       <h3>Goalies</h3>
       <div id="goalies"></div>
     </section>
     <section>
-      <div class="section-head"><h2>Season by season</h2><p class="hint">Greyed numbers have too little behind them to mean much.</p></div>
+      <div class="section-head"><h2>Season by season</h2><p class="hint">The small number is the rank that season. Greyed numbers have too little behind them to mean much.</p></div>
       <div id="seasons"></div>
     </section>
   </div>
@@ -60,16 +65,18 @@
     <div><a href="./">The xG model and its test results</a> · <a href="methods.html">How every number gets figured</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
 </div></div>
+<script src="key.js"></script>
 <script src="profiles.js"></script>
 <script>
 (async function () {
   const abbr = (new URLSearchParams(location.search).get("team") || "").toUpperCase();
   if (teamStyle(abbr)) { document.body.className = "team"; document.body.style.cssText = teamStyle(abbr); }
-  let index, team;
+  let index, team, board;
   try {
     index = await loadIndex();
     if (!/^[A-Z]{3}$/.test(abbr)) throw new Error("bad team");
     team = await getJSON(`data/teams/${abbr}.json`);
+    board = await getJSON("data/team_board.json").catch(() => null);  // only colors the skaters' xG share
   } catch (e) {
     showError($("body"), "Couldn't find that team. Pick one from the list.");
     $("body").append(h("p", {}, h("a", { href: "profiles.html" }, "All teams")));
@@ -91,9 +98,10 @@
       $("notes").append(h("p", { class: "note warn" }, h("strong", {}, "This season is still going. "),
         `${row.counts.gp} games in, so most of these will move a lot. Early on, a team's own numbers tell you less than the league average does.`));
     $("notes").append(rankLegend("teams"));
+    renderStandouts($("standouts"), metrics, row, "teams");
     renderTiles($("tiles"), metrics, row, lg.team, "teams");
     renderZones($("zones-for"), index.zones, row.zones_for, lg.zones,
-      "Unblocked shots, all situations. Share is how much of the team's shooting came from each spot; the grey bar is the league.");
+      "Unblocked shots, all situations. Share is how much of the team's shooting came from each spot; the grey bar is the league. Share is colored next to the league's, and goals next to xG.");
     renderZones($("zones-against"), index.zones, row.zones_against, lg.zones,
       "The same, for shots the other team took.");
     const link = (id, nm) => h("a", { href: `player.html?id=${id}&season=${season}` }, nm);
@@ -101,22 +109,40 @@
       h("thead", {}, h("tr", {}, ...heads.map(([t, tip]) => h("th", { title: tip }, t)))),
       h("tbody", {}, ...rows)));
     const sc = Object.fromEntries(row.skater_columns.map((c, i) => [c, i]));
+    const top = Object.fromEntries(["toi", "goals", "ixg"].map((k) => [k, Math.max(...row.skaters.map((r) => r[sc[k]]))]));
+    const most = (r, k, text) => h("td", { class: r[sc[k]] === top[k] && top[k] > 0 ? "best" : null },
+      (r[sc[k]] === top[k] && top[k] > 0 ? "★ " : "") + text);
+    // Goals next to xG first; the team's leader keeps the star either way.
+    const goalCell = (r) => {
+      const c = goalsClass(r[sc.goals], r[sc.ixg]), star = r[sc.goals] === top.goals && top.goals > 0;
+      return h("td", { class: c || (star ? "best" : null) }, (star ? "★ " : "") + (c ? ARROWS[c] + " " : "") + r[sc.goals]);
+    };
+    // The cutoffs are for 100+ minutes at 5-on-5; this table only has total minutes, so ask for 125.
+    const shareClass = (r) => {
+      const cut = board?.on_ice[String(season)]?.[r[sc.pos] === "D" ? "D" : "F"], v = r[sc.on_xgf_pct_5v5];
+      if (!cut || v == null || r[sc.toi] < 125) return "";
+      return v >= cut[0] ? "top2" : v >= cut[1] ? "top1" : v <= cut[3] ? "bot2" : v <= cut[2] ? "bot1" : "";
+    };
     $("skaters").replaceChildren(table(
       [["Player"], ["Pos"], ["Games"], ["Minutes"], ["Goals"], ["xG", "Expected goals from the player's own unblocked shots"],
        ["5-on-5 xG share", "With the player on the ice at 5-on-5, the share of the expected goals that came from this team"]],
       row.skaters.map((r) => h("tr", {},
         h("td", {}, link(r[sc.id], r[sc.name])), h("td", {}, r[sc.pos] || ""),
-        h("td", {}, String(r[sc.gp])), h("td", {}, Math.round(r[sc.toi]).toLocaleString("en-US")),
-        h("td", {}, String(r[sc.goals])), h("td", {}, r[sc.ixg].toFixed(1)),
-        h("td", {}, fmt(r[sc.on_xgf_pct_5v5], "pct"))))));
+        h("td", {}, String(r[sc.gp])), most(r, "toi", Math.round(r[sc.toi]).toLocaleString("en-US")),
+        goalCell(r), most(r, "ixg", r[sc.ixg].toFixed(1)),
+        h("td", { class: shareClass(r) || null }, fmt(r[sc.on_xgf_pct_5v5], "pct"))))));
     const gc = Object.fromEntries(row.goalie_columns.map((c, i) => [c, i]));
+    const allowed = (r) => {
+      const c = goalsClass(r[gc.ga], r[gc.xga]);
+      return h("td", { class: c || null }, (c ? ARROWS[c] + " " : "") + r[gc.ga]);
+    };
     $("goalies").replaceChildren(table(
       [["Goalie"], ["Games"], ["Minutes"], ["Unblocked shots faced"], ["Goals allowed"], ["xG faced"],
        ["Goals saved above expected", "xG faced minus goals allowed. Above zero is better than an average goalie on the same shots."]],
       row.goalies.map((r) => h("tr", {},
         h("td", {}, link(r[gc.id], r[gc.name])), h("td", {}, String(r[gc.gp])),
         h("td", {}, Math.round(r[gc.toi]).toLocaleString("en-US")),
-        h("td", {}, r[gc.sa].toLocaleString("en-US")), h("td", {}, String(r[gc.ga])),
+        h("td", {}, r[gc.sa].toLocaleString("en-US")), allowed(r),
         h("td", {}, r[gc.xga].toFixed(1)), h("td", {}, fmt(r[gc.gsax], "signed"))))));
     setParam("season", season);
   }

@@ -96,6 +96,8 @@ thead th { border-bottom: 3px solid var(--ink); font-weight: 800; }
 #weakrows { margin-top: 28px; border-bottom: 2px solid var(--ink); }
 .weakrow { display: grid; grid-template-columns: clamp(120px, 15vw, 220px) minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px clamp(20px, 4vw, 64px); align-items: center; padding: 24px 0 20px; border-top: 2px solid var(--ink); }
 .weakrow .big { font-size: clamp(88px, 10.5vw, 160px); line-height: .76; }
+.weakrow .big:is(.hot2, .hot1, .cold2, .cold1) { justify-self: start; padding: .1em .12em .04em .06em; }
+td.mark, td.hot1, td.hot2, td.cold1, td.cold2 { padding-right: 8px; }
 .weakrow h3 { font-size: 24px; }
 .weakrow p { font-size: 16px; color: var(--ink-2); line-height: 1.45; }
 /* Bars run from 100 (right on): orange is more goals than expected, blue is fewer. The

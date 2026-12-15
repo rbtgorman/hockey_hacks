@@ -69,6 +69,32 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
 .chip:hover { background: var(--black); color: #fff; }
 .chip[aria-pressed="true"] { background: var(--orange); color: #000; }
 
+/* ---- highlights: the same colors mean the same thing on every page (see key.js) ----
+   Always behind black text, 4.5:1 or better. */
+:root {
+  --hot2: #f9a67f; --hot1: #f8dccf; --cold2: #a3c0ee; --cold1: #d3e1f6;
+  --top2: #8fd0a2; --top1: #cfead6; --bot1: #f6d3d6; --bot2: #eb9aa3;
+  --gold: #ffdf6b;
+}
+.hot2, tbody tr:hover td.hot2 { background-color: var(--hot2); }
+.hot1, tbody tr:hover td.hot1 { background-color: var(--hot1); }
+.cold2, tbody tr:hover td.cold2 { background-color: var(--cold2); }
+.cold1, tbody tr:hover td.cold1 { background-color: var(--cold1); }
+.top2, tbody tr:hover td.top2 { background-color: var(--top2); }
+.top1, tbody tr:hover td.top1 { background-color: var(--top1); }
+.bot1, tbody tr:hover td.bot1 { background-color: var(--bot1); }
+.bot2, tbody tr:hover td.bot2 { background-color: var(--bot2); }
+.best, tbody tr:hover td.best, .mark, mark { background-color: var(--gold); }
+:is(.hot2, .hot1, .cold2, .cold1, .top2, .top1, .bot1, .bot2, .best, .mark, mark) { color: #000; }
+mark { padding: .08em .22em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark strong, mark b { color: #000; }
+.colorkey { display: flex; flex-wrap: wrap; gap: 16px 40px; font-size: 16px; line-height: 1.3; color: var(--ink); }
+.colorkey b { display: block; margin-bottom: 8px; font-weight: 750; }
+.colorkey ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.colorkey li span { display: block; padding: 6px 10px; }
+.colorkey p { flex-basis: 100%; color: var(--ink-2); font-size: 16px; }
+@media (forced-colors: active) { .hot2, .hot1, .cold2, .cold1, .top2, .top1, .bot1, .bot2, .best, .mark, mark { forced-color-adjust: none; } }
+
 /* ---- chart tooltip ---- */
 .tip { position: absolute; pointer-events: none; opacity: 0; background: var(--black); color: #fff; padding: 8px 12px; font-size: 15px; line-height: 1.45; white-space: nowrap; z-index: 20; }
 

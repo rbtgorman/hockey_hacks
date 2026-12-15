@@ -98,7 +98,7 @@ function renderTiles(root, metrics, row, league, noun) {
         : m.min > 0 ? `Based on ${sampleText(m.sample, n)}` : null;
       grid.append(h("div", { class: "stat" + (thin ? " thin" : "") },
         h("span", { class: "k" }, m.label),
-        h("span", { class: "v" }, fmt(v, m.fmt)),
+        h("span", { class: "v" + (rankClass(rk) ? " hl " + rankClass(rk) : "") }, fmt(v, m.fmt)),
         lg,
         vs,
         h("span", { class: "d" }, m.define),
@@ -106,6 +106,28 @@ function renderTiles(root, metrics, row, league, noun) {
     }
     root.append(h("section", {}, h("div", { class: "section-head" }, h("h2", {}, g.name)), grid));
   }
+}
+
+/* The best and worst ranks, pulled to the top: up to three from the top third and three
+   from the bottom third, furthest out first. */
+function renderStandouts(root, metrics, row, noun) {
+  const ranked = metrics.map((m) => ({ m, rk: row.ranks?.[m.key], thin: (row.counts[m.sample] ?? 0) < m.min }))
+    .filter((x) => x.rk && !x.thin).map((x) => ({ ...x, at: x.rk[0] / x.rk[1] }));
+  const name = (m) => m.label + (m.group.includes("5-on-5") ? " (5-on-5)" : "");
+  const list = (title, tier, dir, none) => {
+    const xs = ranked.filter((x) => x.rk[3] === tier).sort((a, b) => dir * (a.at - b.at)).slice(0, 3);
+    return h("div", {}, h("h3", {}, title), xs.length
+      ? h("ol", {}, ...xs.map(({ m, rk }) => h("li", { class: rankClass(rk) }, h("span", {}, name(m)),
+          h("b", {}, fmt(row.values[m.key], m.fmt)), h("small", {}, `${rk[2] ? "T-" : ""}${ordinal(rk[0])} of ${rk[1]}`))))
+      : h("p", { class: "hint" }, none));
+  };
+  if (!ranked.length) {
+    root.replaceChildren(h("p", { class: "hint" }, `Not enough games or minutes yet to rank against other ${noun}.`));
+    return;
+  }
+  root.replaceChildren(h("div", { class: "standouts" },
+    list("Best at", "top", 1, "Nothing in the top third this season."),
+    list("Worst at", "bot", -1, "Nothing in the bottom third this season.")));
 }
 
 /* Shot zones: attempts, share of all attempts, goals, xG, xG per shot, with a
@@ -123,13 +145,19 @@ function renderZones(root, zoneDefs, zones, leagueZones, caption) {
     const cells = [
       h("td", { title: d.define }, d.label),
       h("td", {}, a.toLocaleString("en-US")),
-      h("td", {}, h("span", { class: "bar", style: `width:${Math.round(60 * sh / max)}px` }), " ", (sh * 100).toFixed(1) + "%"),
+      null,
     ];
+    // Share against the league's: how far off if every shot were an independent draw.
+    const lsh = leagueZones && ltotal ? (leagueZones[d.key]?.[0] || 0) / ltotal : null;
+    const sc = lsh && total * lsh >= 5 ? luckClass((sh - lsh) / Math.sqrt(lsh * (1 - lsh) / total)) : "";
+    cells[2] = h("td", { class: sc || null }, h("span", { class: "bar", style: `width:${Math.round(60 * sh / max)}px` }), " ",
+      sc ? ARROWS[sc] + " " : "", (sh * 100).toFixed(1) + "%");
+    const gc = goalsClass(g, x);
     if (leagueZones) {
       const ls = ltotal ? (leagueZones[d.key]?.[0] || 0) / ltotal : 0;
       cells.push(h("td", {}, h("span", { class: "bar lg", style: `width:${Math.round(60 * ls / max)}px` }), " ", (ls * 100).toFixed(1) + "%"));
     }
-    cells.push(h("td", {}, String(g)), h("td", {}, x.toFixed(1)), h("td", {}, a ? (x / a).toFixed(3) : "–"));
+    cells.push(h("td", { class: gc || null }, (gc ? ARROWS[gc] + " " : "") + g), h("td", {}, x.toFixed(1)), h("td", {}, a ? (x / a).toFixed(3) : "–"));
     return h("tr", {}, ...cells);
   });
   root.replaceChildren(
@@ -146,7 +174,9 @@ function renderSeasons(root, metrics, keys, seasons) {
   const rows = seasons.map((s) => h("tr", {}, h("td", {}, s.label),
     ...ms.map((m) => {
       const thin = m.min > 0 && (s.counts[m.sample] ?? 0) < m.min;
-      return h("td", { class: thin ? "thin" : null }, fmt(s.values[m.key], m.fmt));
+      const rk = !thin && m.better ? s.ranks?.[m.key] : null;
+      return h("td", { class: thin ? "thin" : rankClass(rk) || null }, fmt(s.values[m.key], m.fmt),
+        rk ? h("span", { class: "sub" }, `${rk[2] ? "T-" : ""}${ordinal(rk[0])}`) : null);
     })));
   root.replaceChildren(h("div", { class: "tablewrap" },
     h("table", {}, h("thead", {}, head), h("tbody", {}, ...rows))));

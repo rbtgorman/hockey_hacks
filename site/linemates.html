@@ -52,11 +52,12 @@
     <div class="section-head">
       <h2>How to read the numbers</h2>
     </div>
+    <div data-key="luck mark"></div>
     <dl class="defs">
       <dt>Time together</dt>
-      <dd>How much of their ice time two teammates spend out there at the same moment. Out of all the time at least one of them is on the ice, how much of it are they both on? 0% means they're never out together. Regular linemates who change as a unit are above 55%.</dd>
+      <dd>How much of their ice time two teammates spend out there at the same moment. Out of all the time at least one of them is on the ice, how much of it are they both on? 0% means they're never out together. <mark>Regular linemates who change as a unit are above 55%.</mark></dd>
       <dt>Times as often as chance</dt>
-      <dd>Say one player gets a point in half his games and his linemate gets one in 40% of theirs. If the two had nothing to do with each other, they'd both get a point in 50% × 40% = 20% of games, just by chance. If they really both get one in 30% of games, that's 30 ÷ 20 = <strong style="color:var(--ink)">1.5 times as often as chance</strong>. 1× means no connection at all. Each pair is compared with its own scoring, so a top line can't look connected just because it scores a lot.</dd>
+      <dd>Say one player gets a point in half his games and his linemate gets one in 40% of theirs. If the two had nothing to do with each other, they'd both get a point in 50% × 40% = 20% of games, just by chance. If they really both get one in 30% of games, that's 30 ÷ 20 = <strong style="color:var(--ink)">1.5 times as often as chance</strong>. <mark>1× means no connection at all.</mark> Each pair is compared with its own scoring, so a top line can't look connected just because it scores a lot.</dd>
       <dt>Point</dt>
       <dd>A goal or either assist. Shootout goals don't count.</dd>
       <dt>Even strength, power play</dt>
@@ -76,19 +77,20 @@
       </div>
       <figure id="fig-lift"></figure>
       <p class="cap">From 1,605,125 pair-games: two teammates in one game, counted once. The power play only counts pairs where at least one of them had power-play time (1,373,253). Ranges are 95%, from resampling the games 1,000 times.</p>
-      <details>
+      <details open>
         <summary>See the numbers</summary>
+        <p class="cap" style="margin-bottom:14px">Orange: they both get a point more often than chance would give them, and the whole range is above 1×. Blue: less often. 1.05× counts, but only barely.</p>
         <div class="tablewrap">
           <table>
             <thead>
               <tr><th>Time together</th><th>Even strength</th><th>Range</th><th>Same goal</th><th>Power play</th><th>Range</th><th>Same goal</th></tr>
             </thead>
             <tbody>
-              <tr><td>0–10% (rarely)</td><td>1.05×</td><td>1.02–1.07</td><td>10%</td><td>0.73×</td><td>0.66–0.80</td><td>13%</td></tr>
-              <tr><td>10–25%</td><td>1.26×</td><td>1.24–1.30</td><td>40%</td><td>1.96×</td><td>1.78–2.16</td><td>63%</td></tr>
-              <tr><td>25–40%</td><td>1.38×</td><td>1.34–1.42</td><td>55%</td><td>2.46×</td><td>2.20–2.75</td><td>80%</td></tr>
-              <tr><td>40–55%</td><td>1.47×</td><td>1.41–1.53</td><td>73%</td><td>2.37×</td><td>2.12–2.61</td><td>81%</td></tr>
-              <tr><td>55–100% (regular linemates)</td><td>2.14×</td><td>2.11–2.18</td><td>88%</td><td>2.75×</td><td>2.67–2.82</td><td>90%</td></tr>
+              <tr><td>0–10% (rarely)</td><td class="hot2">▲ 1.05×</td><td>1.02–1.07</td><td>10%</td><td class="cold2">▼ 0.73×</td><td>0.66–0.80</td><td>13%</td></tr>
+              <tr><td>10–25%</td><td class="hot2">▲ 1.26×</td><td>1.24–1.30</td><td>40%</td><td class="hot2">▲ 1.96×</td><td>1.78–2.16</td><td>63%</td></tr>
+              <tr><td>25–40%</td><td class="hot2">▲ 1.38×</td><td>1.34–1.42</td><td>55%</td><td class="hot2">▲ 2.46×</td><td>2.20–2.75</td><td>80%</td></tr>
+              <tr><td>40–55%</td><td class="hot2">▲ 1.47×</td><td>1.41–1.53</td><td>73%</td><td class="hot2">▲ 2.37×</td><td>2.12–2.61</td><td>81%</td></tr>
+              <tr><td class="mark">55–100% (regular linemates)</td><td class="hot2">▲ 2.14×</td><td>2.11–2.18</td><td>88%</td><td class="hot2">▲ 2.75×</td><td>2.67–2.82</td><td>90%</td></tr>
             </tbody>
           </table>
         </div>
@@ -102,12 +104,12 @@
       <h2>What it found</h2>
     </div>
     <ol class="found">
-      <li><strong>Teammates who are rarely out together aren't connected.</strong> At even strength, pairs who share less than 10% of their ice time both get a point 1.05 times as often as chance. That's basically chance.</li>
-      <li><strong>It grows step by step.</strong> At even strength it goes 1.26×, 1.38×, 1.47×, then 2.14× for regular linemates, as the time together goes up.</li>
-      <li><strong>The power play is the extreme.</strong> Teammates on the same unit both get a power-play point 2.75 times as often as chance. Teammates on different units come in under chance, at 0.73×. When one unit's on the ice the other is on the bench, so they're splitting the same minutes.</li>
-      <li><strong>It's the same goals.</strong> The share of both-point games where they were in on the same goal climbs from 10% to 88% at even strength, and 90% on the power play. It isn't "the whole team had a big night." One of them is setting up the other.</li>
-      <li><strong>Forwards with forwards and forwards with defensemen look about the same.</strong> Defense partners only show it once they're a regular pair: 1.84× at even strength when they're together more than 55% of the time.</li>
-      <li><strong>Stars hit a ceiling.</strong> MacKinnon and Rantanen in 2023-24 come out at only 1.13×. MacKinnon got a point in 84% of his games, which leaves almost no room to beat chance: the most this pair could possibly show is 1.19×. For pairs like that, the better number is how often their points came on the same goal, which was 85%.</li>
+      <li><strong>Teammates who are rarely out together aren't connected.</strong> At even strength, pairs who share less than 10% of their ice time both get a point 1.05 times as often as chance. <mark>That's basically chance.</mark></li>
+      <li><strong>It grows step by step.</strong> At even strength it goes 1.26×, 1.38×, 1.47×, then <mark>2.14× for regular linemates</mark>, as the time together goes up.</li>
+      <li><strong>The power play is the extreme.</strong> Teammates on the same unit both get a power-play point <mark>2.75 times as often as chance</mark>. Teammates on different units come in under chance, at 0.73×. When one unit's on the ice the other is on the bench, so they're splitting the same minutes.</li>
+      <li><strong>It's the same goals.</strong> The share of both-point games where they were in on the same goal climbs from 10% to 88% at even strength, and 90% on the power play. It isn't "the whole team had a big night." <mark>One of them is setting up the other.</mark></li>
+      <li><strong>Forwards with forwards and forwards with defensemen look <mark>about the same</mark>.</strong> Defense partners only show it once they're a regular pair: 1.84× at even strength when they're together more than 55% of the time.</li>
+      <li><strong><mark>Stars hit a ceiling.</mark></strong> MacKinnon and Rantanen in 2023-24 come out at only 1.13×. MacKinnon got a point in 84% of his games, which leaves almost no room to beat chance: the most this pair could possibly show is 1.19×. For pairs like that, the better number is how often their points came on the same goal, which was 85%.</li>
     </ol>
   </section>
 
@@ -119,7 +121,7 @@
       <li>Season points match the NHL's official totals for five stars I checked by hand. McDavid 2022-23 comes out at 64 goals and 89 assists, 153 points, same as the record book.</li>
       <li>No pair is ever counted as together for more time than either of them actually played.</li>
       <li>The ranges are tight. For regular linemates at even strength it's 2.11× to 2.18×, so this isn't a fluke of which games happened to be in the data.</li>
-      <li>Pairs who only played a few games together can blur the numbers, so I reran it with only pairs who played 20 or more games together. Same answer: 2.13× instead of 2.14×.</li>
+      <li>Pairs who only played a few games together can blur the numbers, so I reran it with only pairs who played 20 or more games together. <mark>Same answer: 2.13× instead of 2.14×.</mark></li>
       <li>This season so far (330 games) shows the same pattern: 2.04× for regular linemates at even strength. The power play is a bit lower so far (2.23×), maybe because teams shuffle their units early in the year.</li>
     </ul>
   </section>
@@ -129,7 +131,7 @@
       <h2>Why it matters for this site</h2>
     </div>
     <div class="prose">
-      <p>If this site ever predicts player points, it can't predict each player on his own. It has to simulate the goals first, then hand out the goal and the assists to the players who were on the ice. That's what ties linemates' points together, and it's now written into the <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/SIMULATOR.md">plan for the game simulator</a>.</p>
+      <p>If this site ever predicts player points, it can't predict each player on his own. <mark>It has to simulate the goals first, then hand out the goal and the assists to the players who were on the ice.</mark> That's what ties linemates' points together, and it's now written into the <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/SIMULATOR.md">plan for the game simulator</a>.</p>
     </div>
     <p class="more">The code is <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/diagnostics/check_linemate_points.py"><code>diagnostics/check_linemate_points.py</code></a>, every table is in <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/results/checks/linemate_points.txt"><code>results/checks/linemate_points.txt</code></a>, and the full write-up is in <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md#linemates-points-2026-11-17">the findings</a>.</p>
   </section>
@@ -141,6 +143,7 @@
   </footer>
 </div></div>
 
+<script src="key.js"></script>
 <script>
 /* The numbers come straight from results/checks/linemate_points.txt (2022-23 to 2025-26,
    "All pairs" at 5-on-5 and on the power play). The table above holds the same numbers,

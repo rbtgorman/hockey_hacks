@@ -94,9 +94,6 @@ select, input[type="search"] { font: inherit; color: var(--ink); background: #ff
 .gl.hot { color: #b83500; }
 .gl.cold { color: var(--blue); }
 .band .gl.hot, .band .gl.cold { color: #000; }
-/* Color follows direction (orange = more, blue = fewer), and only appears when luck alone would rarely do it. */
-.hot2, tbody tr:hover td.hot2 { background-color: color-mix(in srgb, var(--hot) 34%, var(--surface)); }
-.cold2, tbody tr:hover td.cold2 { background-color: color-mix(in srgb, var(--cold) 26%, var(--surface)); }
 thead th button { all: unset; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; min-height: 28px; }
 thead th button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 thead th[aria-sort] button::after { content: ""; border-inline: 5px solid transparent; }
@@ -119,7 +116,27 @@ body > .tip { position: fixed; white-space: normal; max-width: 280px; }
 .tip.on { opacity: 1; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* What stands out: the highlighted ones pulled out of the table */
+.outs { display: flex; flex-wrap: wrap; gap: 6px; }
+.outs a, .outs span { padding: 8px 13px; font-size: 16px; line-height: 1.3; text-decoration: none; }
+.outs b { font: italic 900 24px/.9 var(--display); margin-right: 5px; }
+.outs a:hover { text-decoration: underline; }
+th.read, td.read { text-align: left; padding-left: 20px; }
+td.read { font-size: 16px; }
+
 /* ---- teams and players ---- */
+.stat .v.hl { align-self: flex-start; padding: 8px 14px 4px 10px; }
+.standouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px clamp(24px, 4vw, 64px); }
+.standouts h3 { margin: 0 0 10px !important; }
+.standouts ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.standouts li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 18px; align-items: center; padding: 10px 14px; line-height: 1.25; }
+.standouts li b { font: italic 900 34px/.9 var(--display); }
+.standouts li small { font-size: 16px; min-width: 5.5em; text-align: right; }
+#board td .sub { color: #000; }
+#board thead th { white-space: normal; min-width: 92px; }
+#board td.team a { text-decoration: none; }
+#board td.team a:hover { text-decoration: underline; }
+
 .controls { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
 .ctl { display: inline-flex; align-items: center; gap: 12px; font-weight: 650; }
 input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60px; padding-inline: 18px; }
@@ -190,6 +207,7 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
   h1 { font-size: clamp(54px, 18vw, 84px); }
   .stats:not(.band) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 18px; }
   .stats:not(.band) .stat .v { font-size: 56px; }
+  .standouts { grid-template-columns: minmax(0, 1fr); }
   .teamgrid { gap: 14px; }
   .teamgrid b { font-size: 60px; }
   th, td { padding: 8px; }
@@ -197,4 +215,3 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
   .cols, .prose dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .cols dd, .prose dd { margin-bottom: 10px; }
 }
-@media (forced-colors: active) { .hot2, .cold2 { forced-color-adjust: none; } }

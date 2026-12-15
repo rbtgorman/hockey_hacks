@@ -110,6 +110,17 @@ frozen 2026-12-15; next is step 3 at 800 games).
   bars, the season note; rank tags keep green/blue/red on purpose). Hex values from the NHL's
   logo files and NHL.com team sites, Arizona gray. Text contrast checked (letters 3:1,
   names 4.5:1). A new or rebranded team needs a row there (no row = black tile).
+- **One highlight system on every page** (2026-12-15, owner's ask: numbers and categories
+  stay black, color goes behind what matters). `site/key.js` has the rules and draws the
+  key (`<div data-key="luck rank best mark">`); colors are in `style.css`. Orange / blue =
+  next to what you'd expect, full past 1.96 sd, light from 1.28 (goals vs xG need 3+ xG);
+  green / red = league rank, full for the top or bottom 15%, light for the rest of that
+  third; gold = most on the team, or the main point in the writing (`<mark>`). Rank tags
+  keep the owner's green / blue / red. Period page: "Put together" column and a strip of
+  standout teams. Team and player pages: "What stands out" (best / worst ranks), ranks in
+  season by season. Teams page: "Every team side by side" from `site/data/team_board.json`
+  (`export/team_board.py`, in `refresh.sh` after profiles; reads the profile JSON only).
+  Explained at `methods.html#colors`.
 - **Simulator review step 5 done** (2026-12-08). Cache rebuilt once, 2022-23 to 2025-26
   (against the Nov 17 one only `ppd` changed, plus the new `ppd_cat`).
   `diagnostics/check_sim_pp_time.py` brought up to the new rule and rerun

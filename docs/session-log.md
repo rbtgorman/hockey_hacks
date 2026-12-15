@@ -32,6 +32,10 @@ pushes. Commit hashes point to the details.
   sweater stripes; Arizona is gray (`TEAM_COLORS` in `site/profiles.js`).
 - PC: wider gaps between the team tiles, and each team's own page is in its colors too
   (tiles were `26a862f`).
+- PC: highlights and one shared key on all seven pages (`site/key.js`), a side-by-side
+  table of every team (`export/team_board.py`), "What stands out" on team and player
+  pages, "Put together" on the period page. Fixed a stale line on How it works (said 21
+  goals short; it's 80). Team pages in color were `4faee18`.
 
 ## 2026-12-08
 
