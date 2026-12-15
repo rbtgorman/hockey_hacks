@@ -60,7 +60,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>A number next to everyone else's that season. Green is good, red is bad.</dd>
         <dt>Where it's from</dt><dd>The <a href="#ranks">ranks</a>. Skaters' 5-on-5 xG share on a team page uses cutoffs from <code>export/team_board.py</code>.</dd>
-        <dt>How it's figured</dt><dd>Full green is the top 15%, light green the rest of the top third, and red works the same way from the bottom. <span class="ex">With 32 teams, that's 1st to 5th, 6th to 11th, 22nd to 27th, and 28th to 32nd.</span> The middle third has no highlight, just its blue rank tag. On a team page, a skater needs 125 minutes before the xG share gets a color.</dd>
+        <dt>How it's figured</dt><dd>Full green is the top 15%, light green the rest of the top third, and red works the same way from the bottom. <span class="ex">With 32 teams, that's 1st to 5th, 6th to 11th, 22nd to 27th, and 28th to 32nd.</span> The middle third has no highlight, just its gray rank tag. On a team page, a skater needs 125 minutes before the xG share gets a color.</dd>
         <dt>What it tells you</dt><dd><mark>Where a team or player stands, not whether it'll last.</mark> Ranks don't account for luck.</dd>
       </dl>
     </article>
@@ -316,9 +316,9 @@
       <h3>Ranks</h3>
       <p class="shown">On the site: every number on the team and player pages that has a better direction</p>
       <dl class="parts">
-        <dt>What it is</dt><dd>Where a team or player stands that season, like "28th out of 32" or "45th out of 212 forwards". 1st is best. Green is the top third, blue the middle third, red the bottom third. Where lower is better (goals against and so on), the lowest is 1st.</dd>
+        <dt>What it is</dt><dd>Where a team or player stands that season, like "28th out of 32" or "45th out of 212 forwards". 1st is best. Green is the top third, gray the middle third, red the bottom third. Where lower is better (goals against and so on), the lowest is 1st.</dd>
         <dt>Where it's from</dt><dd><code>export/profiles.py</code> works them out with <code>rank_rows</code> in <code>export/profile_metrics.py</code> and saves them in each season of <code>site/data/teams/</code> and <code>site/data/players/</code>.</dd>
-        <dt>How it's figured</dt><dd>Teams are ranked against the other teams that season. Players are ranked on their whole season (a traded player's teams added together) against the same group: forwards, defensemen or goalies. Only teams and players who've hit that number's minimum (the one that greys a number out) are in the pool, so early in a season some ranks are out of fewer than 32. If fewer than 10 qualify, nobody gets a rank. Thirds: with <span class="ex">32 teams, 1st to 11th is green, 12th to 21st blue, 22nd to 32nd red</span> (a third of the pool, rounded, at each end). Numbers that look the same on the page share the better rank, shown as "T-12th".</dd>
+        <dt>How it's figured</dt><dd>Teams are ranked against the other teams that season. Players are ranked on their whole season (a traded player's teams added together) against the same group: forwards, defensemen or goalies. Only teams and players who've hit that number's minimum (the one that greys a number out) are in the pool, so early in a season some ranks are out of fewer than 32. If fewer than 10 qualify, nobody gets a rank. Thirds: with <span class="ex">32 teams, 1st to 11th is green, 12th to 21st gray, 22nd to 32nd red</span> (a third of the pool, rounded, at each end). Numbers that look the same on the page share the better rank, shown as "T-12th".</dd>
         <dt>What it tells you</dt><dd><mark>How a number stacks up, not how big the gap is</mark>: 10th and 20th can be close. Games and minutes don't get a rank, since more isn't better or worse. The season-in-progress warning goes for ranks too.</dd>
       </dl>
     </article>

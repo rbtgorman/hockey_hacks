@@ -1,5 +1,5 @@
 /* Period scoring, profiles, how it works and the linemates write-up. Loaded after style.css. */
-:root { --better: #0f6a33; --middle: #1d4f9c; --worse: #b3122a; --ev: #f74902; --pp: #2563c9; }
+:root { --better: #0f6a33; --middle: #566067; --worse: #b3122a; --ev: #f74902; --pp: #2563c9; }
 
 /* ---- top of the page ---- */
 .masthead { border-bottom: 14px solid var(--blue); }
@@ -157,7 +157,7 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
 .teamgrid a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .teamgrid a:focus-visible { outline: 4px solid var(--tx); outline-offset: -8px; }
 /* A team's own page: same colors and stripes as its tile (body.team, set in team.html).
-   Rank tags keep their green, blue and red, since those mean top, middle and bottom. */
+   Rank tags keep their green, gray and red, since those mean top, middle and bottom. */
 .team .masthead { color: var(--t2); border-bottom: 0; padding-bottom: 56px;
   background: linear-gradient(var(--t3) 0 14px, var(--t0) 14px 21px, var(--t4) 21px 35px) 0 calc(100% - 18px) / 100% 35px no-repeat var(--t0); }
 .team .masthead h1 { color: var(--t1); }

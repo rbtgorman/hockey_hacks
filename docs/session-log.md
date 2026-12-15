@@ -36,6 +36,8 @@ pushes. Commit hashes point to the details.
   table of every team (`export/team_board.py`), "What stands out" on team and player
   pages, "Put together" on the period page. Fixed a stale line on How it works (said 21
   goals short; it's 80). Team pages in color were `4faee18`.
+- PC: middle-third rank tags are gray now, so blue only means "less than expected"
+  (highlights were `6d033b6`).
 
 ## 2026-12-08
 

@@ -102,12 +102,13 @@ frozen 2026-12-15; next is step 3 at 800 games).
   The home page's rink draws `site/data/goal_map.json` (`export/goal_map.py`, a step in
   `refresh.sh`; shootout goals out, so its total matches the model tab's). v1.4 and v1.3
   write-ups fold up (`<details id="v14">`, `"v13"`) and open from a link. Rank tags are
-  white on #0f6a33 / #1d4f9c / #b3122a. Linemates chart: orange #f74902 and blue #2563c9,
+  white on #0f6a33 / #566067 (gray since the highlights, so blue only means "less than
+  expected"; owner, 2026-12-15) / #b3122a. Linemates chart: orange #f74902 and blue #2563c9,
   validator passes on the ice background. Checked at 320, 375, 768 and 1440 px.
 - **Team tiles and team pages in team colors** (2026-12-15, owner's ask): `TEAM_COLORS` in
   `site/profiles.js`, put on the page by `teamStyle()`: the grid on `profiles.html` (20px
   gaps, 14 on phones) and all of `team.html` (`body.team`: header, stripes, rules, share
-  bars, the season note; rank tags keep green/blue/red on purpose). Hex values from the NHL's
+  bars, the season note; rank tags keep green/gray/red on purpose). Hex values from the NHL's
   logo files and NHL.com team sites, Arizona gray. Text contrast checked (letters 3:1,
   names 4.5:1). A new or rebranded team needs a row there (no row = black tile).
 - **One highlight system on every page** (2026-12-15, owner's ask: numbers and categories
@@ -116,7 +117,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   next to what you'd expect, full past 1.96 sd, light from 1.28 (goals vs xG need 3+ xG);
   green / red = league rank, full for the top or bottom 15%, light for the rest of that
   third; gold = most on the team, or the main point in the writing (`<mark>`). Rank tags
-  keep the owner's green / blue / red. Period page: "Put together" column and a strip of
+  are green / gray / red. Period page: "Put together" column and a strip of
   standout teams. Team and player pages: "What stands out" (best / worst ranks), ranks in
   season by season. Teams page: "Every team side by side" from `site/data/team_board.json`
   (`export/team_board.py`, in `refresh.sh` after profiles; reads the profile JSON only).
@@ -397,7 +398,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   when 10-12 teams were under the special-teams minimums early in 2026-27. Fewer than 10
   qualifiers means no rank. Ties at the shown precision share the better rank ("T-12th");
   `shown()` copies the page's rounding exactly. Thirds: k = round(n/3), top rank <= k,
-  bottom rank > n - k (11/10/11 at 32): green, blue, red (colors changed in the
+  bottom rank > n - k (11/10/11 at 32): green, gray, red (colors changed in the
   2026-12-15 redesign, see above).
 
 - **v1.4-fenwick, live 2026-11-04 to 2026-11-10** (`model/train_v1_4_fenwick.py`, logs
