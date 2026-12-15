@@ -33,6 +33,11 @@
   </div></header>
 <main class="in">
   <div id="body">
+    <section>
+      <div class="section-head"><h2>What stands out</h2></div>
+      <div id="standouts"></div>
+      <div data-key="rank luck"></div>
+    </section>
     <section id="notes"></section>
     <div id="tiles"></div>
     <section>
@@ -40,7 +45,7 @@
       <div id="zones"></div>
     </section>
     <section>
-      <div class="section-head"><h2>Season by season</h2><p class="hint">Greyed numbers have too little behind them to mean much.</p></div>
+      <div class="section-head"><h2>Season by season</h2><p class="hint">The small number is the rank that season. Greyed numbers have too little behind them to mean much.</p></div>
       <div id="seasons"></div>
     </section>
   </div>
@@ -51,6 +56,7 @@
     <div><a href="./">The xG model and its test results</a> · <a href="methods.html">How every number gets figured</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
 </div></div>
+<script src="key.js"></script>
 <script src="profiles.js"></script>
 <script>
 (async function () {
@@ -89,11 +95,12 @@
       $("notes").append(h("p", { class: "note warn" }, h("strong", {}, "This season is still going. "),
         `${row.counts.gp} games in, so these will move a lot.`));
     $("notes").append(rankLegend(lgName));
+    renderStandouts($("standouts"), metrics, row, lgName);
     renderTiles($("tiles"), metrics, row, lg, lgName);
     $("zones-head").textContent = p.kind === "goalie" ? "Where the shots against came from" : "Where the shots come from";
     renderZones($("zones"), index.zones, row.zones, null, p.kind === "goalie"
-      ? "Unblocked shots faced with this goalie in net, empty nets left out. Goals are goals allowed."
-      : "This player's own unblocked shots, all situations.");
+      ? "Unblocked shots faced with this goalie in net, empty nets left out. Goals are goals allowed, colored next to the xG."
+      : "This player's own unblocked shots, all situations. Goals are colored next to the xG.");
     setParam("season", season);
   }
   const keys = p.kind === "goalie" ? ["gp", "sa", "ga", "xga", "gsax", "gsax100", "fsv"]

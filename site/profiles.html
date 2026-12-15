@@ -41,6 +41,13 @@
   </section>
 
   <section>
+    <div class="section-head"><h2>Every team side by side</h2><p class="hint">Green is good and red is bad, next to the rest of the league that season. The small number is the rank. Click a column to sort, or a team to see its page.</p></div>
+    <label class="ctl">Season <select id="bseason"></select></label>
+    <div data-key="rank"></div>
+    <div class="tablewrap"><table id="board"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
     <div class="section-head"><h2>What's coming</h2></div>
     <p class="hint">The pages draw whatever stats the exporter sends, so new ones can drop in without a redesign. Next up: NHL EDGE tracking numbers (skating and shot speed) once they're loaded.</p>
   </section>
@@ -51,6 +58,7 @@
     <div><a href="./">The xG model and its test results</a> · <a href="methods.html">How every number gets figured</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
 </div></div>
+<script src="key.js"></script>
 <script src="profiles.js"></script>
 <script>
 (async function () {
@@ -64,6 +72,31 @@
   $("teams").replaceChildren(...teams.concat(gone).map((t) =>
     h("a", { href: `team.html?team=${t[0]}`, style: teamStyle(t[0]) }, h("b", {}, t[0]), h("span", {}, t[1]),
       t[3] !== cur ? h("small", {}, `through ${String(t[3]).slice(0, 4)}-${String(t[3]).slice(6)}`) : null)));
+
+  /* Every team side by side (data/team_board.json, from export/team_board.py) */
+  getJSON("data/team_board.json").then((b) => {
+    const SHORT = { gf_pg: "Goals a game", ga_pg: "Goals against", xgf_pct: "xG share", g_minus_xg: "Goals minus xG",
+      ga_minus_xga: "Against minus xG", xgf_pct_5v5: "5-on-5 xG share", xgf60_pp: "Power play xG per 60", xga60_pk: "Penalty kill xG against per 60" };
+    const ms = b.stats.map((k) => index.metrics.team.find((m) => m.key === k));
+    let by = b.stats.indexOf("xgf_pct"), flip = 1;
+    const draw = () => {
+      const s = b.seasons.find((x) => x.season === Number($("bseason").value));
+      $("board").tHead.replaceChildren(h("tr", {}, h("th", {}, "Team"), ...ms.map((m, i) => {
+        const btn = h("button", { type: "button" }, SHORT[m.key]);
+        btn.addEventListener("click", () => { flip = by === i ? -flip : 1; by = i; draw(); });
+        return h("th", { title: m.define, "aria-sort": by === i ? (flip > 0) === (m.better === "high") ? "descending" : "ascending" : null }, btn);
+      })));
+      // Best first, then worst first on a second click.
+      const val = (t) => t[1].v[by] * (ms[by].better === "high" ? -1 : 1) * flip;
+      $("board").tBodies[0].replaceChildren(...Object.entries(s.teams).sort((x, y) => val(x) - val(y) || x[0].localeCompare(y[0])).map(([abbr, t]) =>
+        h("tr", {}, h("td", { class: "team" }, h("a", { href: `team.html?team=${abbr}&season=${s.season}` }, abbr)),
+          ...ms.map((m, i) => h("td", { class: rankClass(t.r[i]) || (t.r[i] ? null : "thin") }, fmt(t.v[i], m.fmt),
+            t.r[i] ? h("span", { class: "sub" }, (t.r[i][2] ? "T-" : "") + ordinal(t.r[i][0])) : null)))));
+    };
+    $("bseason").replaceChildren(...b.seasons.map((s) => h("option", { value: s.season }, s.label)));
+    $("bseason").addEventListener("change", draw);
+    draw();
+  }).catch(() => showError($("board").parentNode, "Couldn't load the team table. Try a refresh."));
 
   const norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const people = index.players.map((p) => ({ p, key: norm(p[1]) }));

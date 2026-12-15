@@ -38,8 +38,8 @@
 <main>
 <section id="why"><div class="in pad two"><h2>Why there aren’t any picks or projections yet</h2><div class="prose">
       <p>Baseball's got it easy. MLB puts pitch-by-pitch tracking data out there for anyone, and every team plays 162 games. Hockey doesn't give you nearly that much. The NHL puts out the play-by-play, including where every shot came from, but its player-tracking numbers (NHL EDGE) only come out as summaries.</p>
-      <p>And 82 games isn't a lot. If you've played, you know how it goes: some nights every bounce goes your way, some nights you can't buy a goal. Over a season, that puck luck hides how good a team really is.</p>
-      <p>So I'm building this one piece at a time, and nothing gets stacked on a piece that hasn't been tested.</p>
+      <p>And 82 games isn't a lot. If you've played, you know how it goes: some nights every bounce goes your way, some nights you can't buy a goal. <mark>Over a season, that puck luck hides how good a team really is.</mark></p>
+      <p>So I'm building this one piece at a time, and <mark>nothing gets stacked on a piece that hasn't been tested</mark>.</p>
     </div></div>
 <div class="corner"><div class="big">356</div><p><strong>How much puck luck are we talking?</strong> Take "2+ goals in the 1st period." A team needs about 356 games, more than four full seasons, before its own record tells you as much as the league average does. <a href="methods.html#limits">See it for every stat</a></p></div></section>
 <section id="foundation" class="dark"><div class="in pad"><h2>How it’s getting built</h2><ol class="steps">
@@ -49,13 +49,13 @@
       <li class="step"><span class="idx">4</span><div><div class="ttl">Simulate games</div><div class="nt">I'm building it now. The first version rates every team from its shots and power plays, then plays each game out thousands of times. How good the shooters and goalies are comes after that, as its own piece. Nothing gets posted as a projection until it's been tested on a season it never saw.</div></div><span class="status active">In progress</span></li>
     </ol></div></section>
 <div class="line"></div>
-<section id="model"><div class="in pad modelhead"><div class="two"><h2>So is the shot model any good?</h2><div><p>It learned from 2022-23 through 2025-26, then I tested it on 2026-27 so far: 43,741 unblocked shots it had never seen.</p><p><strong>Heads up: this test is small.</strong> 2026-27 is only about eleven weeks old (September 29 to December 14), so these numbers will move as the season goes on. A full season is about two and a half times as many shots.</p></div></div></div>
+<section id="model"><div class="in pad modelhead"><div class="two"><h2>So is the shot model any good?</h2><div><p>It learned from 2022-23 through 2025-26, then I tested it on 2026-27 so far: 43,741 unblocked shots it had never seen.</p><p><strong>Heads up: this test is small.</strong> 2026-27 is only about eleven weeks old (September 29 to December 14), so <mark>these numbers will move as the season goes on</mark>. A full season is about two and a half times as many shots.</p></div></div></div>
 <div class="band"><div class="in stats">
       <div class="stat"><span class="k">How often shots go in</span><span class="v">7.7%</span><span class="n">About 1 in 13 unblocked shots went in so far this season. That's your average shot, and every xG number is measured against it.</span><a class="src" href="methods.html#xg">What xG is</a></div>
       <div class="stat"><span class="k">Goals vs. what it predicted</span><span class="v">1.02</span><span class="n">It called for 3,279 goals and there were 3,359, so it came up 80 short, about 2%. 1.00 would be dead on.</span><a class="src" href="methods.html#oe">How it's figured</a></div>
       <div class="stat"><span class="k">Good chance vs. bad (AUC)</span><span class="v">0.781</span><span class="n">Grab one goal and one shot that didn't go in. 78% of the time, the model rated the goal as the better chance. A coin flip gets you 50%.</span><a class="src" href="methods.html#auc">How it's figured</a></div>
       <div class="stat"><span class="k">Biggest miss</span><span class="v">0.8 pts</span><span class="n">Split the shots into ten groups, worst chances to best. In every group, the prediction and what actually went in were within 0.8 percentage points.</span><a class="src" href="methods.html#calibration">How it's figured</a></div></div></div>
-<div class="in pad chart"><div><h2>When it says 10%, about 10% go in</h2><p class="cap">Every 2026-27 shot so far, sorted from worst chance to best and split into ten even groups of about 4,370. Each dot is one group. If a dot sits on the dashed line, the model nailed it.</p></div><div class="card">
+<div class="in pad chart"><div><h2>When it says 10%, about 10% go in</h2><p class="cap">Every 2026-27 shot so far, sorted from worst chance to best and split into ten even groups of about 4,370. Each dot is one group. <mark>If a dot sits on the dashed line, the model nailed it.</mark></p></div><div class="card">
       <figure id="fig-cal"></figure>
       <details>
         <summary>Show the numbers</summary>
@@ -66,9 +66,9 @@
 <div class="line center"></div>
 <section id="v141"><div class="in pad"><h2 style="margin-bottom:.55em">What changed in this version: closing a leak</h2><div class="two"><div class="prose">
       <p>I found a mistake in what the model was learning from. One of the things it looks at is what happened right before the shot. For 170 shots, "right before" was a whistle logged in the same second: a video review, a coach's challenge, the goalie freezing it. But play only restarts with a faceoff, so a whistle with no faceoff between it and the shot had to come <em>from</em> the shot.</p>
-      <p>That means the model was getting a peek at how the shot turned out. 97 of those 170 went in, or 57%, when about 7% of all unblocked shots do. And it learned the pattern: v1.4 gave those shots 97.8 expected goals, almost exactly the 97 that went in. No model should be that sure about anything.</p>
+      <p><mark>That means the model was getting a peek at how the shot turned out.</mark> 97 of those 170 went in, or 57%, when about 7% of all unblocked shots do. And it learned the pattern: v1.4 gave those shots 97.8 expected goals, almost exactly the 97 that went in. No model should be that sure about anything.</p>
       <p>Now it skips the whistle and looks at the play before it. v1.4.1 is otherwise the same as v1.4: the same 17 things, the same settings, the same rule about distance. It has 1,692 trees instead of 1,734, because that's what did best on the second half of 2025-26 once the shots were fixed.</p>
-      <p>I didn't make this one win a contest. v1.4.1 replaced v1.4 because a model shouldn't get to see the answer, so the 2026-27 numbers below are just reported. They didn't decide anything, and it's basically a tie.</p>
+      <p>I didn't make this one win a contest. v1.4.1 replaced v1.4 because a model shouldn't get to see the answer, so the 2026-27 numbers below are just reported. They didn't decide anything, and <mark>it's basically a tie</mark>.</p>
     </div><div class="card2">
       <div>
         <h3>v1.4.1 vs. v1.4, on the same 2026-27 shots</h3>
@@ -89,7 +89,7 @@
       <p>v1.4 learns from the same shots and looks at the same 17 things as v1.3. Two things changed:</p>
       <ul>
         <li><strong>Better settings.</strong> A model like this has a bunch of dials, like how many decision trees it builds and how big each one gets. I tried 50 different combos. The winner builds a lot more trees (1,734 instead of 291), but each one is a lot smaller.</li>
-        <li><strong>Farther out never means a better chance.</strong> Before, the model could say a shot from 35 feet was a little better than the same shot from 30 feet, just from noise in the data. Now it can't: if everything else is the same, xG only goes down as you move away from the net. That rule cost almost nothing in accuracy.</li>
+        <li><strong>Farther out never means a better chance.</strong> Before, the model could say a shot from 35 feet was a little better than the same shot from 30 feet, just from noise in the data. Now it can't: <mark>if everything else is the same, xG only goes down as you move away from the net</mark>. That rule cost almost nothing in accuracy.</li>
       </ul>
       <p>Same as last time, I picked the winner without touching 2026-27: everything learned from games through early January 2026 and got scored on the rest of 2025-26. I also tried nudging the model's percentages afterward to line them up better, and that made things a little worse, so it doesn't do that. Only the final pick got tested on 2026-27.</p>
       <p>Honestly, the gain was small, and it's been going back and forth. Through November 9 the two were tied on 2026-27; through December 14, v1.4 is ahead by 0.0003, a hair more than it had when it went live. With eleven weeks of games, I still wouldn't make much of a gap that small. v1.4 is still a little better on tip-ins.</p>
@@ -115,7 +115,7 @@
         <li><strong>Count recent seasons more.</strong> 2025-26 counts fully, 2024-25 half as much, 2023-24 a quarter, and so on.</li>
         <li><strong>Tell it which era a shot is from.</strong> A yes/no for "2025-26 or later," so it can learn the new labels separately.</li>
       </ul>
-      <p>I picked between them without touching 2026-27. Both learned from everything through early January 2026, and I scored them on the rest of 2025-26 (58,797 shots). Counting recent seasons more did a little better, so that's v1.3. Only the winner then got tested on 2026-27.</p>
+      <p>I picked between them without touching 2026-27. Both learned from everything through early January 2026, and I scored them on the rest of 2025-26 (58,797 shots). <mark>Counting recent seasons more did a little better, so that's v1.3.</mark> Only the winner then got tested on 2026-27.</p>
     </div><div class="card2">
       <div>
         <h3>v1.3 vs. v1.2, on the same 2026-27 shots</h3>
@@ -124,10 +124,10 @@
       <div class="tablewrap"><table class="cmp">
         <thead><tr><th>Check</th><th>v1.3</th><th>v1.2</th></tr></thead>
         <tbody>
-          <tr><td>Log loss (lower is better)</td><td>0.2295</td><td>0.2313</td></tr>
-          <tr><td>Good chance vs. bad (AUC)</td><td>0.781</td><td>0.775</td></tr>
+          <tr><td>Log loss (lower is better)</td><td class="mark">0.2295</td><td>0.2313</td></tr>
+          <tr><td>Good chance vs. bad (AUC)</td><td class="mark">0.781</td><td>0.775</td></tr>
           <tr><td>Goals vs. what it predicted</td><td>1.03</td><td>1.03</td></tr>
-          <tr><td>Tip-ins: goals per 100 expected</td><td>90</td><td>79</td></tr>
+          <tr><td>Tip-ins: goals per 100 expected</td><td class="mark">90</td><td>79</td></tr>
         </tbody>
       </table></div>
       <p class="cap"><b>Log loss</b> is the score that picked the winner. Every shot gets a penalty for how far its xG was from what happened, and a confident miss costs a lot more than a shaky one. It's the average penalty, so lower is better. It only means something next to another model on the same shots. From <b>results/test_to_date/summary.csv</b> and <b>results/v1_3-fenwick/selection.csv</b>.</p>
@@ -135,21 +135,22 @@
 <section id="finishing"><div class="corner l"><div class="two"><h2>Why xG doesn’t know who’s shooting</h2><div><div class="prose">
       <p>xG is about the chance, not the player, and that's staying the way it is. "Goals minus xG" and "goals saved above expected" only mean something if xG has no idea who shot it or who was in net. If it knew, a great finisher's xG would go up and the thing you're trying to measure would disappear.</p>
       <p>I did test it. I gave the model each shooter's record from earlier games, then each goalie's, and scored them on the second half of 2025-26. It didn't get any better: log loss went from 0.22107 to 0.22110 with shooters and 0.22123 with goalies added too. Lower is better, and gaps that small are just noise.</p>
-      <p>But the test turned up something good. Take the fifth of shots from the players with the best scoring records in earlier games: 1,142 of those 11,760 shots went in, about 8% more than xG expected (108 goals for every 100 expected). So shooters who'd been finishing kept beating xG. That's real finishing skill, and it's exactly what "goals minus xG" is there to catch.</p>
+      <p>But the test turned up something good. Take the fifth of shots from the players with the best scoring records in earlier games: 1,142 of those 11,760 shots went in, about 8% more than xG expected (108 goals for every 100 expected). <mark>So shooters who'd been finishing kept beating xG.</mark> That's real finishing skill, and it's exactly what "goals minus xG" is there to catch.</p>
       <p>Shooter and goalie skill will come in later as their own separate piece, for the game simulator.</p>
     </div><p class="more">From <code>results/v1_5-fenwick/oe_by_prior_fifth.csv</code> and <code>results/v1_5-fenwick/candidates.csv</code>. <a href="methods.html#finishing">How it's figured</a></p></div></div></div></section>
 <section id="weak"><div class="in pad">
 <div class="two weakhead"><h2>Where it still struggles</h2><div>
   <p>Goals scored for every 100 the model expected in 2026-27 so far. 100 means it's right on. Over 100, more went in than it thought. Under 100, fewer did.</p>
-  <p>The striped box is how far off plain luck usually gets you. A gray bar that stays inside it might not be a real miss at all. Just eleven weeks of games, so take these loosely.</p>
+  <p>The striped box is how far off plain luck usually gets you. A gray bar that stays inside it might not be a real miss at all. The number is highlighted when it's worth a look. Just eleven weeks of games, so take these loosely.</p>
 </div></div>
 <div class="chips" id="weakpick" role="group" aria-label="Which shots to look at"></div>
 <div id="weakrows" aria-live="polite"></div>
+<div data-key="luck mark" style="margin-top:28px"></div>
 <p class="cap" id="weakcap" style="margin-top:18px"></p>
 </div></section>
 <div class="line"></div>
 <section id="learned"><div class="in pad two"><h2>Something I found along the way</h2><div class="prose">
-      <p>My first models only learned from shots on goal, and every one of them came in 7–8% short on goals in 2024-25. Turns out scoring hadn't really gone up. Goals per shot on goal went up, but goals per unblocked shot barely moved. That's what you'd see if some saves were getting written down as missed shots, and David Johnson at Hockey Analysis thinks puck tracking might be doing exactly that. Once I counted every unblocked shot (goals, saves and misses together), the miss dropped to 3%. That's why everything on this site uses unblocked shots.</p>
+      <p>My first models only learned from shots on goal, and every one of them came in 7–8% short on goals in 2024-25. Turns out scoring hadn't really gone up. Goals per shot on goal went up, but <mark>goals per unblocked shot barely moved</mark>. That's what you'd see if some saves were getting written down as missed shots, and David Johnson at Hockey Analysis thinks puck tracking might be doing exactly that. Once I counted every unblocked shot (goals, saves and misses together), the miss dropped to 3%. That's why everything on this site uses unblocked shots.</p>
       <p class="more"><a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md">The full write-up is on GitHub</a></p>
     </div></div></section>
 <section id="linemates" class="band"><div class="in pad two"><h2>Side question: do linemates score together?</h2><div class="prose" style="color:#000">
@@ -165,6 +166,7 @@
     <div>Not affiliated with the NHL.</div>
     <div class="credit" id="credit"></div>
   </footer></div></div>
+<script src="key.js"></script>
 <script>
 /* Calibration of v1.4.1-fenwick on 2026-27 to date, ten equal-count groups.
    [mean predicted, actual rate, attempts], from results/test_to_date/reliability.csv. */
@@ -249,7 +251,10 @@ addEventListener("resize", () => { clearTimeout(drawCalibration.t); drawCalibrat
 (function () {
   $("tbl-cal").innerHTML =
     "<thead><tr><th>Group</th><th>Shots</th><th>Predicted</th><th>Went in</th></tr></thead><tbody>" +
-    CAL.map((p, i) => `<tr><td>${i + 1}</td><td>${p[2].toLocaleString("en-US")}</td><td>${pct(p[0], 2)}</td><td>${pct(p[1], 2)}</td></tr>`).join("") +
+    CAL.map((p, i) => {
+      const c = luckClass((p[1] - p[0]) / Math.sqrt(p[0] * (1 - p[0]) / p[2]));
+      return `<tr><td>${i + 1}</td><td>${p[2].toLocaleString("en-US")}</td><td>${pct(p[0], 2)}</td><td class="${c}">${c ? ARROWS[c] + " " : ""}${pct(p[1], 2)}</td></tr>`;
+    }).join("") +
     "</tbody>";
 })();
 
@@ -297,10 +302,10 @@ fetch("data/model_checks.json").then((r) => (r.ok ? r.json() : Promise.reject(ne
   const misses = () => ["distance", "shot_type"].flatMap(rowsFor).sort((a, b) => Math.abs(b.oe - 100) - Math.abs(a.oe - 100)).slice(0, 3);
   const SPAN = 30, at = (v) => 50 + 50 * Math.max(-1, Math.min(1, (v - 100) / SPAN));
   function row(r) {
-    const off = r.oe - 100, real = Math.abs(off) > r.luck, why = WHY[r.key];
+    const off = r.oe - 100, c = goalsClass(r.goals, r.xg), real = c.endsWith("2"), lean = c.endsWith("1"), why = WHY[r.key];
     const lo = at(100 - r.luck), hi = at(100 + r.luck), a = Math.min(50, at(r.oe)), b = Math.max(50, at(r.oe));
-    return `<div class="weakrow"><div class="big">${Math.round(r.oe)}</div>
-      <div><h3>${r.name}</h3><p>${n0(r.goals)} goals, ${n0(r.xg)} expected, on ${n0(r.shots)} shots. ${why ? (typeof why === "function" ? why(r) : why) + " " : ""}<strong>${real ? "A bit more than luck usually explains." : "Could just be luck."}</strong></p></div>
+    return `<div class="weakrow"><div class="big ${c}">${Math.round(r.oe)}</div>
+      <div><h3>${r.name}</h3><p>${n0(r.goals)} goals, ${n0(r.xg)} expected, on ${n0(r.shots)} shots. ${why ? (typeof why === "function" ? why(r) : why) + " " : ""}<strong>${real ? `A bit ${off > 0 ? "more" : "less"} than luck usually explains.` : lean ? `Leaning ${off > 0 ? "more" : "less"}, but it could be luck.` : "Nothing unusual."}</strong></p></div>
       <div class="dev" aria-hidden="true"><i class="luck" style="left:${lo}%;width:${hi - lo}%"></i><i class="fill ${real ? (off > 0 ? "more" : "fewer") : ""}" style="left:${a}%;width:${b - a}%"></i><i class="mid"></i><span>${100 - SPAN}</span><span style="left:50%">100</span><span>${100 + SPAN}</span></div></div>`;
   }
   function show(view) {

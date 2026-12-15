@@ -32,10 +32,49 @@
       <p class="lede">Every number on this site, broken down the same way: what it is, where it's from, how it's figured, and what it actually tells you. I calculate all of it myself from the NHL's public data, and the code's on <a href="https://github.com/rbtgorman/hockey_hacks">GitHub</a>.</p>
     </div>
     <nav class="toc" aria-label="On this page">
-      <a href="#data">The data</a><a href="#shot-quality">Shot quality (xG)</a><a href="#checks">Is the model any good?</a><a href="#periods">Period scoring</a><a href="#profiles">Teams and players</a><a href="#limits">What it can't tell you yet</a>
+      <a href="#colors">What the colors mean</a><a href="#data">The data</a><a href="#shot-quality">Shot quality (xG)</a><a href="#checks">Is the model any good?</a><a href="#periods">Period scoring</a><a href="#profiles">Teams and players</a><a href="#limits">What it can't tell you yet</a>
     </nav>
   </div></header>
 <main class="in">
+
+  <!-- ============================== COLORS ============================== -->
+  <section id="colors">
+    <h2>What the colors mean</h2>
+    <p class="intro">The same colors mean the same thing on every page. The numbers stay black; the color goes behind the ones worth looking at.</p>
+    <div data-key="luck rank best mark"></div>
+
+    <article class="entry">
+      <h3>Orange and blue</h3>
+      <p class="shown">On the site: Period scoring, shot locations, goals on the team and player pages, "Where it still struggles"</p>
+      <dl class="parts">
+        <dt>What it is</dt><dd>A number next to what you'd expect. Orange is more, blue is less. Neither one is good or bad by itself.</dd>
+        <dt>Where it's from</dt><dd>Figured right on the page (<code>site/key.js</code>, and <code>tone()</code> in <code>periods.html</code>).</dd>
+        <dt>How it's figured</dt><dd>Take how far off the number is and divide by how far off luck usually gets you. Past 1.96, luck alone does that about 1 time in 20, and it gets the full color. From 1.28 to 1.96 it's about 1 in 5 to 1 in 20, and it gets the light one. For goals, luck is √xG: <span class="ex">24 goals on 15 xG is 9 ÷ 3.9 = 2.3, so it's full orange.</span> Under 3 xG there's too little to call, so no color. Rate: whether the range (or a tighter 80% one for the light color) misses the league norm. vs xG: (Hits − Exp.) ÷ √(sum of q × (1 − q)), where q is each game's odds. Share of shots: each spot's share next to the league's, as if every shot were its own draw.</dd>
+        <dt>What it tells you</dt><dd><mark>A colored cell is worth a closer look, but it's not proof.</mark> Out of 32 teams, about 2 will get the full color and about 5 the light one just by chance. Shots also come in bunches, so the share colors light up a bit more easily than they should.</dd>
+      </dl>
+    </article>
+
+    <article class="entry">
+      <h3>Green and red</h3>
+      <p class="shown">On the site: team and player pages, and "Every team side by side"</p>
+      <dl class="parts">
+        <dt>What it is</dt><dd>A number next to everyone else's that season. Green is good, red is bad.</dd>
+        <dt>Where it's from</dt><dd>The <a href="#ranks">ranks</a>. Skaters' 5-on-5 xG share on a team page uses cutoffs from <code>export/team_board.py</code>.</dd>
+        <dt>How it's figured</dt><dd>Full green is the top 15%, light green the rest of the top third, and red works the same way from the bottom. <span class="ex">With 32 teams, that's 1st to 5th, 6th to 11th, 22nd to 27th, and 28th to 32nd.</span> The middle third has no highlight, just its blue rank tag. On a team page, a skater needs 125 minutes before the xG share gets a color.</dd>
+        <dt>What it tells you</dt><dd><mark>Where a team or player stands, not whether it'll last.</mark> Ranks don't account for luck.</dd>
+      </dl>
+    </article>
+
+    <article class="entry">
+      <h3>Put together</h3>
+      <p class="shown">On the site: Period scoring</p>
+      <dl class="parts">
+        <dt>What it is</dt><dd>A team's rate and its shots read side by side, in a few words.</dd>
+        <dt>How it's figured</dt><dd>If the rate is highlighted, it checks the shots. "Shots agree" means the xG rate is on the same side of the league norm and vs xG isn't highlighted the same way. Otherwise it says the shots point lower or higher. If only vs xG is highlighted, the team is ahead of or behind its shots.</dd>
+        <dt>What it tells you</dt><dd><mark>Whether the chances back up the results.</mark> When they don't, finishing, goaltending or luck is doing the work.</dd>
+      </dl>
+    </article>
+  </section>
 
   <!-- ============================== THE DATA ============================== -->
   <section id="data">
@@ -47,7 +86,7 @@
         <dt>What it is</dt><dd>The games and shots everything else is built on.</dd>
         <dt>Where it's from</dt><dd>The NHL's public API (<code>api-web.nhle.com</code> and <code>api.nhle.com</code>): play-by-play, shift charts and box scores. It all goes into a PostgreSQL database (the code's in <code>ingest/</code>). The counts come from <code>results/test_to_date.log</code> and <code>site/data/periods_index.json</code>.</dd>
         <dt>How it's figured</dt><dd>Only finished games get loaded, so a game that's still going never counts. <span class="ex">6,127 games (regular season and playoffs, October 7, 2022 to December 14, 2026) with 522,872 unblocked shots.</span> The period page only uses the regular season: 1,312 games in each full season and <span id="cur-games">535</span> so far in <span id="cur-label">2026-27</span>.</dd>
-        <dt>What it tells you</dt><dd>Tons of shots, but not a lot of games per team, just 82 a season. That's the main reason this site sizes teams up instead of predicting them.</dd>
+        <dt>What it tells you</dt><dd>Tons of shots, but not a lot of games per team, just 82 a season. <mark>That's the main reason this site sizes teams up instead of predicting them.</mark></dd>
       </dl>
     </article>
 
@@ -57,7 +96,7 @@
         <dt>What it is</dt><dd>Every shot that didn't get blocked: goals, saves and missed shots. Analytics people call this Fenwick.</dd>
         <dt>Where it's from</dt><dd><code>features/build_features_fenwick.py</code>, which builds the <code>shot_features_fenwick</code> table.</dd>
         <dt>How it's figured</dt><dd>Blocked shots and shootout attempts are out. So are two things the NHL only started logging partway through: shots blocked by your own teammate (from 2023-24) and failed bank attempts (from 2024-25).</dd>
-        <dt>What it tells you</dt><dd>Saves and misses get counted together, so if the league changes how it splits them up, the total stays the same. And it did change: <span class="ex">missed shots went from 28.3% of attempts in 2022-23 to 33.8% in 2025-26, while goals stayed around 7%</span> (the event mix in the training log).</dd>
+        <dt>What it tells you</dt><dd>Saves and misses get counted together, so if the league changes how it splits them up, <mark>the total stays the same</mark>. And it did change: <span class="ex">missed shots went from 28.3% of attempts in 2022-23 to 33.8% in 2025-26, while goals stayed around 7%</span> (the event mix in the training log).</dd>
       </dl>
     </article>
   </section>
@@ -73,7 +112,7 @@
         <dt>What it is</dt><dd>How likely a shot was to go in, from 0 to 1. An xG of 0.10 is a 1-in-10 chance.</dd>
         <dt>Where it's from</dt><dd>Model v1.4.1-fenwick (<code>model/train_v1_4_1_fenwick.py</code>). Every shot's xG gets saved in the <code>shot_xg</code> table by <code>model/score_fenwick.py</code>.</dd>
         <dt>How it's figured</dt><dd>A machine-learning model (LightGBM, 1,692 small decision trees) went through <span class="ex">479,131 shots from 2022-23 to 2025-26</span> and learned which ones end up in the net. Recent seasons count more: 2025-26 fully, 2024-25 half, 2023-24 a quarter and 2022-23 an eighth, because the NHL seems to have started calling a lot more shots tip-ins in 2025-26 (<a href="index.html#v13">the full story</a>). For each shot it looks at 17 things: how far out and what angle; where on the ice it came from; the type of shot; 5-on-5, power play and so on; whether the net was empty; the score; the period and how much time is left; what happened right before (what it was, which team did it, and how many seconds and feet ago); and whether it was a rebound, a rebound off the post, or off the rush. One rule is built in: if everything else is the same, a shot from farther out never gets a higher xG (<a href="index.html#v14">why</a>). Distance, empty net and how far off to the side the shot came from matter most (<code>results/v1_4_1-fenwick/feature_importance.csv</code>).</dd>
-        <dt>What it tells you</dt><dd>Out of a bunch of shots just like this one, how many you'd expect to go in. It's about the chance, not the player: the model doesn't know who shot it or who was in net. Add up xG over a bunch of shots and you get expected goals for a team, a period or a season.</dd>
+        <dt>What it tells you</dt><dd>Out of a bunch of shots just like this one, how many you'd expect to go in. <mark>It's about the chance, not the player</mark>: the model doesn't know who shot it or who was in net. Add up xG over a bunch of shots and you get expected goals for a team, a period or a season.</dd>
       </dl>
     </article>
 
@@ -84,7 +123,7 @@
         <dt>What it is</dt><dd>How many unblocked shots turned into goals.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
         <dt>How it's figured</dt><dd>Goals ÷ unblocked shots. <span class="ex">2026-27 so far: 3,359 ÷ 43,741 = 7.7%</span>, about 1 in 13. Over the four full seasons before it, it was about 7.2%, so this one will likely settle down.</dd>
-        <dt>What it tells you</dt><dd>That's your average shot. Every xG number is measured against it.</dd>
+        <dt>What it tells you</dt><dd><mark>That's your average shot.</mark> Every xG number is measured against it.</dd>
       </dl>
     </article>
   </section>
@@ -101,7 +140,7 @@
         <dt>What it is</dt><dd>Real goals ÷ the goals the model called for. O/E is short for observed over expected.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
         <dt>How it's figured</dt><dd>Add up the xG on every 2026-27 shot so far to get predicted goals, then divide the real goals by that. <span class="ex">3,359 goals ÷ 3,279 predicted = 1.02</span> (1.024 before rounding).</dd>
-        <dt>What it tells you</dt><dd>1.00 means it's right on average. It's 21 goals short so far, about 1%. My older models, which only learned from shots on goal, were at 1.07 to 1.08 on 2024-25 (<code>results/leaderboard.md</code>).</dd>
+        <dt>What it tells you</dt><dd><mark>1.00 means it's right on average.</mark> It's 80 goals short so far, about 2%. My older models, which only learned from shots on goal, were at 1.07 to 1.08 on 2024-25 (<code>results/leaderboard.md</code>).</dd>
       </dl>
     </article>
 
@@ -112,7 +151,7 @@
         <dt>What it is</dt><dd>How well the model sorts shots. Does a goal get a higher xG than a shot that didn't go in?</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
         <dt>How it's figured</dt><dd>Take every pair of one goal and one non-goal from 2026-27 so far. AUC is how often the goal had the higher xG (a tie counts as half). <span class="ex">0.781.</span> On the same shots, v1.4 and v1.3 get 0.781 too (0.7810, 0.7812 and 0.7811) and v1.2 gets 0.775.</dd>
-        <dt>What it tells you</dt><dd>0.5 is a coin flip and 1.0 would be perfect. It doesn't tell you if the percentages themselves are right. That's what O/E and the next check are for.</dd>
+        <dt>What it tells you</dt><dd><mark>0.5 is a coin flip and 1.0 would be perfect.</mark> It doesn't tell you if the percentages themselves are right. That's what O/E and the next check are for.</dd>
       </dl>
     </article>
 
@@ -123,7 +162,7 @@
         <dt>What it is</dt><dd>Whether you can take the model's percentages at face value all the way up and down, not just on average.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/reliability.csv</code>.</dd>
         <dt>How it's figured</dt><dd>Sort the 2026-27 shots by xG and split them into ten even groups of about 4,370. In each group, compare the average xG with how many actually went in. <span class="ex">The biggest gap is in the second-highest group: 14.13% predicted, 14.88% went in, 0.75 percentage points apart.</span> With only about 4,370 shots in a group, a gap that size can just be luck.</dd>
-        <dt>What it tells you</dt><dd>If every group is close, a 5% shot and a 25% shot are both priced right. A game simulator adds these chances up, so getting them right matters more than ranking shots perfectly.</dd>
+        <dt>What it tells you</dt><dd><mark>If every group is close, a 5% shot and a 25% shot are both priced right.</mark> A game simulator adds these chances up, so getting them right matters more than ranking shots perfectly.</dd>
       </dl>
     </article>
 
@@ -134,7 +173,7 @@
         <dt>What it is</dt><dd>One score for how close every shot's xG was to what actually happened. Lower is better.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code> (the models on 2026-27), <code>results/v1_4-fenwick/search.csv</code> (picking v1.4) and <code>results/v1_3-fenwick/selection.csv</code> (picking v1.3).</dd>
         <dt>How it's figured</dt><dd>Each shot gets a penalty: minus the log of the chance the model gave to what really happened. A goal it called 50% costs 0.69; a goal it called 5% costs 3.0. Then average them. <span class="ex">2026-27 so far, all on the same shots: v1.4.1 0.2293, v1.4 0.2292, v1.3 0.2295, v1.2 0.2313.</span> To pick v1.4, I scored 50 combos of settings on the second half of 2025-26: <span class="ex">the best got 0.2207, v1.3's settings 0.2210.</span> To pick v1.3, I scored the two fixes on the second half of 2025-26: <span class="ex">counting recent seasons more 0.2210, the era flag 0.2213, no fix at all 0.2217.</span></dd>
-        <dt>What it tells you</dt><dd>It punishes confident misses hard, so it checks the ranking and the percentages at the same time. That's why it picked the winner. The number on its own doesn't mean much; it's only for comparing models on the same shots, and the gaps here are small.</dd>
+        <dt>What it tells you</dt><dd>It punishes confident misses hard, so it checks the ranking and the percentages at the same time. That's why it picked the winner. The number on its own doesn't mean much; <mark>it's only for comparing models on the same shots</mark>, and the gaps here are small.</dd>
       </dl>
     </article>
 
@@ -145,7 +184,7 @@
         <dt>What it is</dt><dd>O/E for one kind of shot, times 100.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/segments.csv</code>, the v1.4.1-fenwick rows.</dd>
         <dt>How it's figured</dt><dd>Goals ÷ total xG for that kind of shot in 2026-27 so far, × 100. <span class="ex">Shots from 40 to 60 feet 112 (10,298 shots), shots from 60+ feet 90 (5,065 shots), tip-ins 92 (4,391 shots).</span> On the same shots, v1.3 has tip-ins at 90 and v1.2 at 79. The striped luck range is 100 give or take 196 ÷ the square root of the expected goals. <span class="ex">From 40 to 60 feet it expected 278 goals, so luck covers about 88 to 112.</span> The 112 there is just barely outside it (111.79 against 111.75).</dd>
-        <dt>What it tells you</dt><dd>100 means it's right. Under 100, the model's too high on that kind of shot. Over 100, it's too low. If the number's inside the luck range, you can't tell a real miss from a few lucky bounces yet. And with this many kinds of shots to look at, one or two will land outside it by chance.</dd>
+        <dt>What it tells you</dt><dd><mark>100 means it's right.</mark> Under 100, the model's too high on that kind of shot. Over 100, it's too low. If the number's inside the luck range, you can't tell a real miss from a few lucky bounces yet. And with this many kinds of shots to look at, one or two will land outside it by chance.</dd>
       </dl>
     </article>
 
@@ -156,7 +195,7 @@
         <dt>What it is</dt><dd>170 shots where the "what happened right before" input was a whistle the shot itself caused, which gave away how the shot ended.</dd>
         <dt>Where it's from</dt><dd><code>features/build_features_fenwick.py</code> (the fix), <code>docs/FINDINGS.md</code> (the write-up), <code>results/test_to_date/summary.csv</code> (the table).</dd>
         <dt>How it's figured</dt><dd>Play only restarts with a faceoff, so a whistle with no faceoff between it and the shot came from the shot. <span class="ex">170 shots from 2022-23 on, all logged in the same second as the whistle. 97 went in: 97 ÷ 170 = 57%. v1.4 gave them 97.8 xG.</span> The fix skips whistles when looking for the previous play, and only those 170 shots changed. v1.4.1 is v1.4's recipe retrained on the fixed shots, with 1,692 trees.</dd>
-        <dt>What it tells you</dt><dd>The model was being handed part of the answer on those shots. Fixing it was the right call whether or not the score moved, so 2026-27 is only reported: <span class="ex">log loss 0.22928 for v1.4.1, 0.22922 for v1.4</span> through December 14, a tie.</dd>
+        <dt>What it tells you</dt><dd><mark>The model was being handed part of the answer on those shots.</mark> Fixing it was the right call whether or not the score moved, so 2026-27 is only reported: <span class="ex">log loss 0.22928 for v1.4.1, 0.22922 for v1.4</span> through December 14, a tie.</dd>
       </dl>
     </article>
 
@@ -167,7 +206,7 @@
         <dt>What it is</dt><dd>How the shots from players with the best earlier scoring records did against xG, and why that skill stays out of the model.</dd>
         <dt>Where it's from</dt><dd><code>results/v1_5-fenwick/oe_by_prior_fifth.csv</code> and <code>candidates.csv</code>, from <code>model/train_v1_5_fenwick.py</code>.</dd>
         <dt>How it's figured</dt><dd>Each shot gets its shooter's goals per unblocked shot from games before that shot's date, pulled toward the league average when there's not much history. Sort the second half of 2025-26 by that and cut it into five even groups. <span class="ex">Top group: 1,142 goals on 11,760 shots, 8% more than xG expected (1.077).</span> The other four groups ran 0.93 to 1.01. Adding the records to the model didn't help: <span class="ex">log loss 0.22107 without them, 0.22110 with shooters, 0.22123 with goalies added too.</span></dd>
-        <dt>What it tells you</dt><dd>Finishing is real, and it shows up in goals minus xG because xG doesn't know who's shooting. If xG knew, that gap would shrink and stop meaning anything. The same goes for goalies and goals saved above expected.</dd>
+        <dt>What it tells you</dt><dd><mark>Finishing is real, and it shows up in goals minus xG</mark> because xG doesn't know who's shooting. If xG knew, that gap would shrink and stop meaning anything. The same goes for goalies and goals saved above expected.</dd>
       </dl>
     </article>
   </section>
@@ -183,7 +222,7 @@
         <dt>What it is</dt><dd>GP is games played in whatever window you picked (whole season or last 10). Hits is how many of those games it actually happened.</dd>
         <dt>Where it's from</dt><dd>The <code>y_</code> columns in <code>periods_&lt;season&gt;.json</code>: a 1 or a 0 for each game and stat.</dd>
         <dt>How it's figured</dt><dd>Every game gets a yes or no for each of the 15 stats, based on the goals in periods 1 through 3. <span class="ex">A 2–1 first period counts for "1st period: 2+ goals" and "1st period: both teams score," but not for "1st period ends 0-0."</span></dd>
-        <dt>What it tells you</dt><dd>The raw record. By itself it doesn't tell you anything about luck.</dd>
+        <dt>What it tells you</dt><dd>The raw record. <mark>By itself it doesn't tell you anything about luck.</mark></dd>
       </dl>
     </article>
 
@@ -193,7 +232,7 @@
         <dt>What it is</dt><dd>How often it happened.</dd>
         <dt>Where it's from</dt><dd>Figured right on the page.</dd>
         <dt>How it's figured</dt><dd>Hits ÷ GP. <span class="ex">6 hits in 10 games is 60%.</span></dd>
-        <dt>What it tells you</dt><dd>What happened, not what's going to happen. Over 10 games, one more hit moves it 10 points.</dd>
+        <dt>What it tells you</dt><dd><mark>What happened, not what's going to happen.</mark> Over 10 games, one more hit moves it 10 points.</dd>
       </dl>
     </article>
 
@@ -203,7 +242,7 @@
         <dt>What it is</dt><dd>How often it happens in a normal NHL game.</dd>
         <dt>Where it's from</dt><dd><code>baseline</code> for each stat in <code>periods_index.json</code>.</dd>
         <dt>How it's figured</dt><dd>How often it happened across all 5,248 regular-season games from 2022-23 through 2025-26. <span class="ex">"1st period: 2+ goals": 53.8% (54.7%, 54.1%, 52.5% and 53.7% by season).</span></dd>
-        <dt>What it tells you</dt><dd>The measuring stick every team gets compared to. It's four full seasons, so it doesn't move during this one.</dd>
+        <dt>What it tells you</dt><dd><mark>The measuring stick every team gets compared to.</mark> It's four full seasons, so it doesn't move during this one.</dd>
       </dl>
     </article>
 
@@ -213,7 +252,7 @@
         <dt>What it is</dt><dd>Where the team's real rate could be, based on just the games so far.</dd>
         <dt>Where it's from</dt><dd>Figured right on the page (<code>wilson()</code> in <code>periods.html</code>).</dd>
         <dt>How it's figured</dt><dd>It's called a Wilson interval, set to 95%. With p = Rate, n = GP and z = 1.96: the middle is (p + z²/2n) ÷ (1 + z²/n), and it stretches z × √(p(1 − p)/n + z²/4n²) ÷ (1 + z²/n) each way. <span class="ex">6 hits in 10 games gives 31% to 83%.</span></dd>
-        <dt>What it tells you</dt><dd>If the range covers the league norm, you can't rule out luck. Wide ranges are normal early in the season. Even if all 32 teams were exactly average, about 2 would land outside their range just by chance.</dd>
+        <dt>What it tells you</dt><dd><mark>If the range covers the league norm, you can't rule out luck.</mark> Wide ranges are normal early in the season. Even if all 32 teams were exactly average, about 2 would land outside their range just by chance.</dd>
       </dl>
     </article>
 
@@ -223,7 +262,7 @@
         <dt>What it is</dt><dd>My best guess at the team's real rate.</dd>
         <dt>Where it's from</dt><dd><code>k</code> for each stat in <code>periods_index.json</code>, from <code>regression_k()</code> in <code>export/period_math.py</code>.</dd>
         <dt>How it's figured</dt><dd>(Hits + k × norm) ÷ (GP + k). The k comes from Tom Tango's regression to the mean, a method out of baseball stats. Take four seasons of team records and see how spread out the teams are. Take away the spread luck alone would cause, and what's left is the real difference between teams. Then k = norm × (1 − norm) ÷ that real spread. <span class="ex">"1st period: 2+ goals" has k = 356. A team that's 6 for 10: (6 + 356 × 0.5375) ÷ (10 + 356) = 53.9%.</span></dd>
-        <dt>What it tells you</dt><dd>k is how many games it takes before a team's own record counts as much as the league norm. When luck explains all of the spread, there's no k, and every team's Shrunk is just the norm.</dd>
+        <dt>What it tells you</dt><dd>k is <mark>how many games it takes before a team's own record counts as much as the league norm</mark>. When luck explains all of the spread, there's no k, and every team's Shrunk is just the norm.</dd>
       </dl>
     </article>
 
@@ -233,7 +272,7 @@
         <dt>What it is</dt><dd>How many games it should've happened in, going by the shots both teams actually took.</dd>
         <dt>Where it's from</dt><dd>The <code>e_</code> columns in <code>periods_&lt;season&gt;.json</code>, from <code>expected()</code> in <code>export/period_tables.py</code>. The adjustment is <code>xg_factor</code> in <code>periods_index.json</code>.</dd>
         <dt>How it's figured</dt><dd>In each game, every unblocked shot in the period counts as its own chance at its xG. That gives you the odds of 0 goals, 1 goal, 2 goals and so on (a Poisson-binomial distribution, if you want the name), and from there the odds it happened. <span class="ex">Two shots at 0.30 xG each: no goals 49%, 2+ goals 9%.</span> Add those odds up over the team's games. Treating every shot as its own chance runs a little low on "2+ goals" and high on scoreless periods, so each stat gets adjusted by how often it really happened compared with the estimate over 2022-26: <span class="ex">× 1.0123 for "1st period: 2+ goals."</span></dd>
-        <dt>What it tells you</dt><dd>What the team's games deserved based on the shots alone. Ties don't get an xG number, because treating shots as separate chances misses on ties by about 7 points.</dd>
+        <dt>What it tells you</dt><dd><mark>What the team's games deserved based on the shots alone.</mark> Ties don't get an xG number, because treating shots as separate chances misses on ties by about 7 points.</dd>
       </dl>
     </article>
 
@@ -243,7 +282,7 @@
         <dt>What it is</dt><dd>Hits minus Exp. (xG).</dd>
         <dt>Where it's from</dt><dd>Figured right on the page.</dd>
         <dt>How it's figured</dt><dd><span class="ex">7 hits against 5.2 expected is +1.8.</span></dd>
-        <dt>What it tells you</dt><dd>A plus means it happened more than the shots deserved, from finishing, goaltending or plain luck. A minus means less. It can't tell you which of those three it was.</dd>
+        <dt>What it tells you</dt><dd><mark>A plus means it happened more than the shots deserved</mark>, from finishing, goaltending or plain luck. A minus means less. It can't tell you which of those three it was.</dd>
       </dl>
     </article>
 
@@ -253,17 +292,7 @@
         <dt>What it is</dt><dd>Goals for and against in each period, with what the shots were worth (xG) in small type underneath.</dd>
         <dt>Where it's from</dt><dd>The <code>gf</code>, <code>ga</code>, <code>xgf</code> and <code>xga</code> columns in <code>periods_&lt;season&gt;.json</code>.</dd>
         <dt>How it's figured</dt><dd>Goals come straight from the play-by-play. xG adds up the xG of every unblocked shot in that period. Regulation is periods 1 through 3 together.</dd>
-        <dt>What it tells you</dt><dd>More goals than xG means the finishing or the goaltending beat the shots, or the bounces did. Over a handful of games, it's usually the bounces.</dd>
-      </dl>
-    </article>
-
-    <article class="entry" id="colors">
-      <h3>Colors and arrows</h3>
-      <dl class="parts">
-        <dt>What it is</dt><dd><span class="gl hot">▲</span> Orange: more often (or more goals) than you'd expect. <span class="gl cold">▼</span> Blue: less often (or fewer). No color: could just be luck.</dd>
-        <dt>Where it's from</dt><dd>Figured right on the page (<code>tone()</code> in <code>periods.html</code>).</dd>
-        <dt>How it's figured</dt><dd>A cell only gets colored when luck alone would do that less than about 1 time in 20. Rate: when the range doesn't cover the league norm. vs xG: when (Hits − Exp.) ÷ √(sum of q × (1 − q)) is past ±1.96, where q is each game's odds. Goals: when (goals − xG) ÷ √xG is past ±1.96.</dd>
-        <dt>What it tells you</dt><dd>A colored cell is worth a closer look, but it's not proof. With 32 teams and 15 stats, some cells are going to light up by chance.</dd>
+        <dt>What it tells you</dt><dd>More goals than xG means the finishing or the goaltending beat the shots, or the bounces did. <mark>Over a handful of games, it's usually the bounces.</mark></dd>
       </dl>
     </article>
 
@@ -290,7 +319,7 @@
         <dt>What it is</dt><dd>Where a team or player stands that season, like "28th out of 32" or "45th out of 212 forwards". 1st is best. Green is the top third, blue the middle third, red the bottom third. Where lower is better (goals against and so on), the lowest is 1st.</dd>
         <dt>Where it's from</dt><dd><code>export/profiles.py</code> works them out with <code>rank_rows</code> in <code>export/profile_metrics.py</code> and saves them in each season of <code>site/data/teams/</code> and <code>site/data/players/</code>.</dd>
         <dt>How it's figured</dt><dd>Teams are ranked against the other teams that season. Players are ranked on their whole season (a traded player's teams added together) against the same group: forwards, defensemen or goalies. Only teams and players who've hit that number's minimum (the one that greys a number out) are in the pool, so early in a season some ranks are out of fewer than 32. If fewer than 10 qualify, nobody gets a rank. Thirds: with <span class="ex">32 teams, 1st to 11th is green, 12th to 21st blue, 22nd to 32nd red</span> (a third of the pool, rounded, at each end). Numbers that look the same on the page share the better rank, shown as "T-12th".</dd>
-        <dt>What it tells you</dt><dd>How a number stacks up, not how big the gap is: 10th and 20th can be close. Games and minutes don't get a rank, since more isn't better or worse. The season-in-progress warning goes for ranks too.</dd>
+        <dt>What it tells you</dt><dd><mark>How a number stacks up, not how big the gap is</mark>: 10th and 20th can be close. Games and minutes don't get a rank, since more isn't better or worse. The season-in-progress warning goes for ranks too.</dd>
       </dl>
     </article>
   </section>
@@ -298,7 +327,7 @@
   <!-- ============================== LIMITS ============================== -->
   <section id="limits">
     <h2>What this data can't tell you yet</h2>
-    <p class="intro">To predict a game, you need to know how good each team really is. For these period stats, one season of games isn't enough to find out. The table shows k for each stat: how many games it takes before a team's own record counts as much as the league norm.</p>
+    <p class="intro">To predict a game, you need to know how good each team really is. For these period stats, <mark>one season of games isn't enough to find out</mark>. The table shows k for each stat: how many games it takes before a team's own record counts as much as the league norm.</p>
     <div class="tablewrap">
       <table id="ktable">
         <thead><tr><th>Stat</th><th>League norm</th><th>k (games)</th><th>Seasons' worth</th></tr></thead>
@@ -321,6 +350,7 @@
   </footer>
 </div></div>
 
+<script src="key.js"></script>
 <script>
 /* The k table and the current-season count come from the same index file the period page reads,
    so they stay right when the export is refreshed. */
