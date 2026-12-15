@@ -178,7 +178,7 @@ function updatedLine(index) {
 /* The note every profile shows about the model behind the xG. */
 const XG_NOTE_HTML = "<p class=\"note\"><strong>About the xG here.</strong> It comes from the shot model, <span class=\"mv\"></span>, which was retrained in November 2026 because the NHL started calling a lot more shots tip-ins (<a href=\"index.html#v13\">the story</a>). It doesn't know who's shooting or who's in net, on purpose: that's what makes goals minus xG mean something (<a href=\"index.html#finishing\">why</a>). Every number says what it's based on, and the ones with too little behind them are greyed out.</p>";
 
-/* Team colors for the tiles on profiles.html: [background, letters, name, stripe, stripe].
+/* Team colors for the tiles on profiles.html and the team pages: [background, letters, name, stripe, stripe].
    From the NHL's own logo files (assets.nhle.com/logos/nhl/svg/XXX_light.svg), led by the
    color each team's NHL.com site uses or its home sweater. Tampa's blue and Anaheim's
    orange are from their NHL.com sites. Vancouver's green isn't in the logo file; it's the
@@ -219,3 +219,12 @@ const TEAM_COLORS = {
   WPG: ["#041e42", "#ffffff", "#ffffff", "#a6192e", "#a2aaad"],
   WSH: ["#c8102e", "#ffffff", "#ffffff", "#041e42", "#ffffff"],
 };
+
+/* The colors as CSS variables --t0 to --t4, plus --tline for thin rules and bars on the
+   ice background: the main color, or the letter color where the main one is too pale. */
+const PALE_TEAMS = ["ARI", "NSH", "UTA"];
+function teamStyle(abbr) {
+  const c = TEAM_COLORS[abbr];
+  if (!c) return null;
+  return c.map((v, i) => `--t${i}:${v}`).join(";") + `;--tline:${PALE_TEAMS.includes(abbr) ? c[1] : c[0]}`;
+}
