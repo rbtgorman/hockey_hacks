@@ -26,6 +26,8 @@ pushes. Commit hashes point to the details.
 - PC: second search done (`results/sim_v0/search2/`): H 10, K5 1, Kst 2.5, keep 0.5, log
   loss 0.66990, slope 1.089 (0.921 to 1.264). All three pass rules hold on the build
   seasons. Not frozen; waiting on the owner.
+- PC: simulator v0 frozen (owner's go): `results/sim_v0/selection.json`, H 10, K5 1, Kst
+  2.5, keep 0.5; Elo K 8, home bonus 30, keep 0.7. Step 3 waits for 800 games.
 
 ## 2026-12-08
 

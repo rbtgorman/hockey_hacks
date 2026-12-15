@@ -75,18 +75,18 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
-frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
-second one done the same day, its pick
-waiting on the owner's go to freeze).
+Updated 2026-12-15 (v1.4.1 live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
+second one done the same day and its pick
+frozen 2026-12-15; next is step 3 at 800 games).
 
 - **Second simulator search done** (2026-12-15, `python -m sim.pick --lower`, 144 lower
   settings, 35 min, `results/sim_v0/search2/`). Pick H 10, K5 1, Kst 2.5, keep 0.5: log
   loss 0.66990 (0.0037 better than Elo, -0.0006 to 0.0079), **calibration slope 1.089
-  (0.921 to 1.264), so all three pass rules hold on the build seasons**. Recommended for
-  freezing. Not frozen; both `selection.json` files are on the PC, uncommitted.
+  (0.921 to 1.264), so all three pass rules hold on the build seasons**. **Frozen
+  2026-12-15 (owner's go) in `results/sim_v0/selection.json`: no re-picking.** Don't rerun
+  `sim.pick`, which would overwrite that file.
 - **First simulator search** (2026-12-15, once, 192 settings, 39 min), nothing
-  frozen; `selection.json` is on the PC, uncommitted. `results/sim_v0/build_report.txt` and
+  frozen; its pick wasn't used. `results/sim_v0/build_report.txt` and
   `step2_notes.md`. Pick H 10, K5 5, Kst 5, keep 0.75 (the first three on the low edge of
   the grid). Log loss v0 0.67053, Elo 0.67358, home rate 0.69017; v0 minus Elo -0.0030
   (-0.0068 to 0.0009). **Calibration slope 1.285 (1.090 to 1.495) misses 1**, so v0 would
@@ -405,15 +405,12 @@ waiting on the owner's go to freeze).
 
 ## Waiting on the owner
 
-- The go to freeze the second search's pick (H 10, K5 1, Kst 2.5, keep 0.5): copy
-  `search2/selection.json` to `results/sim_v0/selection.json` with the real date in
-  "frozen" and commit it. Then step 3 waits for 800 games in 2026-27.
-- Step 2 needs the review items below (Next up 1) done before anything is frozen; then
-  the owner reads the step-2 report.
+- Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up
 
-1. **Owner's review of simulator v0 before freezing** (2026-11-17). **How we work on it
+1. **Done, kept for the record: owner's review of simulator v0 before freezing**
+   (2026-11-17, all steps done and frozen 2026-12-15). **How we work on it
    (owner, 2026-11-25):** one step at a time; after each step report what was done, the
    commit and what's next, then wait for the owner's "go". Ask before starting the
    step-2 search and before freezing `results/sim_v0/selection.json`. Never load
@@ -514,7 +511,8 @@ waiting on the owner's go to freeze).
       owner checks the run.
    e. Step-2 report: v0 vs Elo directly, with the range on the gap. Only then freeze
       `results/sim_v0/selection.json`.
-2. **Simulator step 3**, later: test v0 once on 2026-27 at 800 games (not before).
+2. **Simulator step 3, next**: test v0 once on 2026-27 at 800 games (not before), with
+   the settings in `results/sim_v0/selection.json` as they are.
 3. **Left from the audit, for later** (owner, 2026-11-11): late corrections (gap 5),
    keying `shot_xg` on game and event instead of shot_id (gap 7), the 0.23% strength
    disagreement (gap 3).
