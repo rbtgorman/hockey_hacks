@@ -38,6 +38,13 @@ pushes. Commit hashes point to the details.
   goals short; it's 80). Team pages in color were `4faee18`.
 - PC: middle-third rank tags are gray now, so blue only means "less than expected"
   (highlights were `6d033b6`).
+- PC, wrap-up: checked every number on the seven pages against `results/test_to_date/` by
+  script; all match (the "21 goals short" line was already fixed in `6d033b6`). CLAUDE.md:
+  v1.3's "to date" line brought up to Dec 14, and a new guard that v1.4.1 must keep scoring
+  2026-27 until the 800-game test. `step2_notes.md`: rule 3 on the build seasons is close to
+  circular. Highlighting is finished and live (`6d033b6`, gray tags `6ff5318`), nothing
+  parked; the period page's key now lists gold too. Left alone: linemates.html's "this
+  season so far (330 games)" is from the Nov 17 check and needs that check rerun.
 
 ## 2026-12-08
 

@@ -57,5 +57,14 @@ loaded, nothing frozen. `search2/selection.json` is uncommitted too. Code at 6f4
 - Risk: xG is in-sample on these seasons, which could favor trusting a team's own games
   more than it should. Only 2026-27 can tell.
 
+**How much rule 3 is worth here.** "All three pass rules hold" means something for rules 1
+and 2. For rule 3 it's close to circular. K sets how hard ratings are pulled toward
+average, and the calibration slope measures how spread out the chances are, so the slope
+mostly follows the dial being searched: 1.285 at the first grid's pick, 0.73 in the smoke
+test at the lowest values (which also had a shorter memory), and the second grid landed in
+between. The search picked on log loss, not slope, but it was rerun lower because the slope
+missed 1. So 1.089 is mostly the settings being solved for on these seasons, not evidence
+that v0 is calibrated. Rule 3 becomes real evidence again on 2026-27.
+
 **Frozen 2026-12-15** (owner's go): the second search's pick, in `selection.json`. One test,
 on 2026-27 at 800 games, no re-picking.
