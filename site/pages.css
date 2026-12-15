@@ -126,7 +126,7 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
 #body h3 { margin-top: 12px; }
 .bar { display: inline-block; height: 12px; background: var(--s1); vertical-align: middle; margin-right: 4px; }
 .bar.lg { background: var(--axis); }
-.teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap: 2px; background: var(--ice); }
+.teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap: 20px; }
 /* Each tile is in its team's colors (TEAM_COLORS in profiles.js), with two sweater stripes
    across the bottom: 10px, a gap in the main color, 10px. */
 /* Each tile is in its team's colors (TEAM_COLORS in profiles.js), with two sweater stripes
@@ -139,6 +139,17 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
 .teamgrid a:hover { box-shadow: inset 0 0 0 5px var(--tx); }
 .teamgrid a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .teamgrid a:focus-visible { outline: 4px solid var(--tx); outline-offset: -8px; }
+/* A team's own page: same colors and stripes as its tile (body.team, set in team.html).
+   Rank tags keep their green, blue and red, since those mean top, middle and bottom. */
+.team .masthead { color: var(--t2); border-bottom: 0; padding-bottom: 56px;
+  background: linear-gradient(var(--t3) 0 14px, var(--t0) 14px 21px, var(--t4) 21px 35px) 0 calc(100% - 18px) / 100% 35px no-repeat var(--t0); }
+.team .masthead h1 { color: var(--t1); }
+.team .masthead :is(.crumb, .meta-row) { color: var(--t2); }
+.team .masthead :focus-visible { outline-color: var(--t2); }
+.team .stat:not(.thin) { border-top: 8px solid var(--tline); }
+.team thead th { border-bottom-color: var(--tline); }
+.team .bar:not(.lg) { background: var(--tline); }
+.team .note.warn, .team .note.warn strong { background: var(--t0); color: var(--t2); }
 .results { display: flex; flex-direction: column; max-width: 640px; }
 .results a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 12px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; font-weight: 700; }
 .results a:hover { background: var(--orange); color: #000; }
@@ -179,6 +190,7 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
   h1 { font-size: clamp(54px, 18vw, 84px); }
   .stats:not(.band) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 30px 18px; }
   .stats:not(.band) .stat .v { font-size: 56px; }
+  .teamgrid { gap: 14px; }
   .teamgrid b { font-size: 60px; }
   th, td { padding: 8px; }
   td.range svg, th.range svg { width: 120px; }

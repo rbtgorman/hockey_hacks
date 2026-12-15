@@ -64,6 +64,7 @@
 <script>
 (async function () {
   const abbr = (new URLSearchParams(location.search).get("team") || "").toUpperCase();
+  if (teamStyle(abbr)) { document.body.className = "team"; document.body.style.cssText = teamStyle(abbr); }
   let index, team;
   try {
     index = await loadIndex();

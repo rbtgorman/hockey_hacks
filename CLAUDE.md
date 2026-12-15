@@ -104,8 +104,10 @@ frozen 2026-12-15; next is step 3 at 800 games).
   write-ups fold up (`<details id="v14">`, `"v13"`) and open from a link. Rank tags are
   white on #0f6a33 / #1d4f9c / #b3122a. Linemates chart: orange #f74902 and blue #2563c9,
   validator passes on the ice background. Checked at 320, 375, 768 and 1440 px.
-- **Team tiles in team colors** (2026-12-15, owner's ask): `TEAM_COLORS` in
-  `site/profiles.js`, used only by the grid on `profiles.html`; hex values from the NHL's
+- **Team tiles and team pages in team colors** (2026-12-15, owner's ask): `TEAM_COLORS` in
+  `site/profiles.js`, put on the page by `teamStyle()`: the grid on `profiles.html` (20px
+  gaps, 14 on phones) and all of `team.html` (`body.team`: header, stripes, rules, share
+  bars, the season note; rank tags keep green/blue/red on purpose). Hex values from the NHL's
   logo files and NHL.com team sites, Arizona gray. Text contrast checked (letters 3:1,
   names 4.5:1). A new or rebranded team needs a row there (no row = black tile).
 - **Simulator review step 5 done** (2026-12-08). Cache rebuilt once, 2022-23 to 2025-26

@@ -30,6 +30,8 @@ pushes. Commit hashes point to the details.
   2.5, keep 0.5; Elo K 8, home bonus 30, keep 0.7. Step 3 waits for 800 games.
 - PC: team tiles on the Teams & players page are in each team's official colors, with
   sweater stripes; Arizona is gray (`TEAM_COLORS` in `site/profiles.js`).
+- PC: wider gaps between the team tiles, and each team's own page is in its colors too
+  (tiles were `26a862f`).
 
 ## 2026-12-08
 
