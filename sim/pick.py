@@ -14,7 +14,12 @@ same way (it's exact, no simulation).
 Writes results/sim_v0/: selection.json (frozen), grid.csv, finalists.csv, elo_grid.csv,
 build_predictions.csv, build_report.txt.
 
-Run: .venv/bin/python -m sim.pick
+The first search (2026-12-15) landed on the low edge of its grid for H, K5 and Kst, so a
+second one, --lower, tries smaller values on the same games with the same random numbers.
+It overlaps the first grid and writes to results/sim_v0/search2/. K stops at 1 game, not
+0: a team with no earlier games would have no rating at all.
+
+Run: .venv/bin/python -m sim.pick [--lower]
 """
 from __future__ import annotations
 
@@ -37,6 +42,7 @@ from sim.data import MIRROR, PP_STATES, S_IDX, SH_STATES, load
 HISTORY = [20222023]
 BUILD = [20232024, 20242025, 20252026]
 GRID = dict(H=[10, 20, 40, 80], K5=[5, 10, 20, 40], Kst=[5, 15, 40], keep=[0.25, 0.5, 0.75, 1.0])
+LOWER_GRID = dict(H=[5, 10, 20], K5=[1, 2.5, 5, 10], Kst=[1, 2.5, 5, 15], keep=[0.5, 0.75, 1.0])
 ELO_GRID = dict(K=[2, 4, 6, 8, 10, 12, 15, 20, 25], home_bonus=list(range(0, 90, 10)),
                 keep=[0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
 STAGE1_SIMS, FINAL_SIMS, FINALISTS = 1_000, 10_000, 5
@@ -300,4 +306,8 @@ def report(pick, o, p_v0, p_elo, p_home, elo_rows, grid, fin, issues, elo_pick_)
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--lower"]:
+        GRID, OUT = LOWER_GRID, OUT / "search2"
+    elif sys.argv[1:]:
+        sys.exit(f"unknown arguments: {sys.argv[1:]}")
     main()
