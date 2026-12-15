@@ -12,6 +12,8 @@
 <meta property="og:description" content="Building toward honest NHL projections: a tested shot-quality model, team period stats with the luck taken into account, and every number explained in plain English.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 </head>
@@ -262,6 +264,15 @@ fetch("data/goal_map.json").then((r) => (r.ok ? r.json() : Promise.reject(new Er
     (far ? `, plus ${far} from the other half of the ice. Shootout goals don't count.` : ". Shootout goals don't count.");
 }).catch(() => { $("rinkcap").textContent = "Couldn't load the goals for this map. Try a refresh."; });
 
-/* Links to an older version's write-up (like #v13) open it. */
-const openHash = () => {const d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",openHash);openHash();
+/* A link straight to a section lands before the fonts are in, and the text then reflows,
+   so jump again once they are. Older versions' write-ups (like #v13) also open. */
+const openHash = () => {
+  const d = document.getElementById(location.hash.slice(1));
+  if (!d) return;
+  if (d.tagName === "DETAILS") d.open = true;
+  d.scrollIntoView({ behavior: "instant" });
+};
+addEventListener("hashchange", openHash);
+openHash();
+document.fonts.ready.then(openHash);
 </script></body></html>
