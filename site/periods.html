@@ -6,214 +6,25 @@
 <title>Hockey Hacks: period scoring</title>
 <meta name="description" content="How often each NHL team's games hit common period stats, how much of it could be luck, and what the shots say should have happened.">
 <meta name="author" content="Robert Gorman">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0d0e0f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hockey Hacks: period scoring">
 <meta property="og:description" content="NHL period scoring by team, with luck ranges and expected goals.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
-<style>
-  /* Tokens and base styles shared with index.html so both pages read as one site. */
-  :root { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  body { margin: 0; }
-  [hidden] { display: none !important; }
-  /* Flyers-inspired: charcoal-black surfaces, orange accent, white trim. One theme, dark in every color mode. */
-  :root {
-    color-scheme: dark;
-    --plane:       #1a1a1a;
-    --surface:     #242424;
-    --ink:         #f5f5f5;
-    --ink-2:       #c4c4c4;
-    --muted:       #8e8e8e;
-    --rule:        #383838;
-    --rule-soft:   #2f2f2f;
-    --axis:        #4a4a4a;
-    --s1:          #f74902;
-    --accent-fill: #f74902;
-    --on-accent:   #000000;
-    --white:       #ffffff;
-    --on-white-2:  #4a4a4a;
-    --hot:         #f74902;
-    --warn:        #fab219;
-    --chip:        rgba(255,255,255,0.07);
-    --ring:        rgba(255,255,255,0.12);
-    --shadow:      none;
-    --cold:        #3987e5;
-    --neutral:     #8e8e8e;
-  }
-
-  body {
-    background: var(--plane);
-    color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 56px; }
-  h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
-  h1 { font-size: clamp(26px, 4.6vw, 38px); font-weight: 650; line-height: 1.12; }
-  h2 { font-size: 21px; font-weight: 650; line-height: 1.25; color: var(--ink); }
-  p { margin: 0; }
-  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--axis); }
-  a:hover { text-decoration-color: currentColor; }
-  a:focus-visible, button:focus-visible, select:focus-visible, svg:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 3px; }
-
-  /* ---- site navigation: same block in index.html and methods.html ---- */
-  .topnav { position: sticky; top: 0; z-index: 10; background: #111111; border-bottom: 4px solid var(--accent-fill); box-shadow: 0 3px 0 var(--white); padding-top: env(safe-area-inset-top, 0px); }
-  .topnav-in { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
-  .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-  .brand svg { width: 26px; height: 26px; flex: none; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; }
-  .tab { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 8px 18px 8px 14px; border: 2px solid var(--white); border-radius: 12px; background: var(--white); color: #000; text-decoration: none; }
-  .tab:hover { border-color: var(--s1); }
-  .tab .ic { width: 24px; height: 24px; flex: none; color: var(--s1); }
-  .tab b { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 650; line-height: 1.2; }
-  .tab small { display: block; font-size: 12.5px; color: var(--on-white-2); line-height: 1.3; }
-  .tab[aria-current="page"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-  .tab[aria-current="page"] .ic, .tab[aria-current="page"] small { color: rgba(0,0,0,0.78); }
-  @media (max-width: 720px) {
-    .topnav { position: static; }
-    .tabs { width: 100%; gap: 6px; }
-    .tab { flex: 1 1 0; padding: 8px 10px; min-width: 0; min-height: 48px; justify-content: center; }
-    .tab b { font-size: 15px; text-align: center; }
-    .tab small, .tab .ic { display: none; }
-  }
-
-  header.masthead { display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; border-bottom: 2px solid var(--white); }
-  .lede { font-size: clamp(15px, 2.1vw, 17px); color: var(--ink-2); max-width: 66ch; }
-  .meta-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--muted); }
-
-  section { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
-  .section-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
-  .section-head .hint { font-size: 12.5px; color: var(--muted); }
-
-  /* ---- filters ---- */
-  .filters { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
-  .filter-row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: end; }
-  .flabel { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 6px; }
-  select { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 32px 8px 12px; min-height: 40px; max-width: 100%; }
-  .seg { display: inline-flex; border: 1px solid var(--white); border-radius: 8px; overflow: hidden; }
-  .seg button, .chip { font: inherit; cursor: pointer; color: var(--ink); background: var(--surface); border: 0; }
-  .seg button { font-size: 15px; padding: 8px 16px; min-height: 40px; }
-  .seg button + button { border-left: 1px solid var(--white); }
-  .seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); }
-  .mgroups { display: flex; flex-direction: column; gap: 10px; }
-  .mgroup { display: flex; flex-direction: column; gap: 6px; }
-  .mg-label { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-size: 14px; padding: 7px 13px; border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; min-height: 36px; text-align: left; }
-  .chip:hover { border-color: var(--s1); color: var(--s1); }
-  .chip[aria-pressed="true"] { border-color: var(--accent-fill); font-weight: 600; }
-
-  /* ---- tiles ---- */
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-  .stat { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 3px; box-shadow: var(--shadow); min-width: 0; }
-  .stat .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; }
-  .stat .v { font-size: 28px; font-weight: 650; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-  .stat .n { font-size: 13px; color: var(--ink-2); }
-  .stat .d { font-size: 13px; color: var(--ink); font-weight: 600; }
-  .gl { font-style: normal; font-size: 0.85em; margin-right: 3px; }
-  .gl.hot { color: var(--hot); }
-  .gl.cold { color: var(--cold); }
-
-  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 14px 10px; box-shadow: var(--shadow); position: relative; display: flex; flex-direction: column; gap: 10px; }
-  .card .cap { font-size: 12.5px; color: var(--muted); }
-  .key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); align-items: center; }
-  .key span { display: inline-flex; align-items: center; gap: 6px; }
-  .key svg { width: auto; height: 12px; display: inline-block; }
-  .sw { width: 22px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--ring); }
-
-  .tablewrap { overflow-x: auto; }
-  /* Flex children default to min-width:auto, which lets a wide table push the page sideways. */
-  section > *, .card, .tablewrap { min-width: 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
-  caption { text-align: left; font-size: 13px; font-weight: 600; padding-bottom: 8px; color: var(--ink); }
-  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; }
-  thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
-  thead th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
-  thead th button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 3px; }
-  thead th[aria-sort] { color: var(--ink); }
-  thead th[aria-sort] button::after { content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
-  thead th[aria-sort="descending"] button::after { border-top: 5px solid currentColor; }
-  thead th[aria-sort="ascending"] button::after { border-bottom: 5px solid currentColor; }
-  thead th.grp { text-align: center; border-bottom: 1px solid var(--rule-soft); }
-  tbody tr:hover td { box-shadow: inset 0 -1px 0 var(--axis); }
-  td.team { font-weight: 650; }
-  td .sub { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.25; }
-  td.range, th.range { padding-block: 0; }
-  td.range svg, th.range svg { width: 168px; height: 22px; display: block; margin-left: auto; overflow: visible; }
-  th.range svg { height: 16px; }
-  .tick text { font-size: 10px; fill: var(--muted); font-weight: 500; letter-spacing: 0; text-transform: none; }
-  td.num-strong { font-weight: 650; }
-
-  /* Color follows direction (orange = more, blue = fewer), and only appears when luck alone would rarely do it. */
-  .hot2  { background: color-mix(in srgb, var(--hot) 26%, var(--surface)); }
-  .cold2 { background: color-mix(in srgb, var(--cold) 26%, var(--surface)); }
-
-  .summary { font-size: 16px; color: var(--ink-2); max-width: 72ch; }
-  .summary strong { color: var(--ink); font-weight: 600; }
-  .cols { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13.5px; color: var(--ink-2); max-width: 820px; }
-  .cols dt { color: var(--ink); font-weight: 600; }
-  .cols dd { margin: 0; }
-  .cols a, .key a { color: var(--ink-2); }
-
-  .prose { max-width: 70ch; color: var(--ink-2); font-size: 14.5px; display: flex; flex-direction: column; gap: 10px; }
-  .prose strong { color: var(--ink); font-weight: 600; }
-  .prose dl { margin: 0; display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 6px 16px; }
-  .prose dt { color: var(--ink); font-weight: 600; }
-  .prose dd { margin: 0; }
-  .callout { border-left: 3px solid var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 0 8px 8px 0; padding: 10px 14px; color: var(--ink-2); font-size: 14px; max-width: 70ch; }
-  .error { color: var(--ink); border-left: 3px solid var(--warn); padding-left: 12px; }
-
-  .tip { position: fixed; pointer-events: none; opacity: 0; transition: opacity .12s; background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 7px 10px; font-size: 12.5px; color: var(--ink-2); box-shadow: 0 4px 14px rgba(0,0,0,0.12); z-index: 20; max-width: 260px; }
-  .tip strong { display: block; color: var(--ink); font-size: 14px; font-weight: 600; }
-  .tip.on { opacity: 1; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
-
-  @media (max-width: 560px) {
-    th, td { padding: 6px 7px; }
-    td.range svg, th.range svg { width: 120px; }
-    .stat .v { font-size: 24px; }
-    .stats { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
-    .stat { padding: 10px 12px 12px; }
-  }
-  @media (forced-colors: active) {
-    .hot2, .cold2 { forced-color-adjust: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Site">
-  <div class="topnav-in">
-    <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="var(--s1)"/><rect x="22" y="54" width="12" height="26" fill="#000"/><rect x="44" y="38" width="12" height="42" fill="#000"/><rect x="66" y="22" width="12" height="58" fill="#000"/></svg>Hockey Hacks</a>
-    <div class="tabs">
-      <a class="tab" href="./">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-        <span><b>xG model</b><small>What this is, and is it any good</small></span>
-      </a>
-      <a class="tab" href="periods.html" aria-current="page">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16M3 9.5h18"/></svg>
-        <span><b>Period scoring</b><small>Every team, period by period</small></span>
-      </a>
-      <a class="tab" href="profiles.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 3 6.5l2 4 2.2-1V20.5h9.6V9.5l2.2 1 2-4-5.5-3c-.6 1.6-1.9 2.6-3.5 2.6s-2.9-1-3.5-2.6Z"/></svg>
-        <span><b>Teams &amp; players</b><small>Profiles, season by season</small></span>
-      </a>
-      <a class="tab" href="methods.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>
-        <span><b>How it works</b><small>Every number explained</small></span>
-      </a>
-    </div>
-  </div>
-</nav>
+<nav class="topnav" aria-label="Site"><div class="in">
+  <a class="brand" href="./">Hockey<i>Hacks</i></a>
+  <a class="l" href="./">xG model</a>
+  <a class="l" href="periods.html" aria-current="page">Period scoring</a>
+  <a class="l" href="profiles.html">Teams &amp; players</a>
+  <a class="l" href="methods.html">How it works</a>
+</div></nav>
 
-<div class="wrap">
-  <header class="masthead">
+<header class="masthead dark"><div class="in">
     <div>
       <h1>Period scoring</h1>
       <p class="lede">How often each team's games hit common period stuff, like 2+ goals in the 1st. Teams only play 82 games, so luck swings these numbers a ton. That's why every number sits next to how much luck alone could explain and what the shots say should've happened.</p>
@@ -223,7 +34,8 @@
       <span id="meta-model"></span>
       <span><a href="https://github.com/rbtgorman/hockey_hacks">github.com/rbtgorman/hockey_hacks</a></span>
     </div>
-  </header>
+  </div></header>
+<main class="in">
 
   <section aria-label="Filters">
     <div class="filters">
@@ -248,7 +60,7 @@
       <span class="hint" id="glance-hint"></span>
     </div>
     <p class="summary" id="summary" aria-live="polite"></p>
-    <div class="stats" id="league"></div>
+    <div class="stats band" id="league"></div>
   </section>
 
   <section>
@@ -321,12 +133,13 @@
       <p>Want the math? Every number on this page, with a worked example and where it comes from, is on <a href="methods.html#periods">How it works</a>. The list of stats follows the period charts at Otto's Hockey Portal (@PsuOtto). I figure every number here myself from NHL play-by-play.</p>
     </div>
   </section>
-
+</main>
+<div class="dark"><div class="in">
   <footer>
     <div>Data: NHL public play-by-play, regular season. Not affiliated with the NHL.</div>
     <div><a href="./">The xG model and its test results</a> · <a href="methods.html">How every number gets figured</a> · <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md">Full findings</a></div>
   </footer>
-</div>
+</div></div>
 <div class="tip" id="tip" aria-hidden="true"></div>
 
 <script>

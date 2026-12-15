@@ -79,6 +79,18 @@ Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, 
 frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, started 2026-12-15;
 see Next up 1).
 
+- **Site redesigned** (2026-12-15, owner's call; the old look was "too cookie cutter",
+  models were truefantravel.com and sportsbusinessleaders.com). Huge slanted capitals
+  (Sofia Sans Extra Condensed, body in Sofia Sans, both served from `site/fonts/`, OFL),
+  full-width blocks of black, ice (#eef3f6) and orange, panels cut like a rink corner,
+  blue and red lines between sections; no boxes or rounded cards. `site/style.css` is
+  shared by every page (colors, nav, footer), `home.css` is the home page, `pages.css` is
+  the other six (`profiles.css` is gone, no inline styles). Text on orange is black.
+  The home page's rink draws `site/data/goal_map.json` (`export/goal_map.py`, a step in
+  `refresh.sh`; shootout goals out, so its total matches the model tab's). v1.4 and v1.3
+  write-ups fold up (`<details id="v14">`, `"v13"`) and open from a link. Rank tags are
+  white on #0f6a33 / #1d4f9c / #b3122a. Linemates chart: orange #f74902 and blue #2563c9,
+  validator passes on the ice background. Checked at 320, 375, 768 and 1440 px.
 - **Simulator review step 5 done** (2026-12-08). Cache rebuilt once, 2022-23 to 2025-26
   (against the Nov 17 one only `ppd` changed, plus the new `ppd_cat`).
   `diagnostics/check_sim_pp_time.py` brought up to the new rule and rerun
@@ -351,9 +363,8 @@ see Next up 1).
   when 10-12 teams were under the special-teams minimums early in 2026-27. Fewer than 10
   qualifiers means no rank. Ties at the shown precision share the better rank ("T-12th");
   `shown()` copies the page's rounding exactly. Thirds: k = round(n/3), top rank <= k,
-  bottom rank > n - k (11/10/11 at 32): green #4ade80, blue #6cb4ff, red #ff8080
-  (lightened from #ff6b6b, which only reached 4.54:1). Measured badge contrast in Chrome:
-  6.59, 5.44 and 5.04:1.
+  bottom rank > n - k (11/10/11 at 32): green, blue, red (colors changed in the
+  2026-12-15 redesign, see above).
 
 - **v1.4-fenwick, live 2026-11-04 to 2026-11-10** (`model/train_v1_4_fenwick.py`, logs
   `results/v1_4_fenwick_select.log` and `_final.log`, results in `results/v1_4-fenwick/`).

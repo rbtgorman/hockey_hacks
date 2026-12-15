@@ -23,5 +23,6 @@ $PY -m features.build_features_fenwick        # full rebuild, about a minute; st
 $PY -m model.score_fenwick                    # xG for every attempt into shot_xg
 $PY -m export.period_tables                   # site/data/periods_*.json
 $PY -m export.profiles                        # site/data/profiles_index.json, teams/, players/
+$PY -m export.goal_map                        # site/data/goal_map.json, the rink on the home page
 $PY -m ingest.check_ingest --report-warnings  # parse warnings, for reading
 git status --short site/data

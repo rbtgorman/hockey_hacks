@@ -6,145 +6,25 @@
 <title>Hockey Hacks: how the numbers work</title>
 <meta name="description" content="Every number on Hockey Hacks: what it is, where it's from, how it's figured and what it actually tells you.">
 <meta name="author" content="Robert Gorman">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#0d0e0f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hockey Hacks: how the numbers work">
 <meta property="og:description" content="Every number on Hockey Hacks: what it is, where it's from, how it's figured and what it actually tells you.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
-<style>
-  /* Tokens and base styles shared with index.html and periods.html so the pages read as one site. */
-  :root { padding-bottom: env(safe-area-inset-bottom, 0px); }
-  body { margin: 0; }
-  [hidden] { display: none !important; }
-  /* Flyers-inspired: charcoal-black surfaces, orange accent, white trim. One theme, dark in every color mode. */
-  :root {
-    color-scheme: dark;
-    --plane:       #1a1a1a;
-    --surface:     #242424;
-    --ink:         #f5f5f5;
-    --ink-2:       #c4c4c4;
-    --muted:       #8e8e8e;
-    --rule:        #383838;
-    --rule-soft:   #2f2f2f;
-    --axis:        #4a4a4a;
-    --s1:          #f74902;
-    --accent-fill: #f74902;
-    --on-accent:   #000000;
-    --white:       #ffffff;
-    --on-white-2:  #4a4a4a;
-    --hot:         #f74902;
-    --cold:        #3987e5;
-    --chip:        rgba(255,255,255,0.07);
-  }
-
-  body {
-    background: var(--plane);
-    color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 15px;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 56px; }
-  h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
-  h1 { font-size: clamp(26px, 4.6vw, 38px); font-weight: 650; line-height: 1.12; }
-  h2 { font-size: 22px; font-weight: 650; line-height: 1.25; }
-  h3 { font-size: 17px; font-weight: 650; }
-  p { margin: 0; }
-  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--axis); }
-  a:hover { text-decoration-color: currentColor; }
-  a:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 3px; }
-  code { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace; font-size: 0.86em; color: var(--ink); background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
-
-  /* ---- site navigation: same block in index.html and periods.html ---- */
-  .topnav { position: sticky; top: 0; z-index: 10; background: #111111; border-bottom: 4px solid var(--accent-fill); box-shadow: 0 3px 0 var(--white); padding-top: env(safe-area-inset-top, 0px); }
-  .topnav-in { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
-  .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-  .brand svg { width: 26px; height: 26px; flex: none; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; }
-  .tab { display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 8px 18px 8px 14px; border: 2px solid var(--white); border-radius: 12px; background: var(--white); color: #000; text-decoration: none; }
-  .tab:hover { border-color: var(--s1); }
-  .tab .ic { width: 24px; height: 24px; flex: none; color: var(--s1); }
-  .tab b { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 650; line-height: 1.2; }
-  .tab small { display: block; font-size: 12.5px; color: var(--on-white-2); line-height: 1.3; }
-  .tab[aria-current="page"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-  .tab[aria-current="page"] .ic, .tab[aria-current="page"] small { color: rgba(0,0,0,0.78); }
-  @media (max-width: 720px) {
-    .topnav { position: static; }
-    .tabs { width: 100%; gap: 6px; }
-    .tab { flex: 1 1 0; padding: 8px 10px; min-width: 0; min-height: 48px; justify-content: center; }
-    .tab b { font-size: 15px; text-align: center; }
-    .tab small, .tab .ic { display: none; }
-  }
-
-  header.masthead { display: flex; flex-direction: column; gap: 14px; padding-bottom: 22px; border-bottom: 2px solid var(--white); }
-  .lede { font-size: clamp(16px, 2.1vw, 18px); color: var(--ink-2); max-width: 64ch; }
-  .toc { display: flex; flex-wrap: wrap; gap: 8px; }
-  .toc a { text-decoration: none; font-size: 14.5px; font-weight: 600; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.55); color: var(--ink); }
-  .toc a:hover { border-color: var(--s1); color: var(--s1); }
-
-  section { margin-top: 44px; display: flex; flex-direction: column; gap: 14px; }
-  section > * { min-width: 0; }
-  section > .intro { color: var(--ink-2); max-width: 70ch; font-size: 15.5px; }
-  [id] { scroll-margin-top: 96px; }
-  @media (max-width: 720px) { [id] { scroll-margin-top: 12px; } }
-
-  .entry { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-width: 900px; }
-  .entry .shown { font-size: 12.5px; color: var(--muted); }
-  .parts { margin: 0; display: grid; grid-template-columns: 170px 1fr; gap: 8px 18px; font-size: 14.5px; color: var(--ink-2); }
-  .parts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding-top: 3px; }
-  .parts dd { margin: 0; }
-  .parts strong { color: var(--ink); font-weight: 600; }
-  .ex { color: var(--ink); }
-  @media (max-width: 640px) {
-    .parts { grid-template-columns: 1fr; gap: 2px; }
-    .parts dd { margin-bottom: 8px; }
-  }
-
-  .tablewrap { overflow-x: auto; max-width: 900px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--rule-soft); }
-  th:first-child, td:first-child { text-align: left; }
-  thead th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
-  td.none { color: var(--muted); }
-  .cap { font-size: 13px; color: var(--muted); max-width: 900px; }
-
-  .list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-2); max-width: 70ch; font-size: 15px; }
-  .list strong { color: var(--ink); font-weight: 600; }
-  .gl.hot { color: var(--hot); }
-  .gl.cold { color: var(--cold); }
-
-  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
-</style>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Site">
-  <div class="topnav-in">
-    <a class="brand" href="./"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="18" fill="var(--s1)"/><rect x="22" y="54" width="12" height="26" fill="#000"/><rect x="44" y="38" width="12" height="42" fill="#000"/><rect x="66" y="22" width="12" height="58" fill="#000"/></svg>Hockey Hacks</a>
-    <div class="tabs">
-      <a class="tab" href="./">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-        <span><b>xG model</b><small>What this is, and is it any good</small></span>
-      </a>
-      <a class="tab" href="periods.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M15 4v16M3 9.5h18"/></svg>
-        <span><b>Period scoring</b><small>Every team, period by period</small></span>
-      </a>
-      <a class="tab" href="profiles.html">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 3 6.5l2 4 2.2-1V20.5h9.6V9.5l2.2 1 2-4-5.5-3c-.6 1.6-1.9 2.6-3.5 2.6s-2.9-1-3.5-2.6Z"/></svg>
-        <span><b>Teams &amp; players</b><small>Profiles, season by season</small></span>
-      </a>
-      <a class="tab" href="methods.html" aria-current="page">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="0.6" fill="currentColor"/></svg>
-        <span><b>How it works</b><small>Every number explained</small></span>
-      </a>
-    </div>
-  </div>
-</nav>
+<nav class="topnav" aria-label="Site"><div class="in">
+  <a class="brand" href="./">Hockey<i>Hacks</i></a>
+  <a class="l" href="./">xG model</a>
+  <a class="l" href="periods.html">Period scoring</a>
+  <a class="l" href="profiles.html">Teams &amp; players</a>
+  <a class="l" href="methods.html" aria-current="page">How it works</a>
+</div></nav>
 
-<div class="wrap">
-  <header class="masthead">
+<header class="masthead dark"><div class="in">
     <div>
       <h1>How the numbers work</h1>
       <p class="lede">Every number on this site, broken down the same way: what it is, where it's from, how it's figured, and what it actually tells you. I calculate all of it myself from the NHL's public data, and the code's on <a href="https://github.com/rbtgorman/hockey_hacks">GitHub</a>.</p>
@@ -152,7 +32,8 @@
     <nav class="toc" aria-label="On this page">
       <a href="#data">The data</a><a href="#shot-quality">Shot quality (xG)</a><a href="#checks">Is the model any good?</a><a href="#periods">Period scoring</a><a href="#profiles">Teams and players</a><a href="#limits">What it can't tell you yet</a>
     </nav>
-  </header>
+  </div></header>
+<main class="in">
 
   <!-- ============================== THE DATA ============================== -->
   <section id="data">
@@ -430,12 +311,13 @@
     </ul>
     <p class="intro">Before this site predicts games, it needs shooters and goalies in the model, more seasons under the current way of tracking shots, and a game simulator that's been tested on a season it never saw.</p>
   </section>
-
+</main>
+<div class="dark"><div class="in">
   <footer>
     <div>Data: NHL public API. Not affiliated with the NHL.</div>
     <div><a href="./">The xG model</a> · <a href="periods.html">Period scoring</a> · <a href="linemates.html">Do linemates score together?</a> · <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md">Full findings</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
-</div>
+</div></div>
 
 <script>
 /* The k table and the current-season count come from the same index file the period page reads,

@@ -1,0 +1,127 @@
+/* Home page only. Loaded after style.css. */
+.pad { padding-block: clamp(64px, 9vw, 128px); }
+h2 { font-size: clamp(46px,7vw,92px); }
+.prose { display: flex; flex-direction: column; gap: 16px; max-width: 62ch; color: var(--ink-2); }
+.prose strong { color: var(--ink); }
+.prose ul { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.dark .prose { color: #c9ced2; }
+.dark .prose strong { color: #fff; }
+
+/* ---- top of the page: slogan, key numbers, goal map ---- */
+.hero { position: relative; overflow: hidden; }
+.hero .in { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); gap: 32px; align-items: center; min-height: min(780px,calc(100vh - 64px)); padding-block: 48px; }
+.hero h1 { font-size: clamp(72px,11.5vw,176px); line-height: .8; }
+.lede { font-size: clamp(18px,1.5vw,21px); color: #d5dadd; max-width: 44ch; margin-top: 28px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.btn { font-weight: 750; text-decoration: none; padding: 14px 22px; background: var(--orange); color: #000; border: 2px solid var(--orange); }
+.btn.b { background: none; color: #fff; border-color: #fff; }
+.btn:hover { background: #fff; border-color: #fff; color: #000; }
+.nums { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 40px; padding-top: 22px; border-top: 1px solid #3a3f43; }
+.nums b { display: block; font: italic 900 46px/.9 var(--display); }
+.nums span { font-size: 15px; color: #b3babf; }
+.rinkbox { margin-right: calc(var(--pad)*-.55); }
+.rink { display: block; width: 100%; height: auto; }
+.rink path, .rink circle { fill: none; }
+.boards { stroke: #fff; stroke-width: .7; }
+.red { stroke: var(--red); }
+.blue { stroke: #3b78d8; stroke-width: 1.2; }
+.circ { stroke: var(--red); stroke-width: .3; }
+.rink .crease { fill: rgba(59,120,216,.4); stroke: var(--red); stroke-width: .25; }
+.net { stroke: #fff; stroke-width: .35; }
+.goals { stroke: var(--orange); stroke-width: .8; stroke-linecap: round; stroke-opacity: .5; }
+.rinkcap { font-size: 15px; color: #b3babf; margin-top: 10px; max-width: 60ch; }
+
+/* ---- two columns, and the big panels cut like a rink corner ---- */
+.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(32px,6vw,96px); align-items: start; }
+.corner { background: var(--orange); color: #000; margin-left: clamp(0px,24vw,440px); border-radius: clamp(90px,17vw,260px) 0 0 0; padding: clamp(56px,7vw,104px) var(--pad) clamp(48px,6vw,88px) clamp(56px,11vw,170px); display: grid; grid-template-columns: auto minmax(0,1fr); gap: 24px clamp(24px,4vw,64px); align-items: center; }
+.corner .big { font-size: clamp(120px,19vw,300px); line-height: .74; }
+.corner p { font-size: clamp(18px,1.6vw,22px); line-height: 1.45; max-width: 38ch; }
+.corner.l { margin: 0 clamp(0px,14vw,260px) 0 0; border-radius: 0 0 clamp(90px,17vw,260px) 0; background: var(--black); color: #fff; padding: clamp(56px,7vw,104px) clamp(56px,11vw,170px) clamp(56px,7vw,104px) var(--pad); display: block; }
+.corner.l .prose { color: #c9ced2; }
+.corner.l .prose strong { color: #fff; }
+.corner.l .two { align-items: start; }
+.corner.l p { font-size: inherit; max-width: none; line-height: 1.55; }
+.corner.l .more { margin-top: 20px; font-size: 15px; color: #aab2b7; }
+
+/* ---- how it's getting built ---- */
+.steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(20px,2.6vw,44px); margin-top: clamp(40px,5vw,72px); }
+.step { display: flex; flex-direction: column; border-top: 6px solid #444b50; padding-top: 16px; position: relative; }
+.step:has(.done) { border-color: var(--orange); }
+.step:has(.active) { border-image: linear-gradient(90deg,var(--orange) 55%,#444b50 55%) 1; }
+.step .idx { display: none; }
+.step .status { order: -1; font-size: 15px; font-weight: 700; color: #b3babf; margin-bottom: 22px; }
+.step .done, .step .active { color: var(--orange); }
+.step .ttl { font-size: 38px; margin-bottom: 12px; }
+.step .nt { font-size: 16px; color: #c9ced2; }
+
+/* ---- the four model numbers ---- */
+.stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.band { background: var(--orange); color: #000; }
+.stat { display: flex; flex-direction: column; padding: 34px clamp(16px,2vw,32px) 30px; border-left: 2px solid rgba(0,0,0,.85); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat .v { order: -1; font: italic 900 clamp(64px,7.6vw,118px)/.8 var(--display); white-space: nowrap; }
+.stat .k { font-weight: 800; margin-top: 16px; line-height: 1.25; }
+.stat .n { font-size: 16px; line-height: 1.45; margin-top: 8px; }
+.stat .src { margin-top: auto; padding-top: 12px; font-size: 15px; }
+.modelhead { padding-bottom: clamp(36px,4vw,56px); }
+.modelhead .two { align-items: end; }
+.modelhead p { color: var(--ink-2); }
+.modelhead p+p { margin-top: 12px; }
+
+/* ---- calibration chart ---- */
+.chart { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap: clamp(28px,5vw,80px); }
+.chart .card { position: relative; }
+.chart h2 { font-size: clamp(40px,5vw,66px); }
+.cap { font-size: 15px; color: var(--muted); line-height: 1.5; }
+.chart .cap { margin-top: 16px; font-size: 17px; }
+
+/* ---- older versions fold up ---- */
+details { border-top: 2px solid var(--ink); }
+details:last-of-type { border-bottom: 2px solid var(--ink); }
+summary { cursor: pointer; font-weight: 750; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::after { content: "+"; font: 700 28px/1 Body; }
+details[open]>summary::after { content: "\\2013"; }
+summary::-webkit-details-marker { display: none; }
+.old summary { font: italic 900 clamp(30px,3.6vw,48px)/1 var(--display); text-transform: uppercase; align-items: center; }
+.old .two { padding: 12px 0 48px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; font-variant-numeric: tabular-nums; margin: 14px 0; }
+th, td { text-align: right; padding: 11px 0 11px 14px; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+thead th { border-bottom: 3px solid var(--ink); font-weight: 800; }
+
+/* ---- where it still struggles ---- */
+.weakrow { display: grid; grid-template-columns: clamp(130px,19vw,290px) minmax(0,1fr); gap: 8px clamp(20px,4vw,64px); align-items: center; padding: 34px 0; border-top: 2px solid var(--ink); }
+.weakrow .big { font-size: clamp(120px,17vw,250px); line-height: .76; }
+.weakrow h3 { font-size: 26px; }
+.bar { height: 26px; margin: 14px 0 4px; background: repeating-linear-gradient(115deg,var(--rule) 0 3px,transparent 3px 9px); border-right: 4px solid var(--ink); }
+.bar i { display: block; height: 100%; background: var(--orange); }
+.barl { text-align: right; font-size: 15px; color: var(--muted); }
+.step .ttl { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .9; }
+.cap b { font-weight: 600; }
+.foot .big { font-size: clamp(50px,16vw,270px); line-height: .74; white-space: nowrap; padding-top: 64px; }
+@media (max-width: 900px) {
+  .hero .in { grid-template-columns: minmax(0,1fr); padding-block: 40px; }
+  .rinkbox { margin-right: 0; }
+  .two, .chart { grid-template-columns: minmax(0,1fr); }
+  .steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .stat, .stat:first-child { padding: 26px 16px; border-left: 0; }
+  .stat:nth-child(even) { border-left: 2px solid #000; }
+  .stat:nth-child(n+3) { border-top: 2px solid #000; }
+  .stat:nth-child(odd) { padding-left: 0; }
+  .corner { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 560px) {
+  .steps { grid-template-columns: minmax(0,1fr); }
+  .nums { display: grid; grid-template-columns: auto auto auto; gap: 10px; }
+  .nums b { font-size: 38px; }
+  .nums span { font-size: 14px; line-height: 1.3; display: block; }
+  .corner, .corner.l { padding-inline: var(--pad); }
+  .corner { padding-left: 44px; margin-left: 0; }
+  .weakrow { grid-template-columns: minmax(0,1fr); }
+  .stat .n { font-size: 15px; }
+}
+@media (max-width: 430px) {
+  .stat .v { font-size: clamp(50px,16vw,64px); }
+}
