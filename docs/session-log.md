@@ -23,6 +23,9 @@ pushes. Commit hashes point to the details.
 - PC: "Where it still struggles" has filters and a luck range on every bar, drawn from
   `site/data/model_checks.json` (new output of report_test_to_date); 40-60 ft shots are
   on it now. "Simulate games" says in progress. Second search (lower values) is next.
+- PC: second search done (`results/sim_v0/search2/`): H 10, K5 1, Kst 2.5, keep 0.5, log
+  loss 0.66990, slope 1.089 (0.921 to 1.264). All three pass rules hold on the build
+  seasons. Not frozen; waiting on the owner.
 
 ## 2026-12-08
 
