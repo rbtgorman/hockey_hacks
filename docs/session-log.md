@@ -3,6 +3,13 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-15
+
+- PC: refresh through Dec 14 (535 games in 2026-27, 6,127 in all): exit 0, every check
+  passed, 0 parse warnings. report_test_to_date: log loss v1.4.1 0.22928, v1.4 0.22922,
+  v1.3 0.22951, v1.2 0.23126; O/E 1.024; AUC 0.7810. Model tab and methods updated
+  (tip-ins 92, 60+ ft 90). Step-6 search started (owner's go), running separately.
+
 ## 2026-12-08
 
 - PC: simulator review step 5. Cache rebuilt once; `diagnostics/check_sim_pp_time.py`

@@ -75,9 +75,9 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-08 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
-frozen; review steps 1a, 1b, 4 and 5 done; waiting on the owner's go for step 6, the
-search; see Next up 1).
+Updated 2026-12-15 (v1.4.1 live; simulator v0 step 1 built, step 2 in progress, nothing
+frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, started 2026-12-15;
+see Next up 1).
 
 - **Simulator review step 5 done** (2026-12-08). Cache rebuilt once, 2022-23 to 2025-26
   (against the Nov 17 one only `ppd` changed, plus the new `ppd_cat`).
@@ -281,18 +281,17 @@ search; see Next up 1).
   kept in `shot_xg`** (owner's call); the v1.4 rows were scored on the table before the fix.
   The scorer only replaces its own version's rows. The saved model is gitignored, so it's
   only on the PC; rerunning the trainer rebuilds it.
-- **Data is through 2026-11-24** (refreshed 2026-11-25: 385 games in 2026-27, 5,977 games
-  and 510,725 attempts in all). Only v1.4.1 scores the new games in `shot_xg`. The
-  model tab's test-to-date numbers below are still from Nov 16 (report_test_to_date not
-  rerun yet).
+- **Data is through 2026-12-14** (refreshed 2026-12-15: 535 games in 2026-27, 6,127 games
+  and 522,872 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
+  Only v1.4.1 scores the new games in `shot_xg`.
 - **Site's 2026-27 numbers come from `results/test_to_date/`** (`model/report_test_to_date.py`,
   log `results/test_to_date.log`): every saved model (v1.4.1, v1.4, v1.3, v1.2) rescored on
   the test season as it stands, report only. Rerun it after a refresh before touching the
   copy. Training-time `results/<version>/` files stay frozen. The report prints loader
-  output first; the log keeps only from the "to date:" line down. Through Nov 16: log loss
-  v1.4.1 0.22740, v1.4 0.22735, v1.3 0.22754, v1.2 0.22941; O/E 1.008; AUC 0.7812. v1.4's
-  0.0002 edge over v1.3 was gone on Nov 9 and is back on Nov 15-16; the copy says it goes
-  back and forth.
+  output first; the log keeps only from the "to date:" line down. Through Dec 14: log loss
+  v1.4.1 0.22928, v1.4 0.22922, v1.3 0.22951, v1.2 0.23126; O/E 1.024; AUC 0.7810. v1.4's
+  edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0003 now; the copy says it goes
+  back and forth. 40-60 ft shots run over (O/E 1.118); the page doesn't list that one.
 - **v1.3-fenwick** (`model/train_v1_3_fenwick.py`, log in `results/v1_3_fenwick_train.log`):
   trained on 2022-23 to 2025-26 with recency weights (half-life 1 season). Chosen on late
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
@@ -302,7 +301,7 @@ search; see Next up 1).
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
   fine-tuning (`#v14`) and tip-ins (`#v13`, which the profile pages' xG note links to),
-  "Where it still struggles" (tip-ins 88, 60+ ft 85), and "Why xG doesn't know who's
+  "Where it still struggles" (tip-ins 92, 60+ ft 90), and "Why xG doesn't know who's
   shooting" (`#finishing`, the ~8% story). When 2026-27 fills in, refresh those numbers from
   `results/test_to_date/`.
 - **Rink check done, no fix** (2026-11-10, `diagnostics/check_rinks.py`,
@@ -378,7 +377,8 @@ search; see Next up 1).
 
 ## Waiting on the owner
 
-- The go on step 6 (the search).
+- Nothing for step 6 yet: the owner gave the go on 2026-12-15 and the search is running;
+  the step-2 report comes next.
 - Step 2 needs the review items below (Next up 1) done before anything is frozen; then
   the owner reads the step-2 report.
 
@@ -495,10 +495,8 @@ live xG, for good**, finishing priors included. "Goals minus xG" and "goals save
 expected" only mean something if xG doesn't know who's shooting or who's in net. That skill
 becomes a separate layer later, for the game simulator.
 
-Still open, lower priority: **left from the 2026-11-25 refresh** (planned for the
-step-6 search, Next up 1): refresh, rerun `model/report_test_to_date.py` and update
-the model tab's 2026-27 numbers in `site/index.html` and `site/methods.html`. After that, keep refreshing
-them as the season goes (refresh.sh, then report_test_to_date). The EDGE goalie comparison from FINDINGS is
+Still open, lower priority: keep refreshing the model tab's 2026-27 numbers as the season
+goes (refresh.sh, then report_test_to_date; last done 2026-12-15). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 
 Loose ends: there's no scheduled GitHub Actions refresh yet (`export/refresh.sh` runs by
