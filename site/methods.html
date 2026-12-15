@@ -12,6 +12,8 @@
 <meta property="og:description" content="Every number on Hockey Hacks: what it is, where it's from, how it's figured and what it actually tells you.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="pages.css">
 </head>
@@ -344,6 +346,17 @@ fetch("data/periods_index.json").then((r) => (r.ok ? r.json() : Promise.reject(n
 }).catch((e) => {
   document.querySelector("#ktable tbody").innerHTML = `<tr><td colspan="4" class="none">Couldn't load the stats: ${e.message}</td></tr>`;
 });
+
+/* A link straight to a section lands before the fonts are in, and the text then reflows,
+   so jump again once they are. */
+const openHash = () => {
+  const d = document.getElementById(location.hash.slice(1));
+  if (!d) return;
+  d.scrollIntoView({ behavior: "instant" });
+};
+addEventListener("hashchange", openHash);
+openHash();
+document.fonts.ready.then(openHash);
 </script>
 </body>
 </html>

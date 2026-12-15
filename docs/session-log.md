@@ -14,6 +14,8 @@ pushes. Commit hashes point to the details.
   `home.css`, `pages.css`, own fonts, goal map on the home page (`export/goal_map.py`,
   added to `refresh.sh`). Wording unchanged except the home page's top. Checked in
   Chrome at 320, 375, 768 and 1440 px, plus filters, search, season switch and links. (`3411d80`)
+- PC: links straight to a section (like `#v13`) landed past it once the fonts loaded;
+  fonts preload on every page and the jump reruns when they're in. Checked live.
 
 ## 2026-12-08
 
