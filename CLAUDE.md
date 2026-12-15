@@ -85,6 +85,17 @@ frozen 2026-12-15; next is step 3 at 800 games).
   (0.921 to 1.264), so all three pass rules hold on the build seasons**. **Frozen
   2026-12-15 (owner's go) in `results/sim_v0/selection.json`: no re-picking.** Don't rerun
   `sim.pick`, which would overwrite that file.
+- **Until the 800-game test is done, v1.4.1-fenwick MUST keep scoring 2026-27 into
+  `shot_xg`, even if a newer model (v1.5 or anything after it) goes live on the site.** The
+  frozen settings name it (`"xg_model": "v1.4.1-fenwick"`) and `sim/data.py` reads only its
+  rows. **What breaks if it stops:** `refresh.sh` scores with `DEFAULT_VERSION` in
+  `model/score_fenwick.py` and nothing else, so after a switch new games get no v1.4.1
+  rows. The simulator's query is an inner join, so those shots just drop out, with no
+  error: the season is v1.4.1 up to the switch and has no xG after it, and the one test is
+  void. If the live model changes, also run
+  `.venv/bin/python -m model.score_fenwick --version v1.4.1-fenwick` after every table
+  build, and keep its saved model on the PC (it's gitignored). Before the test, check that
+  every 2026-27 shot in `shot_features_fenwick` has a v1.4.1 row.
 - **First simulator search** (2026-12-15, once, 192 settings, 39 min), nothing
   frozen; its pick wasn't used. `results/sim_v0/build_report.txt` and
   `step2_notes.md`. Pick H 10, K5 5, Kst 5, keep 0.75 (the first three on the low edge of
@@ -342,8 +353,8 @@ frozen 2026-12-15; next is step 3 at 800 games).
 - **v1.3-fenwick** (`model/train_v1_3_fenwick.py`, log in `results/v1_3_fenwick_train.log`):
   trained on 2022-23 to 2025-26 with recency weights (half-life 1 season). Chosen on late
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
-  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 to date: AUC 0.7832, O/E 1.003,
-  tip-in O/E 0.88 (v1.2 on the same shots: 0.7752, 0.997, 0.78).
+  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 14: AUC 0.7811,
+  O/E 1.029, tip-in O/E 0.901 (v1.2 on the same shots: 0.7746, 1.026, 0.794).
 - **Site copy is on v1.4.1** (model tab in `site/index.html`, `site/methods.html`): headline
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
@@ -424,6 +435,9 @@ frozen 2026-12-15; next is step 3 at 800 games).
 ## Waiting on the owner
 
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
+- Should player pages be colored by the player's current team? (Team pages already are.)
+- Build a matchup page now: two teams side by side, no predictions, from data the site
+  already has? The simulator's win chances could go on it if v0 passes the 800-game test.
 
 ## Next up
 
@@ -530,7 +544,8 @@ frozen 2026-12-15; next is step 3 at 800 games).
    e. Step-2 report: v0 vs Elo directly, with the range on the gap. Only then freeze
       `results/sim_v0/selection.json`.
 2. **Simulator step 3, next**: test v0 once on 2026-27 at 800 games (not before), with
-   the settings in `results/sim_v0/selection.json` as they are.
+   the settings in `results/sim_v0/selection.json` as they are. First check that v1.4.1
+   scored every 2026-27 shot (the guard under "Second simulator search done").
 3. **Left from the audit, for later** (owner, 2026-11-11): late corrections (gap 5),
    keying `shot_xg` on game and event instead of shot_id (gap 7), the 0.23% strength
    disagreement (gap 3).
