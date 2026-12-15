@@ -60,7 +60,7 @@ function rankLegend(noun) {
   return h("p", { class: "hint legend" },
     "Ranks: 1st is best. ",
     h("span", { class: "key top" }, "Green"), " is the top third, ",
-    h("span", { class: "key mid" }, "blue"), " the middle third, ",
+    h("span", { class: "key mid" }, "gray"), " the middle third, ",
     h("span", { class: "key bot" }, "red"), " the bottom third. ",
     "Where lower is better (like goals against), the lowest is 1st. ",
     noun === "teams"
