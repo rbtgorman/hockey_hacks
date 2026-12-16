@@ -5,6 +5,7 @@ WHAT IT WRITES (site/data/)
     profiles_index.json     schema and model version, seasons, the metric
                             registry (export/profile_metrics.py), league figures
                             per season, and the team and player lists for search
+                            (a player's team is the one they last played for)
     teams/<ABBR>.json       one team, every season: counts, metrics, shot zones
                             for and against, and its skaters and goalies, with
                             only the games each one played for this team
@@ -79,6 +80,7 @@ GAMES_SQL = """
 SELECT game_id, season, home_team_id, away_team_id, home_team_abbr, away_team_abbr
 FROM games
 WHERE game_type = 2 AND game_state = 'OFF' AND season = %(season)s
+ORDER BY game_date, game_id
 """
 PLAYERS_SQL = "SELECT player_id, full_name, position, shoots_catches FROM players"
 ROSTERS_SQL = """
@@ -183,6 +185,7 @@ def build_season(season: int, model: str):
     goalie = defaultdict(lambda: zero_counts("goalie"))
     p_zones = defaultdict(zero_zones)
     p_games = defaultdict(lambda: defaultdict(int))  # player -> team abbr -> games
+    last_team = {}  # player -> team abbr in their latest game (games come in date order)
     # (player, team abbr) -> counts for games with that team only, for the team
     # rosters. The player files keep whole-season totals across every team.
     split = defaultdict(lambda: defaultdict(float))
@@ -268,6 +271,7 @@ def build_season(season: int, model: str):
             if p not in goalie_ids:
                 c["toi_5v5"] += f / 60.0
             p_games[p][t_abbr] += 1
+            last_team[p] = t_abbr
             sp = split[(p, t_abbr)]
             sp["gp"] += 1; sp["toi"] += d / 60.0
 
@@ -298,7 +302,8 @@ def build_season(season: int, model: str):
     return {"team": dict(team), "team_zf": dict(team_zf), "team_za": dict(team_za),
             "skater": {p: c for p, c in skater.items() if p not in goalie_ids and c["gp"] > 0},
             "goalie": {p: c for p, c in goalie.items() if c["gp"] > 0},
-            "zones": dict(p_zones), "p_games": p_games, "split": split}
+            "zones": dict(p_zones), "p_games": p_games, "split": split,
+            "last_team": last_team}
 
 
 # --------------------------------------------------------------- output
@@ -347,6 +352,7 @@ def main() -> None:
 
     teams_out = defaultdict(list)
     players_out = defaultdict(list)
+    last_team = {}  # seasons come oldest first, so the newest one wins
     league = {}
     season_meta = []
     for srow in seasons.itertuples():
@@ -354,6 +360,7 @@ def main() -> None:
         d = build_season(season, args.model)
         if d is None:
             continue
+        last_team.update(d["last_team"])
         label = season_label(season)
         # A full season is every team's 82 games, each game counted once.
         full = len(d["team"]) * GAMES_PER_TEAM // 2
@@ -450,7 +457,7 @@ def main() -> None:
                    "shoots": players["shoots_catches"].get(p),
                    "seasons": rows}
         written += write_if_changed(OUT_DIR / "players" / f"{int(p)}.json", payload)
-        player_list.append([int(p), payload["name"], pos, rows[0]["teams"][0][0],
+        player_list.append([int(p), payload["name"], pos, last_team[p],
                             rows[-1]["season"], rows[0]["season"]])
     player_list.sort(key=lambda r: r[1])
 

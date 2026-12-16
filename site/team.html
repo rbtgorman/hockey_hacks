@@ -27,7 +27,7 @@
     </div>
     <div class="controls">
       <label class="ctl">Season <select id="season"></select></label>
-      <span class="meta-row"><span id="updated"></span><span><a href="periods.html">Period scoring for every team</a></span></span>
+      <span class="meta-row"><span id="updated"></span><span><a id="versus" href="matchup.html">Put them up against another team</a></span><span><a href="periods.html">Period scoring for every team</a></span></span>
     </div>
   </div></header>
 <main class="in">
@@ -92,6 +92,7 @@
   function draw(season) {
     const row = team.seasons.find((s) => s.season === season);
     const lg = index.league[String(season)] || {};
+    $("versus").href = `matchup.html?a=${abbr}&season=${season}`;
     $("notes").innerHTML = XG_NOTE_HTML;
     $("notes").querySelector(".mv").textContent = index.model_version;
     if (seasonInProgress(index, season))

@@ -3,6 +3,18 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-16
+
+- PC: refresh through Dec 15 (546 games in 2026-27, 6,138 in all): exit 0, every check
+  passed, 0 parse warnings, every 2026-27 shot has a v1.4.1 row. report_test_to_date rerun
+  and the model tab and methods updated (log loss v1.4.1 0.22925, O/E 1.023; 40-60 ft is
+  111 now, just inside the luck range).
+- PC: new matchup page (`site/matchup.html`), two teams side by side, no predictions; a
+  picker on the Teams & players page and a link on every team page.
+- PC: player pages and the player search are in the player's current team's colors. The
+  exporter's "team" for a player is now the one they last played for; 10 players traded
+  this season were showing their old team. Checked in Chrome at 320, 375 and 1440 px.
+
 ## 2026-12-15
 
 - PC: refresh through Dec 14 (535 games in 2026-27, 6,127 in all): exit 0, every check

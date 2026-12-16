@@ -66,6 +66,13 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 [[headers]]
+  for = "/matchup.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
   for = "/profiles.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"

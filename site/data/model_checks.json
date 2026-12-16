@@ -1,185 +1,185 @@
 {
  "model": "v1.4.1-fenwick",
  "first": "2026-09-29",
- "last": "2026-12-14",
+ "last": "2026-12-15",
  "min_shots": 500,
  "views": {
   "distance": [
    {
     "key": "20-40 ft",
-    "shots": 14798,
-    "goals": 1166,
-    "xg": 1126.9,
+    "shots": 15106,
+    "goals": 1188,
+    "xg": 1151.4,
     "v12": 107
    },
    {
     "key": "40-60 ft",
-    "shots": 10298,
-    "goals": 311,
-    "xg": 278.2,
-    "v12": 114
+    "shots": 10512,
+    "goals": 314,
+    "xg": 283.4,
+    "v12": 113
    },
    {
     "key": "60+ ft",
-    "shots": 5065,
+    "shots": 5161,
     "goals": 143,
-    "xg": 159.3,
-    "v12": 83
+    "xg": 162.4,
+    "v12": 81
    },
    {
     "key": "<20 ft",
-    "shots": 13580,
-    "goals": 1739,
-    "xg": 1715.0,
+    "shots": 13860,
+    "goals": 1780,
+    "xg": 1749.8,
     "v12": 100
    }
   ],
   "angle": [
    {
     "key": "0-15 deg",
-    "shots": 10534,
-    "goals": 1035,
-    "xg": 975.4,
-    "v12": 106
+    "shots": 10771,
+    "goals": 1053,
+    "xg": 998.8,
+    "v12": 105
    },
    {
     "key": "15-30 deg",
-    "shots": 10914,
-    "goals": 880,
-    "xg": 872.1,
+    "shots": 11160,
+    "goals": 898,
+    "xg": 890.5,
     "v12": 103
    },
    {
     "key": "30-45 deg",
-    "shots": 10487,
-    "goals": 623,
-    "xg": 660.2,
-    "v12": 94
+    "shots": 10678,
+    "goals": 639,
+    "xg": 672.3,
+    "v12": 95
    },
    {
     "key": "45-60 deg",
-    "shots": 6906,
-    "goals": 537,
-    "xg": 507.4,
+    "shots": 7023,
+    "goals": 544,
+    "xg": 514.5,
     "v12": 106
    },
    {
     "key": "60+ deg",
-    "shots": 4900,
-    "goals": 284,
-    "xg": 264.3,
+    "shots": 5007,
+    "goals": 291,
+    "xg": 270.8,
     "v12": 104
    }
   ],
   "shot_type": [
    {
     "key": "backhand",
-    "shots": 3106,
-    "goals": 283,
-    "xg": 282.7,
+    "shots": 3165,
+    "goals": 288,
+    "xg": 287.6,
     "v12": 99
    },
    {
     "key": "deflected",
-    "shots": 747,
-    "goals": 85,
-    "xg": 82.3,
-    "v12": 104
+    "shots": 771,
+    "goals": 89,
+    "xg": 84.5,
+    "v12": 106
    },
    {
     "key": "slap",
-    "shots": 4881,
-    "goals": 257,
-    "xg": 248.6,
-    "v12": 107
+    "shots": 4970,
+    "goals": 259,
+    "xg": 253.0,
+    "v12": 106
    },
    {
     "key": "tip-in",
-    "shots": 4391,
-    "goals": 300,
-    "xg": 326.2,
+    "shots": 4476,
+    "goals": 305,
+    "xg": 333.0,
     "v12": 79
    },
    {
     "key": "wrist-snap",
-    "shots": 29981,
-    "goals": 2370,
-    "xg": 2275.5,
+    "shots": 30608,
+    "goals": 2420,
+    "xg": 2323.3,
     "v12": 107
    }
   ],
   "strength": [
    {
     "key": "5v5",
-    "shots": 34872,
-    "goals": 2304,
-    "xg": 2239.6,
+    "shots": 35652,
+    "goals": 2359,
+    "xg": 2292.2,
     "v12": 104
    },
    {
     "key": "PK",
-    "shots": 1027,
-    "goals": 81,
-    "xg": 76.1,
-    "v12": 101
+    "shots": 1038,
+    "goals": 82,
+    "xg": 77.5,
+    "v12": 100
    },
    {
     "key": "PP",
-    "shots": 6354,
-    "goals": 693,
-    "xg": 671.2,
+    "shots": 6438,
+    "goals": 699,
+    "xg": 679.0,
     "v12": 102
    },
    {
     "key": "other",
-    "shots": 1488,
-    "goals": 281,
-    "xg": 292.6,
-    "v12": 94
+    "shots": 1511,
+    "goals": 285,
+    "xg": 298.2,
+    "v12": 93
    }
   ],
   "last_event": [
    {
     "key": "blocked-shot",
-    "shots": 4953,
-    "goals": 425,
-    "xg": 404.2,
+    "shots": 5052,
+    "goals": 436,
+    "xg": 411.6,
     "v12": 106
    },
    {
     "key": "faceoff",
-    "shots": 11108,
-    "goals": 680,
-    "xg": 686.6,
-    "v12": 100
+    "shots": 11331,
+    "goals": 689,
+    "xg": 699.5,
+    "v12": 99
    },
    {
     "key": "giveaway",
-    "shots": 6084,
-    "goals": 466,
-    "xg": 466.3,
+    "shots": 6217,
+    "goals": 477,
+    "xg": 476.2,
     "v12": 97
    },
    {
     "key": "hit",
-    "shots": 7238,
-    "goals": 439,
-    "xg": 434.4,
+    "shots": 7397,
+    "goals": 450,
+    "xg": 445.2,
     "v12": 104
    },
    {
     "key": "takeaway",
-    "shots": 1610,
-    "goals": 148,
-    "xg": 138.4,
-    "v12": 109
+    "shots": 1644,
+    "goals": 153,
+    "xg": 141.5,
+    "v12": 111
    },
    {
     "key": "unblocked-shot",
-    "shots": 12737,
-    "goals": 1199,
-    "xg": 1146.7,
-    "v12": 105
+    "shots": 12986,
+    "goals": 1218,
+    "xg": 1169.9,
+    "v12": 104
    }
   ]
  }

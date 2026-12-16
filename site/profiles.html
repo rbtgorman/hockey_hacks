@@ -30,7 +30,7 @@
 <main class="in">
 
   <section>
-    <div class="section-head"><h2>Find a player</h2><p class="hint">Type part of a name. Names come from the NHL's play-by-play, so first names are often just an initial.</p></div>
+    <div class="section-head"><h2>Find a player</h2><p class="hint">Type part of a name. Names come from the NHL's play-by-play, so first names are often just an initial. Each player's in the colors of the team they last played for.</p></div>
     <input type="search" id="q" placeholder="e.g. McDavid" aria-label="Search players by name" autocomplete="off">
     <div class="results" id="results"></div>
   </section>
@@ -38,6 +38,15 @@
   <section>
     <div class="section-head"><h2>Teams</h2></div>
     <div class="teamgrid" id="teams"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Put two teams together</h2><p class="hint">Any two teams next to each other: one's offense against the other's defense, special teams, where the shots come from, and who's shooting and in net. It's not a prediction.</p></div>
+    <form class="filter-row" action="matchup.html">
+      <label><span class="flabel">Team</span><select name="a" id="ma"></select></label>
+      <label><span class="flabel">Against</span><select name="b" id="mb"></select></label>
+      <button class="chip" type="submit">Show the matchup</button>
+    </form>
   </section>
 
   <section>
@@ -73,6 +82,11 @@
     h("a", { href: `team.html?team=${t[0]}`, style: teamStyle(t[0]) }, h("b", {}, t[0]), h("span", {}, t[1]),
       t[3] !== cur ? h("small", {}, `through ${String(t[3]).slice(0, 4)}-${String(t[3]).slice(6)}`) : null)));
 
+  for (const [k, i] of [["ma", 0], ["mb", 1]]) {
+    $(k).replaceChildren(...teams.map((t) => h("option", { value: t[0] }, t[1])));
+    $(k).selectedIndex = i;
+  }
+
   /* Every team side by side (data/team_board.json, from export/team_board.py) */
   getJSON("data/team_board.json").then((b) => {
     const SHORT = { gf_pg: "Goals a game", ga_pg: "Goals against", xgf_pct: "xG share", g_minus_xg: "Goals minus xG",
@@ -106,8 +120,8 @@
     const hits = people.filter((x) => x.key.includes(q))
       .sort((a, b) => b.p[5] - a.p[5] || a.p[1].localeCompare(b.p[1])).slice(0, 15);
     $("results").replaceChildren(...(hits.length ? hits.map(({ p }) =>
-      h("a", { href: `player.html?id=${p[0]}` }, h("span", {}, p[1]),
-        h("small", {}, `${POS_NAMES[p[2]] || p[2]} · ${p[3]} · last played ${String(p[5]).slice(0, 4)}-${String(p[5]).slice(6)}`)))
+      h("a", { href: `player.html?id=${p[0]}`, style: teamStyle(p[3]) }, h("b", {}, p[3]), h("span", {}, p[1]),
+        h("small", {}, `${POS_NAMES[p[2]] || p[2]} · last played ${String(p[5]).slice(0, 4)}-${String(p[5]).slice(6)}`)))
       : [h("p", { class: "hint" }, "Nobody by that name since 2022-23.")]));
   }
   $("q").addEventListener("input", search);
