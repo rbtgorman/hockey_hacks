@@ -1,4 +1,4 @@
-/* Shared by profiles.html, team.html and player.html.
+/* Shared by profiles.html, team.html, player.html and matchup.html.
    Everything drawn here comes from site/data/profiles_index.json (the metric
    registry, league figures, team and player lists) and one profile file.
    Metrics are drawn in registry order, so a new metric shows up with no page change. */
@@ -208,7 +208,7 @@ function updatedLine(index) {
 /* The note every profile shows about the model behind the xG. */
 const XG_NOTE_HTML = "<p class=\"note\"><strong>About the xG here.</strong> It comes from the shot model, <span class=\"mv\"></span>, which was retrained in November 2026 because the NHL started calling a lot more shots tip-ins (<a href=\"index.html#v13\">the story</a>). It doesn't know who's shooting or who's in net, on purpose: that's what makes goals minus xG mean something (<a href=\"index.html#finishing\">why</a>). Every number says what it's based on, and the ones with too little behind them are greyed out.</p>";
 
-/* Team colors for the tiles on profiles.html and the team pages: [background, letters, name, stripe, stripe].
+/* Team colors for the tiles and player search on profiles.html, and the team, player and matchup pages: [background, letters, name, stripe, stripe].
    From the NHL's own logo files (assets.nhle.com/logos/nhl/svg/XXX_light.svg), led by the
    color each team's NHL.com site uses or its home sweater. Tampa's blue and Anaheim's
    orange are from their NHL.com sites. Vancouver's green isn't in the logo file; it's the

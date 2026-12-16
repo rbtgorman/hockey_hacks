@@ -71,6 +71,9 @@
     $("body").append(h("p", {}, h("a", { href: "profiles.html" }, "Search players")));
     return;
   }
+  // The team they last played for, whatever season is showing.
+  const colors = teamStyle(index.players.find((x) => x[0] === p.id)?.[3]);
+  if (colors) { document.body.className = "team"; document.body.style.cssText = colors; }
   document.title = `${p.name}: Hockey Hacks`;
   $("name").textContent = p.name;
   $("updated").textContent = updatedLine(index);

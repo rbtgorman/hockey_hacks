@@ -146,8 +146,6 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
 .teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr)); gap: 20px; }
 /* Each tile is in its team's colors (TEAM_COLORS in profiles.js), with two sweater stripes
    across the bottom: 10px, a gap in the main color, 10px. */
-/* Each tile is in its team's colors (TEAM_COLORS in profiles.js), with two sweater stripes
-   across the bottom: 10px, a gap in the main color, 10px. */
 .teamgrid a { --bg: var(--t0, var(--black)); --tx: var(--t2, #fff); display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding: 16px 18px 52px; min-height: 182px; color: var(--tx); text-decoration: none; line-height: 1.25;
   background: linear-gradient(var(--t3, var(--orange)) 0 10px, var(--bg) 10px 15px, var(--t4, #fff) 15px 25px) 0 calc(100% - 12px) / 100% 25px no-repeat var(--bg); }
 .teamgrid b { font: italic 900 76px/.8 var(--display); color: var(--t1, #fff); }
@@ -156,22 +154,59 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
 .teamgrid a:hover { box-shadow: inset 0 0 0 5px var(--tx); }
 .teamgrid a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .teamgrid a:focus-visible { outline: 4px solid var(--tx); outline-offset: -8px; }
-/* A team's own page: same colors and stripes as its tile (body.team, set in team.html).
+/* A team's own page, and a player's in the team they last played for: same colors and
+   stripes as the tile (body.team, set in team.html and player.html).
    Rank tags keep their green, gray and red, since those mean top, middle and bottom. */
 .team .masthead { color: var(--t2); border-bottom: 0; padding-bottom: 56px;
   background: linear-gradient(var(--t3) 0 14px, var(--t0) 14px 21px, var(--t4) 21px 35px) 0 calc(100% - 18px) / 100% 35px no-repeat var(--t0); }
 .team .masthead h1 { color: var(--t1); }
-.team .masthead :is(.crumb, .meta-row) { color: var(--t2); }
+.team .masthead :is(.crumb, .meta-row, .lede) { color: var(--t2); }
 .team .masthead :focus-visible { outline-color: var(--t2); }
 .team .stat:not(.thin) { border-top: 8px solid var(--tline); }
 .team thead th { border-bottom-color: var(--tline); }
 .team .bar:not(.lg) { background: var(--tline); }
 .team .note.warn, .team .note.warn strong { background: var(--t0); color: var(--t2); }
-.results { display: flex; flex-direction: column; max-width: 640px; }
-.results a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; padding: 12px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; font-weight: 700; }
-.results a:hover { background: var(--orange); color: #000; }
-.results small { font-size: 16px; font-weight: 400; color: var(--ink-2); }
-.results a:hover small { color: #000; }
+/* Player search: each row in the player's team colors, its stripes down the left side. */
+.results { display: flex; flex-direction: column; gap: 6px; max-width: 640px; }
+.results a { --bg: var(--t0, var(--black)); --tx: var(--t2, #fff); display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; padding: 10px 16px 10px 32px; min-height: 56px; color: var(--tx); text-decoration: none; font-weight: 700; line-height: 1.25;
+  background: linear-gradient(90deg, var(--t3, var(--orange)) 0 6px, var(--bg) 6px 10px, var(--t4, #fff) 10px 16px) 6px 0 / 16px 100% no-repeat var(--bg); }
+.results b { font: italic 900 36px/.9 var(--display); color: var(--t1, #fff); }
+.results small { font-size: 16px; font-weight: 500; }
+.results a:hover { box-shadow: inset 0 0 0 4px var(--tx); }
+.results a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.results a:focus-visible { outline: 4px solid var(--tx); outline-offset: -7px; }
+
+/* ---- matchup: two teams, each half in its own colors ---- */
+.faceoff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; background: var(--ice); }
+.faceoff a { display: flex; flex-direction: column; gap: 6px; padding: clamp(28px, 4vw, 60px) max(var(--pad), calc((100vw - 1360px) / 2 + var(--pad))) 62px; color: var(--t2); text-decoration: none; min-width: 0; line-height: 1.25;
+  background: linear-gradient(var(--t3) 0 14px, var(--t0) 14px 21px, var(--t4) 21px 35px) 0 calc(100% - 14px) / 100% 35px no-repeat var(--t0); }
+.faceoff a + a { text-align: right; }
+.faceoff b { font: italic 900 clamp(84px, 17vw, 250px)/.8 var(--display); color: var(--t1); margin-bottom: .06em; }
+.faceoff span { font-size: clamp(17px, 2vw, 26px); font-weight: 700; }
+.faceoff small { font-size: 16px; }
+.faceoff a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.faceoff a:focus-visible { outline: 4px solid var(--t2); outline-offset: -10px; }
+.filter-row > .chip { min-height: 48px; border: 2px solid var(--ink); font-weight: 700; padding-inline: 18px; }
+.tag { display: inline-flex; align-items: center; gap: 7px; background: var(--t0); color: var(--t2); padding: 5px 10px; font-size: 16px; font-weight: 650; line-height: 1.2; border-left: 6px solid var(--t3); white-space: nowrap; }
+.tag b { font: italic 900 26px/.9 var(--display); color: var(--t1); }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 64px); }
+.duo > div { min-width: 0; }
+.duo h3 { margin: 0 0 14px !important; }
+.tape { table-layout: fixed; }
+.tape thead :is(th, td) { border-bottom-width: 3px; border-bottom-color: var(--ink); padding-inline: 0; }
+.tape thead th:last-child { text-align: right; }
+.tape tbody :is(th, td) { white-space: normal; text-align: center; padding: 10px 8px; }
+.tape tbody th { font-weight: 650; line-height: 1.25; }
+.tape td b { font: italic 900 36px/.95 var(--display); }
+.tape td .sub, .gaps .r { color: #000; }
+.tape td.thin .sub { color: var(--muted); }
+.gaps { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.gaps li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); max-width: 1000px; }
+.gaps .side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gaps .r { padding: 5px 10px; font-weight: 650; font-size: 16px; }
+.gaps .against { color: var(--ink-2); }
+@media (max-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .gaps li { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- how it works ---- */
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 16px clamp(24px, 4vw, 64px); border-top: 4px solid var(--ink); padding: 18px 0 30px; }
@@ -210,6 +245,13 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
   .standouts { grid-template-columns: minmax(0, 1fr); }
   .teamgrid { gap: 14px; }
   .teamgrid b { font-size: 60px; }
+  .results a { grid-template-columns: 52px minmax(0, 1fr); }
+  .results small { grid-column: 2; }
+  .faceoff a { padding-inline: 20px; }
+  .tape .tag { font-size: 15px; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .duo .tablewrap :is(th, td) { white-space: normal; padding-inline: 6px; }
+  .duo .tablewrap td:not(:first-child) { white-space: nowrap; }
+  .tape td b { font-size: 32px; }
   th, td { padding: 8px; }
   td.range svg, th.range svg { width: 120px; }
   .cols, .prose dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }

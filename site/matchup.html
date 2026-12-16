@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matchup: Hockey Hacks</title>
+<meta name="description" content="Any two NHL teams side by side: each one's offense against the other one's defense, special teams, shot locations, shooters and goalies.">
+<meta name="theme-color" content="#0d0e0f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23f74902'/><rect x='22' y='54' width='12' height='26' fill='black'/><rect x='44' y='38' width='12' height='42' fill='black'/><rect x='66' y='22' width='12' height='58' fill='black'/></svg>">
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="in">
+  <a class="brand" href="./">Hockey<i>Hacks</i></a>
+  <a class="l" href="./">xG model</a>
+  <a class="l" href="periods.html">Period scoring</a>
+  <a class="l" href="profiles.html">Teams &amp; players</a>
+  <a class="l" href="methods.html">How it works</a>
+</div></nav>
+<header>
+  <h1 class="sr" id="title">Matchup</h1>
+  <div class="faceoff" id="faceoff"></div>
+</header>
+<main class="in">
+  <div id="body">
+    <section>
+      <div class="filter-row">
+        <label><span class="flabel">Team</span><select id="a"></select></label>
+        <label><span class="flabel">Against</span><select id="b"></select></label>
+        <label><span class="flabel">Season</span><select id="season"></select></label>
+        <button class="chip" type="button" id="swap">Swap sides</button>
+      </div>
+      <p class="hint">Two teams next to each other, using each one's numbers from the whole season. <mark>This isn't a prediction.</mark> It doesn't know who's hurt, who's starting in net or who played last night, and it doesn't adjust for who each team has played. Win chances only show up here if the <a href="index.html#foundation">game simulator</a> passes its test first.</p>
+      <div id="notes"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>Where it's lopsided</h2><p class="hint">One team's in the top third of the league at something, and the other's in the bottom third at stopping it, or the other way around.</p></div>
+      <div id="gaps"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>Offense against defense</h2><p class="hint">What one team creates, next to what the other one gives up. 1st is always best, so 1st on defense means they give up the least.</p></div>
+      <div data-key="rank"></div>
+      <div class="duo" id="attack"></div>
+      <div id="attack-defs"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>The rest, side by side</h2></div>
+      <div id="rest"></div>
+      <div id="rest-defs"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>Where the shots come from</h2><p class="hint">The share of one team's unblocked shots from each spot, next to the share the other team gives up from there. Orange is more than the league's share, blue is less.</p></div>
+      <div data-key="luck"></div>
+      <div class="duo" id="zones"></div>
+      <div id="zone-defs"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>Who to watch</h2><p class="hint" id="who"></p></div>
+      <h3>Shooters</h3>
+      <div class="duo" id="shooters"></div>
+      <h3>Goalies</h3>
+      <div class="duo" id="goalies"></div>
+    </section>
+  </div>
+</main>
+<div class="dark"><div class="in">
+  <footer>
+    <div>Data: NHL public play-by-play and shift charts, regular season. Not affiliated with the NHL.</div>
+    <div><a href="./">The xG model and its test results</a> · <a href="methods.html#matchup">How the matchup page works</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
+  </footer>
+</div></div>
+<script src="key.js"></script>
+<script src="profiles.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  let index, board;
+  try { [index, board] = await Promise.all([loadIndex(), getJSON("data/team_board.json")]); }
+  catch (e) { showError($("body"), "Couldn't load the team data. Try a refresh."); return; }
+  const metrics = index.metrics.team, M = Object.fromEntries(metrics.map((m) => [m.key, m]));
+  const names = Object.fromEntries(index.teams.map((t) => [t[0], t[1]]));
+  const current = Object.fromEntries(index.players.map((p) => [p[0], p[3]]));
+  const files = {};
+  const load = (t) => (files[t] ??= getJSON(`data/teams/${t}.json`));
+
+  /* [what the offense does, what the defense gives up, row label, words for "Where it's lopsided"].
+     Every other team number in the registry lands in "The rest, side by side". */
+  const PAIRS = [
+    ["gf_pg", "ga_pg", "Goals per game"],
+    ["xgf_pg", "xga_pg", "xG per game", ["overall offense", "overall defense"]],
+    ["xgf60_5v5", "xga60_5v5", "5-on-5 xG per 60", ["5-on-5 offense", "5-on-5 defense"]],
+    ["xgf60_pp", "xga60_pk", "Power play xG per 60", ["power play", "penalty kill"]],
+    ["gf60_pp", "ga60_pk", "Power play goals per 60"],
+  ].filter(([f, g]) => M[f] && M[g]);
+  const paired = new Set(PAIRS.flatMap((p) => [p[0], p[1]]));
+
+  const teamsIn = (season) => Object.keys(board.seasons.find((s) => s.season === season)?.teams || {})
+    .sort((x, y) => names[x].localeCompare(names[y]));
+  // With nobody picked, show the best teams by xG share that season.
+  const best = (season, not) => {
+    const i = board.stats.indexOf("xgf_pct"), ts = board.seasons.find((s) => s.season === season).teams;
+    return Object.keys(ts).filter((t) => t !== not).sort((x, y) => ts[y].v[i] - ts[x].v[i])[0];
+  };
+  const st = { season: Number(q.get("season")), a: (q.get("a") || "").toUpperCase(), b: (q.get("b") || "").toUpperCase() };
+  if (!index.seasons.some((s) => s.season === st.season)) st.season = index.seasons[0].season;
+  function settle() {
+    const ok = teamsIn(st.season);
+    if (!ok.includes(st.a)) st.a = best(st.season, ok.includes(st.b) ? st.b : null);
+    if (!ok.includes(st.b) || st.b === st.a) st.b = best(st.season, st.a);
+  }
+
+  const thin = (row, m) => m.min > 0 && (row.counts[m.sample] ?? 0) < m.min;
+  const rankOf = (row, m) => (m.better && !thin(row, m) && row.ranks?.[m.key]) || null;
+  const rankText = (rk) => `${rk[2] ? "T-" : ""}${ordinal(rk[0])} of ${rk[1]}`;
+  const tag = (t, word) => h("span", { class: "tag", style: teamStyle(t) }, h("b", {}, t), word ? " " + word : null);
+  const cell = (row, m) => {
+    const rk = rankOf(row, m), slim = thin(row, m);
+    return h("td", { class: slim ? "thin" : rankClass(rk) || null }, h("b", {}, fmt(row.values[m.key], m.fmt)),
+      slim ? h("span", { class: "sub" }, "too early") : rk ? h("span", { class: "sub" }, rankText(rk)) : null);
+  };
+  const tape = (left, right, rows) => h("table", { class: "tape" },
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, left), h("td", {}), h("th", { scope: "col" }, right))),
+    h("tbody", {}, ...rows));
+  const defs = (ms) => h("details", {}, h("summary", {}, "What these numbers are"),
+    h("ul", {}, ...ms.map((m) => h("li", {}, h("b", {}, `${m.label}${m.group === "5-on-5" ? " (5-on-5)" : ""}: `), m.define))));
+  const table = (heads, rows) => h("div", { class: "tablewrap" }, h("table", {},
+    h("thead", {}, h("tr", {}, ...heads.map(([t, tip]) => h("th", { title: tip }, t)))), h("tbody", {}, ...rows)));
+
+  function gaps(a, b) {
+    const out = [];
+    for (const [off, def] of [[a, b], [b, a]])
+      for (const [f, g, , words] of PAIRS) {
+        if (!words) continue;
+        const rf = rankOf(off.row, M[f]), rg = rankOf(def.row, M[g]);
+        if (!rf || !rg || !((rf[3] === "top" && rg[3] === "bot") || (rf[3] === "bot" && rg[3] === "top"))) continue;
+        const o = [off.abbr, words[0], rf], d = [def.abbr, words[1], rg];
+        out.push({ size: Math.abs(rf[0] / rf[1] - rg[0] / rg[1]), sides: rf[3] === "top" ? [o, d] : [d, o] });
+      }
+    out.sort((x, y) => y.size - x.size);
+    $("gaps").replaceChildren(out.length
+      ? h("ol", { class: "gaps" }, ...out.map(({ sides }) => h("li", {}, ...sides.flatMap(([t, w, rk], i) => [
+        i ? h("span", { class: "against" }, "against") : null,
+        h("span", { class: "side" }, tag(t, w), h("span", { class: "r " + rankClass(rk) }, rankText(rk)))]))))
+      : h("p", { class: "hint" }, "Nothing lines up that way for these two."));
+  }
+
+  function zoneTable(off, def, lg) {
+    const share = (z, k) => { const n = Object.values(z).reduce((s, v) => s + v[0], 0); return [n ? (z[k]?.[0] || 0) / n : 0, n]; };
+    const td = (z, k) => {
+      const [s, n] = share(z, k), [l] = share(lg, k);
+      const c = n * l >= 5 ? luckClass((s - l) / Math.sqrt(l * (1 - l) / n)) : "";
+      return h("td", { class: c || null }, (c ? ARROWS[c] + " " : "") + (s * 100).toFixed(1) + "%");
+    };
+    return table([["Where from"], [`${off.abbr} shots`], [`${def.abbr} gives up`], ["League"]],
+      index.zones.map((z) => h("tr", {}, h("td", { title: z.define }, z.label), td(off.row.zones_for, z.key),
+        td(def.row.zones_against, z.key), h("td", {}, (share(lg, z.key)[0] * 100).toFixed(1) + "%"))));
+  }
+
+  let turn = 0;
+  async function draw() {
+    settle();
+    const mine = ++turn, { season } = st;
+    for (const k of ["a", "b"]) {
+      $(k).replaceChildren(...teamsIn(season).map((t) => h("option", { value: t }, names[t])));
+      $(k).value = st[k];
+    }
+    let a, b;
+    try {
+      [a, b] = (await Promise.all([load(st.a), load(st.b)]))
+        .map((f) => ({ abbr: f.abbr, name: f.name, row: f.seasons.find((s) => s.season === season) }));
+    } catch (e) {
+      if (mine === turn) $("notes").replaceChildren(h("p", { class: "note warn" }, "Couldn't load one of those teams. Try a refresh."));
+      return;
+    }
+    if (mine !== turn) return;  // a newer pick is already on its way
+    const u = new URL(location.href);
+    for (const k of ["a", "b", "season"]) u.searchParams.set(k, st[k]);
+    history.replaceState(null, "", u);
+
+    const live = seasonInProgress(index, season), lg = index.league[String(season)];
+    document.title = `${a.name} vs. ${b.name}: Hockey Hacks`;
+    $("title").textContent = `${a.name} against ${b.name}, ${a.row.label}`;
+    $("faceoff").replaceChildren(...[a, b].map((t) =>
+      h("a", { href: `team.html?team=${t.abbr}&season=${season}`, style: teamStyle(t.abbr) },
+        h("b", {}, t.abbr), h("span", {}, t.name), h("small", {}, `${t.row.label}, ${t.row.counts.gp} games`))));
+    $("notes").replaceChildren(...(live ? [h("p", { class: "note warn" }, h("strong", {}, "This season is still going. "),
+      `${updatedLine(index)}, so a game from last night might not be in yet.`)] : []));
+
+    gaps(a, b);
+    $("attack").replaceChildren(...[[a, b], [b, a]].map(([off, def]) => h("div", {},
+      h("h3", {}, `When the ${off.name} have the puck`),
+      tape(tag(off.abbr, "offense"), tag(def.abbr, "defense"), PAIRS.map(([f, g, label]) =>
+        h("tr", {}, cell(off.row, M[f]), h("th", { scope: "row" }, label), cell(def.row, M[g])))))));
+    $("attack-defs").replaceChildren(defs(metrics.filter((m) => paired.has(m.key))));
+    const rest = metrics.filter((m) => !paired.has(m.key));
+    $("rest").replaceChildren(tape(tag(a.abbr), tag(b.abbr), rest.map((m) =>
+      h("tr", {}, cell(a.row, m), h("th", { scope: "row" }, m.label + (m.group === "5-on-5" ? " at 5-on-5" : "")), cell(b.row, m)))));
+    $("rest-defs").replaceChildren(defs(rest));
+
+    $("zones").replaceChildren(...[[a, b], [b, a]].map(([off, def]) => h("div", {},
+      h("h3", {}, `${off.name} shooting`), zoneTable(off, def, lg.zones))));
+    $("zone-defs").replaceChildren(h("details", {}, h("summary", {}, "How the zones are drawn"),
+      h("ul", {}, ...index.zones.map((z) => h("li", {}, h("b", {}, z.label + ": "), z.define)))));
+
+    $("who").textContent = "The five skaters with the most xG on each team, and every goalie who's played. Goals are colored next to the xG. The numbers only count games with this team"
+      + (live ? ", and anyone who's since moved to another team is left out." : ".");
+    const here = (t, rows) => rows.filter((r) => !live || (current[r[0]] ?? t.abbr) === t.abbr);
+    const who = (r) => h("td", {}, h("a", { href: `player.html?id=${r[0]}&season=${season}` }, r[1]));
+    const goals = (g, x) => { const c = goalsClass(g, x); return h("td", { class: c || null }, (c ? ARROWS[c] + " " : "") + g); };
+    $("shooters").replaceChildren(...[a, b].map((t) => {
+      const c = Object.fromEntries(t.row.skater_columns.map((k, i) => [k, i]));
+      const top = here(t, t.row.skaters).sort((x, y) => y[c.ixg] - x[c.ixg]).slice(0, 5);
+      return h("div", {}, tag(t.abbr), table([["Player"], ["Games"], ["Goals"], ["xG", "Expected goals from the player's own unblocked shots"]],
+        top.map((r) => h("tr", {}, who(r), h("td", {}, String(r[c.gp])), goals(r[c.goals], r[c.ixg]), h("td", {}, r[c.ixg].toFixed(1))))));
+    }));
+    $("goalies").replaceChildren(...[a, b].map((t) => {
+      const c = Object.fromEntries(t.row.goalie_columns.map((k, i) => [k, i]));
+      return h("div", {}, tag(t.abbr), table([["Goalie"], ["Games"], ["Goals allowed"], ["xG faced"],
+        ["Saved above expected", "xG faced minus goals allowed. Above zero is better than an average goalie on the same shots."]],
+        here(t, t.row.goalies).map((r) => h("tr", {}, who(r), h("td", {}, String(r[c.gp])), goals(r[c.ga], r[c.xga]),
+          h("td", {}, r[c.xga].toFixed(1)), h("td", {}, fmt(r[c.gsax], "signed"))))));
+    }));
+  }
+
+  seasonSelect($("season"), index.seasons, st.season, (s) => { st.season = s; draw(); });
+  for (const [k, other] of [["a", "b"], ["b", "a"]])
+    $(k).addEventListener("change", () => {
+      const was = st[k];
+      st[k] = $(k).value;
+      if (st[k] === st[other]) st[other] = was;  // picking the other side's team swaps them
+      draw();
+    });
+  $("swap").addEventListener("click", () => { [st.a, st.b] = [st.b, st.a]; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

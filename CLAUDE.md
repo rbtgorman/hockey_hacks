@@ -75,10 +75,21 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-15 (v1.4.1 live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
+Updated 2026-12-16 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
+- **Matchup page live** (2026-12-16, owner's go): `site/matchup.html?a=EDM&b=TOR&season=`,
+  linked from the Teams & players page (a picker) and every team page; not a nav tab. Reads
+  only `profiles_index.json`, `team_board.json` and the two `teams/` files, all in the
+  browser; no exporter of its own. No predictions on it: win chances only if v0 passes the
+  800-game test. `PAIRS` in the page lines up offense with defense; any new team metric
+  shows up under "The rest" by itself. During a season, players whose current team is
+  another one are left out. Explained at `methods.html#matchup`.
+- **Player pages and the player search are in the colors of the player's current team**
+  (2026-12-16, owner's ask). `team` in `profiles_index.json`'s player list is now the team
+  of their latest regular-season game (it was the team with the most games that season,
+  wrong for midseason trades). Player pages keep those colors whatever season is showing.
 - **Second simulator search done** (2026-12-15, `python -m sim.pick --lower`, 144 lower
   settings, 35 min, `results/sim_v0/search2/`). Pick H 10, K5 1, Kst 2.5, keep 0.5: log
   loss 0.66990 (0.0037 better than Elo, -0.0006 to 0.0079), **calibration slope 1.089
@@ -335,26 +346,26 @@ frozen 2026-12-15; next is step 3 at 800 games).
   kept in `shot_xg`** (owner's call); the v1.4 rows were scored on the table before the fix.
   The scorer only replaces its own version's rows. The saved model is gitignored, so it's
   only on the PC; rerunning the trainer rebuilds it.
-- **Data is through 2026-12-14** (refreshed 2026-12-15: 535 games in 2026-27, 6,127 games
-  and 522,872 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
+- **Data is through 2026-12-15** (refreshed 2026-12-16: 546 games in 2026-27, 6,138 games
+  and 523,770 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
   Only v1.4.1 scores the new games in `shot_xg`.
 - **Site's 2026-27 numbers come from `results/test_to_date/`** (`model/report_test_to_date.py`,
   log `results/test_to_date.log`): every saved model (v1.4.1, v1.4, v1.3, v1.2) rescored on
   the test season as it stands, report only. Rerun it after a refresh before touching the
   copy. Training-time `results/<version>/` files stay frozen. The report prints loader
-  output first; the log keeps only from the "to date:" line down. Through Dec 14: log loss
-  v1.4.1 0.22928, v1.4 0.22922, v1.3 0.22951, v1.2 0.23126; O/E 1.024; AUC 0.7810. v1.4's
+  output first; the log keeps only from the "to date:" line down. Through Dec 15: log loss
+  v1.4.1 0.22925, v1.4 0.22921, v1.3 0.22947, v1.2 0.23122; O/E 1.023; AUC 0.7812. v1.4's
   edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0003 now; the copy says it goes
   back and forth.
   The run also writes `site/data/model_checks.json`, which feeds the filters on "Where it
   still struggles" (distance, angle, shot type, strength, play before; 500+ shots), so
   that section updates itself. Each bar shows the luck range, 100 ± 196/sqrt(xG): through
-  Dec 14 only 40-60 ft (112) and wrist/snap (104) are outside it, both barely.
+  Dec 15 only wrist/snap (104) is outside it, barely.
 - **v1.3-fenwick** (`model/train_v1_3_fenwick.py`, log in `results/v1_3_fenwick_train.log`):
   trained on 2022-23 to 2025-26 with recency weights (half-life 1 season). Chosen on late
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
-  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 14: AUC 0.7811,
-  O/E 1.029, tip-in O/E 0.901 (v1.2 on the same shots: 0.7746, 1.026, 0.794).
+  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 15: AUC 0.7812,
+  O/E 1.028, tip-in O/E 0.897 (v1.2 on the same shots: 0.7747, 1.025, 0.791).
 - **Site copy is on v1.4.1** (model tab in `site/index.html`, `site/methods.html`): headline
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
@@ -435,9 +446,6 @@ frozen 2026-12-15; next is step 3 at 800 games).
 ## Waiting on the owner
 
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
-- Should player pages be colored by the player's current team? (Team pages already are.)
-- Build a matchup page now: two teams side by side, no predictions, from data the site
-  already has? The simulator's win chances could go on it if v0 passes the 800-game test.
 
 ## Next up
 
@@ -556,7 +564,7 @@ expected" only mean something if xG doesn't know who's shooting or who's in net.
 becomes a separate layer later, for the game simulator.
 
 Still open, lower priority: keep refreshing the model tab's 2026-27 numbers as the season
-goes (refresh.sh, then report_test_to_date; last done 2026-12-15). The EDGE goalie comparison from FINDINGS is
+goes (refresh.sh, then report_test_to_date; last done 2026-12-16). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 
 Loose ends: there's no scheduled GitHub Actions refresh yet (`export/refresh.sh` runs by
