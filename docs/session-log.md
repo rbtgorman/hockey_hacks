@@ -11,7 +11,7 @@ pushes. Commit hashes point to the details.
   111 now, just inside the luck range).
 - PC: new matchup page (`site/matchup.html`), two teams side by side, no predictions; a
   picker on the Teams & players page and a link on every team page.
-- PC: player pages and the player search are in the player's current team's colors. The
+- PC: player pages and the player search are in the player's current team's colors (`3e289d2`). The
   exporter's "team" for a player is now the one they last played for; 10 players traded
   this season were showing their old team. Checked in Chrome at 320, 375 and 1440 px.
 
