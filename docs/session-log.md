@@ -8,7 +8,7 @@ pushes. Commit hashes point to the details.
 - PC: refresh through Dec 20 (584 games in 2026-27, 6,176 in all): exit 0, every check
   passed, 0 parse warnings, all 47,869 shots of 2026-27 have a v1.4.1 row.
   report_test_to_date rerun, model tab and methods updated (log loss v1.4.1 0.22842, O/E
-  1.020, tip-ins 93; 40-60 ft still 111, just inside the luck range).
+  1.020, tip-ins 93; 40-60 ft still 111, just inside the luck range). (`be066c5`)
 
 ## 2026-12-16
 
