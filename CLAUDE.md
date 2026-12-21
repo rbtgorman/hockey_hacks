@@ -289,18 +289,21 @@ frozen 2026-12-15; next is step 3 at 800 games).
   - *Updates itself:* "This season so far" (`#season`), drawn from `site/data/linemates.json`
     by `export/linemates.py`, last step of `refresh.sh`, 14 s. Never type this season's
     numbers in by hand. The exporter's `compare()` picks same / lower / higher (is the
-    four-season lift inside this season's range, at two decimals; owner's rule); test
+    four seasons' lift *at the same number of games* inside this season's range, at two
+    decimals; owner's rule); test
     `tests/test_linemates_export.py`, in CI. No guessed reasons in the text.
   - *Lifts climb during a season* (`diagnostics/check_linemates_early.py`,
     `results/checks/linemates_early.txt`): all four finished seasons' power-play lift was
-    lower at 584 games too (2.34-2.72), so "lower so far" partway through is normal. The
-    section says so.
+    lower at 584 games too (2.34-2.72), so full seasons aren't a fair comparison partway
+    through. The same-point numbers are in `results/checks/linemates_same_point.json`, every
+    N, worked out once (`export.linemates --same-point`, 27 s; rerun only if the four
+    seasons change). Full-season numbers sit beside them on the page, for reading only.
   - *Next season (October 2027):* the exporter switches by itself once the first 2027-28
     game is official, and its seed is the season's number. By hand: change `refresh.sh`'s
     default `SEASON` to 20272028, or no new games load. Until then the section keeps
     2026-27's final numbers under "so far", dated. The four seasons stay as they are;
     adding 2026-27 to them is the owner's call (`MAIN_SEASONS` in the check script, rerun
-    it and `--four-seasons`, and retype the page's fixed numbers).
+    it, `--four-seasons` and `--same-point`, and retype the page's fixed numbers).
   Chart colors are
   the site's orange (#f74902, 5-on-5) and blue (#3987e5, power play), checked with the
   dataviz palette validator against the card surface. Checked at 320, 375 and 1440 px.
@@ -463,6 +466,24 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
+- **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
+  sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
+  lists them; a cloud session can't see them). Two yeses needed:
+  1. The wording rules for the model tab and How it works (top of `export/model_page.py`:
+     tie / ahead by the log loss gap's 95% range, short / too many / dead on, closer to 100,
+     inside / outside the luck range, higher / lower than 7.2%; no season age, predictions or
+     guessed reasons). `site/model.js` fills both pages from `site/data/model_report.json`.
+  2. Commit and push all of it, then one practice run: `export/morning.sh --practice` (it
+     skips unless the folder is clean and pushed). Show the owner the result; only then add
+     the schedule (cron, about 8:00), and only with their OK.
+  - Owner's conditions, all built in: every 2026-27 shot has a v1.4.1 row before any push
+    (`model/check_scored.py`); never touches or runs `sim/`; `refresh.sh` takes a lock; skips
+    if there are uncommitted changes; doesn't edit this file or the session log. The failure
+    issue holds only the step and date. Still to do with the commit: one standing line here
+    saying the data refreshes each morning and its log is `logs/morning.log`.
+  - It pushes with the PC's SSH key (`~/.ssh/id_ed25519`, no passphrase, dry run worked with
+    nobody logged in). The owner needs "Include your own updates" on in GitHub's
+    notification settings, or the failure issue won't email them.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up

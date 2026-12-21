@@ -5,6 +5,13 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-21
 
+- PC: the linemates page's this-season section compares with the four seasons at the same
+  number of games (owner), full seasons beside it. Through Dec 20: even strength 2.07
+  against 2.13, power play 2.46 against 2.53, both "about the same" (the power play was
+  "lower so far" against full seasons).
+- PC: morning update built and tested, waiting on the owner's OK: uncommitted on the PC,
+  schedule off, no practice run yet (see "Waiting on the owner" in CLAUDE.md). A full
+  refresh with it in passed: 3 min 14 s, no new official games since Dec 20.
 - PC: refresh through Dec 20 (584 games in 2026-27, 6,176 in all): exit 0, every check
   passed, 0 parse warnings, all 47,869 shots of 2026-27 have a v1.4.1 row.
   report_test_to_date rerun, model tab and methods updated (log loss v1.4.1 0.22842, O/E
