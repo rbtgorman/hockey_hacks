@@ -15,7 +15,7 @@ pushes. Commit hashes point to the details.
   the same as the four seasons' 2.14), power play 2.46 (lower so far than 2.75, but every
   finished season was lower at 584 games too: `results/checks/linemates_early.txt`). The
   four seasons' numbers all matched `linemate_points.txt`, unchanged. Three sentences on
-  the page, one on the home page and FINDINGS' by-position part corrected to fit the tables.
+  the page, one on the home page and FINDINGS' by-position part corrected to fit the tables. (`cde0f30`)
 
 ## 2026-12-16
 
