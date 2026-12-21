@@ -2,10 +2,12 @@
 
     python tests/test_linemates_export.py
 
-1. The word next to this season's number: "same" when the four-season lift is inside this
-   season's range (ends included), "lower" or "higher" when it isn't, None with an empty bin.
+1. The word next to this season's number: "same" when the four seasons' lift at the same
+   point is inside this season's range (ends included), "lower" or "higher" when it isn't, None with an empty bin.
 2. It goes by the two decimals the page shows.
-3. The JSON has every field site/linemates.html reads, and an empty bin comes out as null.
+3. "Same point" picks each season's first N games, and all of them once N runs out; the
+   running totals behind it equal the check's own functions on those games alone.
+4. The JSON has every field site/linemates.html reads, and an empty bin comes out as null.
 """
 import json
 import re
@@ -18,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 
 from diagnostics import check_linemate_points as lm
-from export.linemates import KEEP, compare, payload, rows
+from export.linemates import KEEP, SAME_POINT, FOUR, at_point, compare, payload, rows, running
 
 
 def check(name, ok, detail=""):
@@ -57,16 +59,42 @@ def main():
     four = {"seasons": "2022-23 to 2025-26", "games": 5248, **{s: rows(past, s) for s in KEEP}}
     now = {"season": 20262027, "label": "2026-27", "games": 10, "through": "2026-10-09",
            **{s: rows(ours, s) for s in KEEP}}
-    d = json.loads(json.dumps(payload(four, now), allow_nan=False))
+    # The four seasons at every N: lift 0.1 lower than the full number until the last game.
+    full = [r["lift"] for r in four["pp"]]
+    saved = {s: [[[round(v - (0.1 if k < 11 else 0), 4), 0.5, k + 1] for v in full] for k in range(12)] for s in KEEP}
+    f += not check("same point: after N games", at_point(saved, 10)["pp"][4] == {"bin": "55-100%", "lift": 2.0, "same": 0.5, "n": 10}, at_point(saved, 10)["pp"][4])
+    f += not check("same point: a longer season gets the full number", at_point(saved, 99)["games"] == 12 and at_point(saved, 99)["pp"][4]["lift"] == 2.1)
+    d = json.loads(json.dumps(payload(four, at_point(saved, now["games"]), now), allow_nan=False))
+    f += not check("the word goes by the same point, not the full season",
+                   compare({"lift": 2, "lo": 1.95, "hi": 2.05}, d["then"]["pp"][4]) == "same" and compare({"lift": 2, "lo": 1.95, "hi": 2.05}, d["four"]["pp"][4]) == "lower")
     f += not check("one row per link bin, in order",
                    all([r["bin"] for r in d[k][s]] == lm.BIN_LABELS for k in ("four", "now") for s in KEEP))
     f += not check("words follow the numbers", [r["vs"] for r in d["now"]["pp"]] == ["same", "same", "same", None, "lower"],
                    [r["vs"] for r in d["now"]["pp"]])
     f += not check("an empty bin is null", d["now"]["5v5"][3]["lift"] is None and d["now"]["5v5"][3]["same"] is None)
 
+    print("Running totals")
+    rng = np.random.default_rng(1)
+    pairs, n = 12, 40
+    P = dict(ps=np.tile(np.arange(pairs), n), nps=pairs, bin=rng.integers(0, 5, pairs * n), grp=np.zeros(pairs * n, int),
+             a=rng.integers(0, 2, pairs * n).astype(float), b=rng.integers(0, 2, pairs * n).astype(float), sg=rng.integers(0, 2, pairs * n).astype(float))
+    rank = np.repeat(np.arange(n), pairs)
+    mixed = rng.permutation(len(rank))                       # rows don't have to come in date order
+    Q = {k: v[mixed] if isinstance(v, np.ndarray) else v for k, v in P.items()}
+    got = running(Q, rank[mixed], n)
+    same = []
+    for k in (1, 7, n):
+        cut = {key: v[rank < k] if isinstance(v, np.ndarray) else v for key, v in P.items()}
+        st = lm.stats(cut, np.ones(len(cut["a"])), lm.pair_rates(cut))["all"]
+        same.append(np.allclose(got[k - 1], [st["both"][:5], st["sg"][:5], st["exp"][:5], st["n"][:5]]))
+    f += not check("after 1, 7 and all games they equal the check's stats() on those games", all(same), same)
+    real, full = json.loads(SAME_POINT.read_text()), json.loads(FOUR.read_text())
+    f += not check("the saved file's last line is the saved full seasons",
+                   all(at_point(real, 10 ** 6)[s] == [{k: r[k] for k in ("bin", "lift", "same", "n")} for r in full[s]] for s in KEEP))
+
     page = (ROOT / "site" / "linemates.html").read_text(encoding="utf-8")
     js = page.split("function drawSeason", 1)[1]
-    for var, have in [("now", d["now"]), ("four", d["four"]), ("ours", d["now"]["pp"][4]), ("past", d["four"]["pp"][4])]:
+    for var, have in [("now", d["now"]), ("four", d["four"]), ("point", d["then"]), ("ours", d["now"]["pp"][4]), ("then", d["then"]["pp"][4]), ("past", d["four"]["pp"][4])]:
         reads = set(re.findall(rf"\b{var}\.(\w+)", js))
         f += not check(f"every field the page reads from {var} is there: {', '.join(sorted(reads))}",
                        reads and reads <= set(have), reads - set(have))

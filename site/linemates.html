@@ -262,32 +262,33 @@ const x2 = (v) => v.toFixed(2) + "×";
 const range = (r) => `${r.lo.toFixed(2)}–${r.hi.toFixed(2)}`;
 const NOW_ROWS = [["5v5", "Even strength", "At even strength"], ["pp", "Power play", "On the power play"]];
 const VERDICT = {
-  same: ["About the same", (past) => `That's about the same as the four seasons: their ${x2(past.lift)} is inside this season's range.`],
-  lower: ["Lower so far", (past) => `That's lower so far: the four seasons' ${x2(past.lift)} is above this season's whole range.`],
-  higher: ["Higher so far", (past) => `That's higher so far: the four seasons' ${x2(past.lift)} is below this season's whole range.`],
+  same: ["About the same", (then) => `That's about the same as the four seasons at this point: their ${x2(then.lift)} is inside this season's range.`],
+  lower: ["Lower so far", (then) => `That's lower so far: the four seasons' ${x2(then.lift)} at this point is above this season's whole range.`],
+  higher: ["Higher so far", (then) => `That's higher so far: the four seasons' ${x2(then.lift)} at this point is below this season's whole range.`],
 };
-function drawSeason({ now, four }) {
+function drawSeason({ now, then: point, four }) {
   const [y, m, d] = now.through.split("-").map(Number);
   const day = new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   let rows = "", said = "";
   for (const [key, name, lead] of NOW_ROWS) {
-    const ours = now[key][REGULAR], past = four[key][REGULAR];
+    const ours = now[key][REGULAR], then = point[key][REGULAR], past = four[key][REGULAR];
     if (!ours.vs) {
-      rows += `<tr><td>${name}</td><td>–</td><td>–</td><td>${x2(past.lift)}</td><td>${range(past)}</td><td>Too early</td></tr>`;
+      rows += `<tr><td>${name}</td><td>–</td><td>–</td><td>–</td><td>${x2(past.lift)}</td><td>Too early</td></tr>`;
       said += `<p>${lead}, there aren't enough games yet to compare.</p>`;
       continue;
     }
     const [word, why] = VERDICT[ours.vs];
-    rows += `<tr><td>${name}</td><td>${x2(ours.lift)}</td><td>${range(ours)}</td><td>${x2(past.lift)}</td><td>${range(past)}</td><td>${word}</td></tr>`;
-    said += `<p>${lead}, regular linemates have both gotten a point <strong>${ours.lift.toFixed(2)} times as often as chance</strong> (range ${range(ours)}). ${why(past)}</p>`;
+    rows += `<tr><td>${name}</td><td>${x2(ours.lift)}</td><td>${range(ours)}</td><td>${x2(then.lift)}</td><td>${x2(past.lift)}</td><td>${word}</td></tr>`;
+    said += `<p>${lead}, regular linemates have both gotten a point <strong>${ours.lift.toFixed(2)} times as often as chance</strong> (range ${range(ours)}). ${why(then)}</p>`;
   }
   const body = document.getElementById("now-body");
   body.innerHTML = `<div class="prose">${said}</div><div class="tablewrap"><table>
-    <thead><tr><th>Regular linemates</th><th>${now.label} so far</th><th>Range</th><th>${four.seasons}</th><th>Range</th><th>This season is</th></tr></thead>
+    <thead><tr><th>Regular linemates</th><th>${now.label} so far</th><th>Range</th><th>Four seasons, first ${point.games.toLocaleString("en-US")} games each</th><th>Four full seasons</th><th>This season is</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
   document.getElementById("now-when").textContent = `${now.label} through ${day}, ${now.games.toLocaleString("en-US")} games. ` +
     "Regular linemates are together more than 55% of their ice time. The range is where the number could reasonably be, and it gets narrower as more games are played. " +
-    "These numbers start low and climb during a season, because a pair's own scoring is hard to pin down from a few games: all four finished seasons did it. So a lower number partway through isn't odd by itself.";
+    "Numbers run lower early in a season, because a pair's usual scoring is worked out from the same few games it's being checked against. So this season is compared with " +
+    `${four.seasons} at the same point: the first ${point.games.toLocaleString("en-US")} games of each.`;
   body.hidden = false;
 }
 fetch("data/linemates.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))).then(drawSeason).catch(() => {
