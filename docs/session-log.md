@@ -8,7 +8,7 @@ pushes. Commit hashes point to the details.
 - PC: the linemates page's this-season section compares with the four seasons at the same
   number of games (owner), full seasons beside it. Through Dec 20: even strength 2.07
   against 2.13, power play 2.46 against 2.53, both "about the same" (the power play was
-  "lower so far" against full seasons).
+  "lower so far" against full seasons). (`07bcb51`)
 - PC: morning update built and tested, waiting on the owner's OK: uncommitted on the PC,
   schedule off, no practice run yet (see "Waiting on the owner" in CLAUDE.md). A full
   refresh with it in passed: 3 min 14 s, no new official games since Dec 20.
