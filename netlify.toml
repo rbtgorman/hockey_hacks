@@ -36,7 +36,7 @@
 
 # Team and player profiles read files in /data/, which change with every
 # update, so the pages and their shared script and styles are never stale.
-# The linemates page is a static write-up, but it follows the same no-stale rule.
+# The linemates page reads data/linemates.json for this season, so it follows the same rule.
 [[headers]]
   for = "/linemates.html"
   [headers.values]
