@@ -114,3 +114,8 @@ jobs:
         run: python tests/test_sim_ratings.py
       - name: Simulator power-play counting rule (synthetic, no database)
         run: python tests/test_sim_counting.py
+
+      # The linemates page: same / lower / higher against the four seasons, and
+      # the fields the page reads from site/data/linemates.json.
+      - name: Linemates page data (synthetic, no database)
+        run: python tests/test_linemates_export.py

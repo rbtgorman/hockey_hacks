@@ -33,7 +33,7 @@
       <p class="lede">When two teammates spend most of their ice time together, do they both end up on the scoresheet more often? Yes, and the more time they share, the stronger it gets. Here's what I found in four seasons of games, in plain words.</p>
     </div>
     <div class="meta-row">
-      <span>Updated November 17, 2026</span>
+      <span>Updated December 21, 2026</span>
       <span>Every regular-season game, 2022-23 to 2025-26</span>
       <span>Data: NHL public API</span>
     </div>
@@ -44,7 +44,7 @@
     <div class="stats band">
       <div class="stat"><span class="k">Regular linemates, even strength</span><span class="v">2.14×</span><span class="n">They both get a point about twice as often as chance would give them.</span></div>
       <div class="stat"><span class="k">Same power-play unit</span><span class="v">2.75×</span><span class="n">Nearly three times as often as chance.</span></div>
-      <div class="stat"><span class="k">On the same goal</span><span class="v">88%</span><span class="n">When even-strength linemates both got a point, 88% of the time it came on one goal: one scored and the other assisted.</span></div>
+      <div class="stat"><span class="k">On the same goal</span><span class="v">88%</span><span class="n">When even-strength linemates both got a point, 88% of the time they were both in on the same goal (one scored and the other assisted, or both assisted).</span></div>
     </div>
   </section>
 
@@ -107,10 +107,20 @@
       <li><strong>Teammates who are rarely out together aren't connected.</strong> At even strength, pairs who share less than 10% of their ice time both get a point 1.05 times as often as chance. <mark>That's basically chance.</mark></li>
       <li><strong>It grows step by step.</strong> At even strength it goes 1.26×, 1.38×, 1.47×, then <mark>2.14× for regular linemates</mark>, as the time together goes up.</li>
       <li><strong>The power play is the extreme.</strong> Teammates on the same unit both get a power-play point <mark>2.75 times as often as chance</mark>. Teammates on different units come in under chance, at 0.73×. When one unit's on the ice the other is on the bench, so they're splitting the same minutes.</li>
-      <li><strong>It's the same goals.</strong> The share of both-point games where they were in on the same goal climbs from 10% to 88% at even strength, and 90% on the power play. It isn't "the whole team had a big night." <mark>One of them is setting up the other.</mark></li>
-      <li><strong>Forwards with forwards and forwards with defensemen look <mark>about the same</mark>.</strong> Defense partners only show it once they're a regular pair: 1.84× at even strength when they're together more than 55% of the time.</li>
+      <li><strong>It's the same goals.</strong> The share of both-point games where they were in on the same goal climbs from 10% to 88% at even strength, and 90% on the power play. It isn't "the whole team had a big night." <mark>They were both in on the same goal (one scored and the other assisted, or both assisted).</mark></li>
+      <li><strong>Forward lines are the strongest, but only once they're regulars.</strong> At even strength, <mark>two forwards on a regular line are the highest of all, at 2.19×</mark>. Between 10% and 55% together, a forward and a defenseman are higher: 1.28×, 1.41× and 1.58×, against 1.04×, 1.12× and 1.40× for two forwards. A forward and a defenseman are rarely together more than 55% of the time, so their 1.56× there comes from a small group (1,620 pair-games).</li>
+      <li><strong>Defense partners show it too.</strong> At even strength they're above chance from 25% together (1.33×, range 1.15× to 1.52×), and it's <mark>strongest as a regular pair, at 1.84×</mark>.</li>
       <li><strong><mark>Stars hit a ceiling.</mark></strong> MacKinnon and Rantanen in 2023-24 come out at only 1.13×. MacKinnon got a point in 84% of his games, which leaves almost no room to beat chance: the most this pair could possibly show is 1.19×. For pairs like that, the better number is how often their points came on the same goal, which was 85%.</li>
     </ol>
+  </section>
+
+  <section id="season">
+    <div class="section-head">
+      <h2>This season so far</h2>
+      <p class="hint" id="now-when">Loading this season's numbers.</p>
+    </div>
+    <div class="card" id="now-body" hidden></div>
+    <noscript><p class="note">This season's numbers need JavaScript to load. Everything else on this page is from the four finished seasons.</p></noscript>
   </section>
 
   <section id="checks">
@@ -122,7 +132,6 @@
       <li>No pair is ever counted as together for more time than either of them actually played.</li>
       <li>The ranges are tight. For regular linemates at even strength it's 2.11× to 2.18×, so this isn't a fluke of which games happened to be in the data.</li>
       <li>Pairs who only played a few games together can blur the numbers, so I reran it with only pairs who played 20 or more games together. <mark>Same answer: 2.13× instead of 2.14×.</mark></li>
-      <li>This season so far (330 games) shows the same pattern: 2.04× for regular linemates at even strength. The power play is a bit lower so far (2.23×), maybe because teams shuffle their units early in the year.</li>
     </ul>
   </section>
 
@@ -145,7 +154,7 @@
 
 <script src="key.js"></script>
 <script>
-/* The numbers come straight from results/checks/linemate_points.txt (2022-23 to 2025-26,
+/* The four finished seasons. The numbers come straight from results/checks/linemate_points.txt (2022-23 to 2025-26,
    "All pairs" at 5-on-5 and on the power play). The table above holds the same numbers,
    so nothing is lost if this script doesn't run. */
 const BINS = ["0–10%", "10–25%", "25–40%", "40–55%", "55–100%"];
@@ -245,6 +254,46 @@ function draw() {
 }
 draw();
 addEventListener("resize", () => { clearTimeout(draw.t); draw.t = setTimeout(draw, 150); });
+
+/* This season so far, from data/linemates.json (export/linemates.py, on every refresh).
+   Every number and sentence in this section comes from that file; nothing is typed in. */
+const REGULAR = BINS.length - 1;                    // 55-100% together
+const x2 = (v) => v.toFixed(2) + "×";
+const range = (r) => `${r.lo.toFixed(2)}–${r.hi.toFixed(2)}`;
+const NOW_ROWS = [["5v5", "Even strength", "At even strength"], ["pp", "Power play", "On the power play"]];
+const VERDICT = {
+  same: ["About the same", (past) => `That's about the same as the four seasons: their ${x2(past.lift)} is inside this season's range.`],
+  lower: ["Lower so far", (past) => `That's lower so far: the four seasons' ${x2(past.lift)} is above this season's whole range.`],
+  higher: ["Higher so far", (past) => `That's higher so far: the four seasons' ${x2(past.lift)} is below this season's whole range.`],
+};
+function drawSeason({ now, four }) {
+  const [y, m, d] = now.through.split("-").map(Number);
+  const day = new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  let rows = "", said = "";
+  for (const [key, name, lead] of NOW_ROWS) {
+    const ours = now[key][REGULAR], past = four[key][REGULAR];
+    if (!ours.vs) {
+      rows += `<tr><td>${name}</td><td>–</td><td>–</td><td>${x2(past.lift)}</td><td>${range(past)}</td><td>Too early</td></tr>`;
+      said += `<p>${lead}, there aren't enough games yet to compare.</p>`;
+      continue;
+    }
+    const [word, why] = VERDICT[ours.vs];
+    rows += `<tr><td>${name}</td><td>${x2(ours.lift)}</td><td>${range(ours)}</td><td>${x2(past.lift)}</td><td>${range(past)}</td><td>${word}</td></tr>`;
+    said += `<p>${lead}, regular linemates have both gotten a point <strong>${ours.lift.toFixed(2)} times as often as chance</strong> (range ${range(ours)}). ${why(past)}</p>`;
+  }
+  const body = document.getElementById("now-body");
+  body.innerHTML = `<div class="prose">${said}</div><div class="tablewrap"><table>
+    <thead><tr><th>Regular linemates</th><th>${now.label} so far</th><th>Range</th><th>${four.seasons}</th><th>Range</th><th>This season is</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+  document.getElementById("now-when").textContent = `${now.label} through ${day}, ${now.games.toLocaleString("en-US")} games. ` +
+    "Regular linemates are together more than 55% of their ice time. The range is where the number could reasonably be, and it gets narrower as more games are played. " +
+    "These numbers start low and climb during a season, because a pair's own scoring is hard to pin down from a few games: all four finished seasons did it. So a lower number partway through isn't odd by itself.";
+  body.hidden = false;
+}
+fetch("data/linemates.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))).then(drawSeason).catch(() => {
+  document.getElementById("now-body").hidden = true;
+  document.getElementById("now-when").textContent = "This season's numbers didn't load, so there's nothing to show here. Try reloading the page. Everything else on this page is from the four finished seasons.";
+});
 </script>
 </body>
 </html>

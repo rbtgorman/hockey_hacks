@@ -26,4 +26,5 @@ $PY -m export.profiles                        # site/data/profiles_index.json, t
 $PY -m export.team_board                      # site/data/team_board.json, every team side by side
 $PY -m export.goal_map                        # site/data/goal_map.json, the rink on the home page
 $PY -m ingest.check_ingest --report-warnings  # parse warnings, for reading
+$PY -m export.linemates                       # site/data/linemates.json, this season on the linemates page; last, so it can't hold up the rest
 git status --short site/data

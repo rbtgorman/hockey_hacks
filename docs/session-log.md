@@ -9,6 +9,13 @@ pushes. Commit hashes point to the details.
   passed, 0 parse warnings, all 47,869 shots of 2026-27 have a v1.4.1 row.
   report_test_to_date rerun, model tab and methods updated (log loss v1.4.1 0.22842, O/E
   1.020, tip-ins 93; 40-60 ft still 111, just inside the luck range). (`be066c5`)
+- PC: the linemates page's this-season numbers keep themselves current (owner's ask): new
+  `export/linemates.py`, last step of `refresh.sh`, writes `site/data/linemates.json`; new
+  "This season so far" section, dated; CI test. Through Dec 20: even strength 2.07 (about
+  the same as the four seasons' 2.14), power play 2.46 (lower so far than 2.75, but every
+  finished season was lower at 584 games too: `results/checks/linemates_early.txt`). The
+  four seasons' numbers all matched `linemate_points.txt`, unchanged. Three sentences on
+  the page, one on the home page and FINDINGS' by-position part corrected to fit the tables.
 
 ## 2026-12-16
 

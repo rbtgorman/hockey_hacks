@@ -347,11 +347,11 @@ def summarize(o):
     return dict(n=n, pA=pA, pB=pB, both=p11, either=either, lift=lift, phi=phi, sg=sg)
 
 
-def analyse(data, label, rng, n_boot=N_BOOT):
+def analyse(data, label, rng, n_boot=N_BOOT, strengths=STRENGTHS):
     games_u, gidx = np.unique(data["game"], return_inverse=True)
     G = len(games_u)
     res = {}
-    for s in STRENGTHS:
+    for s in strengths:
         P = prep(data, s)
         rows_g = gidx[data[f"eit_{s}"] > 0]
         rates = pair_rates(P)

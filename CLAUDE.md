@@ -281,9 +281,27 @@ frozen 2026-12-15; next is step 3 at 800 games).
   that simulated points should go to on-ice scorer + up to 2 assisters.
   **On the site** since 2026-11-17: `site/linemates.html` ("Do linemates score together?",
   not a nav tab; linked from a short `#linemates` section on the home page and from the
-  home and methods footers; cache header in `netlify.toml`). Numbers are typed in from
-  `results/checks/linemate_points.txt` (All pairs, 5-on-5 and power play, 2022-23 to
-  2025-26), so rerunning the check means updating the page by hand. Chart colors are
+  home and methods footers; cache header in `netlify.toml`). **Two kinds of numbers on it** (2026-12-21):
+  - *Fixed:* the four finished seasons, 2022-23 to 2025-26 (everything outside the "This
+    season so far" section), typed in from `results/checks/linemate_points.txt`. They're
+    also saved in `results/checks/linemates_four_seasons.json` (`export.linemates
+    --four-seasons`, about 3.5 min, already run; no need to rerun). All matched on 2026-12-21.
+  - *Updates itself:* "This season so far" (`#season`), drawn from `site/data/linemates.json`
+    by `export/linemates.py`, last step of `refresh.sh`, 14 s. Never type this season's
+    numbers in by hand. The exporter's `compare()` picks same / lower / higher (is the
+    four-season lift inside this season's range, at two decimals; owner's rule); test
+    `tests/test_linemates_export.py`, in CI. No guessed reasons in the text.
+  - *Lifts climb during a season* (`diagnostics/check_linemates_early.py`,
+    `results/checks/linemates_early.txt`): all four finished seasons' power-play lift was
+    lower at 584 games too (2.34-2.72), so "lower so far" partway through is normal. The
+    section says so.
+  - *Next season (October 2027):* the exporter switches by itself once the first 2027-28
+    game is official, and its seed is the season's number. By hand: change `refresh.sh`'s
+    default `SEASON` to 20272028, or no new games load. Until then the section keeps
+    2026-27's final numbers under "so far", dated. The four seasons stay as they are;
+    adding 2026-27 to them is the owner's call (`MAIN_SEASONS` in the check script, rerun
+    it and `--four-seasons`, and retype the page's fixed numbers).
+  Chart colors are
   the site's orange (#f74902, 5-on-5) and blue (#3987e5, power play), checked with the
   dataviz palette validator against the card surface. Checked at 320, 375 and 1440 px.
 - **Simulator v0, step 1 built** (2026-11-17, `sim/`): `data.py` (per game and team:
