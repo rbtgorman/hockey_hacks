@@ -3,6 +3,13 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-21
+
+- PC: refresh through Dec 20 (584 games in 2026-27, 6,176 in all): exit 0, every check
+  passed, 0 parse warnings, all 47,869 shots of 2026-27 have a v1.4.1 row.
+  report_test_to_date rerun, model tab and methods updated (log loss v1.4.1 0.22842, O/E
+  1.020, tip-ins 93; 40-60 ft still 111, just inside the luck range).
+
 ## 2026-12-16
 
 - PC: refresh through Dec 15 (546 games in 2026-27, 6,138 in all): exit 0, every check

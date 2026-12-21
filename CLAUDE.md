@@ -75,7 +75,7 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 ## Where things stand
 
-Updated 2026-12-16 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
+Updated 2026-12-21 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
@@ -346,26 +346,26 @@ frozen 2026-12-15; next is step 3 at 800 games).
   kept in `shot_xg`** (owner's call); the v1.4 rows were scored on the table before the fix.
   The scorer only replaces its own version's rows. The saved model is gitignored, so it's
   only on the PC; rerunning the trainer rebuilds it.
-- **Data is through 2026-12-15** (refreshed 2026-12-16: 546 games in 2026-27, 6,138 games
-  and 523,770 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
-  Only v1.4.1 scores the new games in `shot_xg`.
+- **Data is through 2026-12-20** (refreshed 2026-12-21: 584 games in 2026-27, 6,176 games
+  and 527,000 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
+  Only v1.4.1 scores the new games in `shot_xg`, and every 2026-27 shot has its row.
 - **Site's 2026-27 numbers come from `results/test_to_date/`** (`model/report_test_to_date.py`,
   log `results/test_to_date.log`): every saved model (v1.4.1, v1.4, v1.3, v1.2) rescored on
   the test season as it stands, report only. Rerun it after a refresh before touching the
   copy. Training-time `results/<version>/` files stay frozen. The report prints loader
-  output first; the log keeps only from the "to date:" line down. Through Dec 15: log loss
-  v1.4.1 0.22925, v1.4 0.22921, v1.3 0.22947, v1.2 0.23122; O/E 1.023; AUC 0.7812. v1.4's
-  edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0003 now; the copy says it goes
+  output first; the log keeps only from the "to date:" line down. Through Dec 20: log loss
+  v1.4.1 0.22842, v1.4 0.22838, v1.3 0.22874, v1.2 0.23048; O/E 1.020; AUC 0.7813. v1.4's
+  edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0004 now; the copy says it goes
   back and forth.
   The run also writes `site/data/model_checks.json`, which feeds the filters on "Where it
   still struggles" (distance, angle, shot type, strength, play before; 500+ shots), so
   that section updates itself. Each bar shows the luck range, 100 ± 196/sqrt(xG): through
-  Dec 15 only wrist/snap (104) is outside it, barely.
+  Dec 20 only wrist/snap (104) is outside it, barely.
 - **v1.3-fenwick** (`model/train_v1_3_fenwick.py`, log in `results/v1_3_fenwick_train.log`):
   trained on 2022-23 to 2025-26 with recency weights (half-life 1 season). Chosen on late
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
-  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 15: AUC 0.7812,
-  O/E 1.028, tip-in O/E 0.897 (v1.2 on the same shots: 0.7747, 1.025, 0.791).
+  0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 20: AUC 0.7810,
+  O/E 1.025, tip-in O/E 0.910 (v1.2 on the same shots: 0.7747, 1.022, 0.803).
 - **Site copy is on v1.4.1** (model tab in `site/index.html`, `site/methods.html`): headline
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
@@ -564,7 +564,7 @@ expected" only mean something if xG doesn't know who's shooting or who's in net.
 becomes a separate layer later, for the game simulator.
 
 Still open, lower priority: keep refreshing the model tab's 2026-27 numbers as the season
-goes (refresh.sh, then report_test_to_date; last done 2026-12-16). The EDGE goalie comparison from FINDINGS is
+goes (refresh.sh, then report_test_to_date; last done 2026-12-21). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 
 Loose ends: there's no scheduled GitHub Actions refresh yet (`export/refresh.sh` runs by
