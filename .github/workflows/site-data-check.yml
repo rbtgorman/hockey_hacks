@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "37 15 * * *"   # UTC: 10:37 Eastern in winter, 11:37 in summer
   workflow_dispatch:
+    inputs:
+      practice:
+        description: Fail on purpose, to see that the email arrives
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,14 +36,14 @@ jobs:
         run: python -m export.check_fresh || true
 
   result:
-    name: ${{ needs.check.outputs.words || 'The site data check itself broke' }}
+    name: ${{ inputs.practice && 'Practice failure, nothing is wrong' || needs.check.outputs.words || 'The site data check itself broke' }}
     needs: check
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      STATUS: ${{ needs.check.outputs.status }}
-      WORDS: ${{ needs.check.outputs.words || 'The site data check itself broke' }}
+      STATUS: ${{ inputs.practice && 'practice' || needs.check.outputs.status }}
+      WORDS: ${{ inputs.practice && 'Practice failure, nothing is wrong' || needs.check.outputs.words || 'The site data check itself broke' }}
     steps:
       - run: |
           if [ "$STATUS" = ok ]; then echo "$WORDS"; exit 0; fi
