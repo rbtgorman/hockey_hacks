@@ -132,6 +132,7 @@ stop it on purpose when the data looks wrong: `ingest/fix_shifts.py`,
 | Shift parser tests | API and HTML shift parsing, playoff overtimes kept | `tests/test_parser_shifts.py`, `tests/test_parser_shifts_html.py` | CI |
 | Goalie in net vs shift chart | Which events say a goalie is in, and which no goalie shift covers | `tests/test_shift_checks.py` | CI (since 2026-11-17) |
 | Season in progress | The date's season has no line in `SEASONS` or no number in `SEASON_GAMES` (`ingest/config.py`) | `ingest/season.py`, `tests/test_season.py` | every refresh; the test in CI (since 2026-12-22) |
+| Site data check | The site is missing regular-season games finished two or more days ago (PC off, job not running) | `export/check_fresh.py`, `.github/workflows/site-data-check.yml` | daily on GitHub (since 2026-12-22); a failed run emails the owner |
 | Box score test | Rosters, positions, starting goalies | `tests/test_parser_landing.py` | CI |
 | Period page math | The odds math and regression to the mean | `tests/test_period_math.py` | CI |
 | Profile stats and ranks | Stat formulas, ties, thirds, minimums | `tests/test_profile_metrics.py` | CI |
