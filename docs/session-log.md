@@ -5,6 +5,7 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- Cloud: owner keeps GitHub as the only contact on the site; CLAUDE.md updated.
 - Cloud: finishers memo (`site/finishers.html`, `diagnostics/check_finishers.py`,
   `results/checks/finishers.txt`), "The quick version" and "Who made this" on the home page,
   `setup.sh`, SIMULATOR.md's status. Pages checked at 320, 375, 768 and 1440 px. setup.sh's
