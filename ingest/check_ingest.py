@@ -13,8 +13,10 @@ results/checks/data_audit.txt) made permanent, plus the parse-warning check
      because the game wasn't official yet is printed but doesn't stop: the next
      refresh fetches it again;
    - every game has an 'ok' play-by-play, shifts and rosters row;
-   - each finished season has regular-season games 0001-1312, no more, no less;
-   - the season in progress has every number from 1 up to its highest. A gap is
+   - each finished season has regular-season games 1 to its number in config.py's
+     SEASON_GAMES (1312, or 1344 from 2026-27), no more, no less;
+   - the season in progress has every number from 1 up to its highest, and none above
+     SEASON_GAMES. A gap is
      looked up on the NHL API: a game that isn't official yet (postponed, say)
      is printed, one that is official but missing stops the refresh.
    Playoff games aren't counted: their numbers depend on how series go.
@@ -38,12 +40,11 @@ import json
 import sys
 from datetime import date
 
-from .config import PBP_URL, RAW_DATA_DIR, SEASONS
+from .config import PBP_URL, RAW_DATA_DIR, SEASON_GAMES, SEASONS
 from .db import ensure_warning_columns, log_parse_warnings, pg_conn
 from .http_client import FetchError, fetch_json
 from .parser import parse_pbp
-
-SEASON_GAMES = 1312  # regular-season games in a 32-team season
+from .season import number_gaps
 
 
 def rows(cur, sql: str, params=None) -> list[tuple]:
@@ -90,19 +91,21 @@ def check_completeness(cur) -> list[str]:
         by_season.setdefault(season, set()).add(gid % 10000)
     for season in sorted(by_season):
         have = by_season[season]
-        extra = sorted(n for n in have if n > SEASON_GAMES)
+        full = SEASON_GAMES.get(season)
+        if full is None:
+            stops.append(f"{season}: no number in SEASON_GAMES in ingest/config.py")
+            continue
+        missing, extra = number_gaps(have, full, finished=season not in current)
         if extra:
-            stops.append(f"{season}: regular-season game numbers above {SEASON_GAMES}: {extra[:10]}")
+            stops.append(f"{season}: regular-season game numbers above {full}: {extra[:10]}")
         if season not in current:
-            missing = sorted(set(range(1, SEASON_GAMES + 1)) - have)
             if missing:
                 stops.append(f"{season}: {len(missing)} regular-season game(s) missing, "
                              f"e.g. {missing[:10]}")
             print(f"  {season}: {len(have)} regular-season games")
             continue
         top = max(have)
-        gaps = sorted(set(range(1, top + 1)) - have)
-        for n in gaps:
+        for n in missing:
             gid = int(f"{str(season)[:4]}02{n:04d}")
             try:
                 state = fetch_json(PBP_URL.format(game_id=gid)).get("gameState", "?")

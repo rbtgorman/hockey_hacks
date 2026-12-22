@@ -29,6 +29,15 @@ SEASONS = [
     (20252026, "2025-09-15", "2026-07-15"),
     (20262027, "2026-09-25", "2027-07-15"),  # in progress: ingest.run stops at yesterday
 ]
+# Regular-season games in each season: 82 a team through 2025-26, 84 from 2026-27 (32 teams).
+# A new season needs a line here and one above; ingest/season.py stops the refresh without both.
+SEASON_GAMES = {
+    20222023: 1312,
+    20232024: 1312,
+    20242025: 1312,
+    20252026: 1312,
+    20262027: 1344,
+}
 # --- Paths ---
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 RAW_DATA_DIR = PROJECT_ROOT / "raw_data"

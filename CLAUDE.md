@@ -80,6 +80,11 @@ Cloud sessions can't see those, so anything that matters goes here too.
   on, the data refreshes each morning and its log is `logs/morning.log` on the PC. It skips
   if the folder has uncommitted changes or unpushed commits, so leave the PC's folder clean.
 
+- **Games per season** are in `SEASON_GAMES` in `ingest/config.py`: 1,312 through 2025-26 (82
+  a team), 1,344 from 2026-27 (84). `check_ingest`, the data audit and the profiles' "is the
+  season over" check all read it. `LEAGUE_WINDOW = 1312` in `sim/ratings.py` is separate: it's
+  part of the frozen v0 settings and stays.
+
 ## Where things stand
 
 Updated 2026-12-22 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
@@ -268,7 +273,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   a must-be-zero check isn't 0 (`MUST_BE_ZERO`: missed-shot goals in check 3, checks 8,
   11, 12). New step `ingest/check_ingest.py` (after the shift steps) stops on
   completeness (games not OFF, non-ok ingest_log rows except "not official yet", games
-  missing an ok pbp/shifts/rosters row, finished seasons not exactly 1-1312, in-season
+  missing an ok pbp/shifts/rosters row, finished seasons not exactly 1 to their `SEASON_GAMES`, in-season
   gaps that the API says are official), goals that don't add up, or any dropped shot.
   Parse warnings are counted per game into ingest_log (migration
   `db/migrations/004_ingest_log_warnings.sql`: `parse_warnings`, `shots_dropped`,
@@ -319,11 +324,12 @@ frozen 2026-12-15; next is step 3 at 800 games).
     N, worked out once (`export.linemates --same-point`, 27 s; rerun only if the four
     seasons change). Full-season numbers sit beside them on the page, for reading only.
   - *Next season (October 2027):* the exporter switches by itself once the first 2027-28
-    game is official, and its seed is the season's number. By hand: add 2027-28's line to
-    `SEASONS` in `ingest/config.py` (season, first day, last day with playoffs).
+    game is official, and its seed is the season's number. By hand, both in
+    `ingest/config.py`: 2027-28's line in `SEASONS` (season, first day, last day with
+    playoffs) and its number of regular-season games in `SEASON_GAMES`.
     `refresh.sh` picks the season from the date, so it has nothing to change. From September
-    15, 2027, a missing line stops the refresh, and the morning job opens an issue, "new
-    season not set up". With the line in, no games yet is fine until 14 days after its first
+    15, 2027, the refresh stops if either is missing, and the morning job opens an issue, "new
+    season not set up". With both in, no games yet is fine until 14 days after its first
     day; after that it stops. The model tab's "so far" numbers stay on 2026-27
     (`TEST_SEASON` in `model/train_v1_3_fenwick.py`): what they should show in 2027-28 is the
     owner's call. Until then the linemates section keeps
@@ -500,11 +506,6 @@ frozen 2026-12-15; next is step 3 at 800 games).
   through Dec 21, 589 games, 778 files). Add the schedule (cron on the PC, about 8:00) only when the owner
   says go. For the failure issue to email them, "Include your own updates" has to be on in
   GitHub's notification settings.
-- **2026-27 has 1,344 regular-season games (84 a team), not 1,312** (NHL schedule, checked
-  2026-12-22). `SEASON_GAMES = 1312` in `ingest/check_ingest.py` stops the refresh once game
-  1313 is official, about April 8, 2027, so the morning job would fail every day from then.
-  `GAMES_PER_TEAM` (82, `export/profiles.py`) also decides when a season counts as over, and
-  `site/methods.html` says 82 a season. Needs a number per season; owner to OK the fix.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up

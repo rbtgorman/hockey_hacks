@@ -38,8 +38,9 @@ class Day(datetime.date):
 datetime.date = Day
 from ingest import season
 config = types.ModuleType("ingest.config")
-config.SEASONS = [(20262027, "2026-09-25", "2027-07-15")]
-if os.environ.get("ADDED"): config.SEASONS.append((20272028, "2027-09-25", "2028-07-15"))
+config.SEASONS, config.SEASON_GAMES = [(20262027, "2026-09-25", "2027-07-15")], {{20262027: 1344}}
+if "line" in os.environ.get("ADDED", ""): config.SEASONS.append((20272028, "2027-09-25", "2028-07-15"))
+if "games" in os.environ.get("ADDED", ""): config.SEASON_GAMES[20272028] = 1344
 sys.modules["ingest.config"] = config
 sys.exit(season.main())
 '''
@@ -164,13 +165,13 @@ def new_season(r):
     yield "Sept 14, 2027: still loads 2026-27", code == 0 and "ingest.run --seasons 20262027" in r.ran and not r.issue, out + r.ran
     r.start = r.git("rev-parse", "HEAD")
     r.calls.unlink()
-    for on in ("2027-09-15", "2027-10-12"):
-        code, out = r.run(ON=on)
-        yield f"{on}, 2027-28 not in SEASONS: stops before loading, pushes nothing", code == 1 and "ingest.run" not in r.ran and r.untouched and r.clean, out + r.ran
+    for on, added in (("2027-09-15", ""), ("2027-10-12", ""), ("2027-10-12", "line"), ("2027-10-12", "games")):
+        code, out = r.run(ON=on, ADDED=added)
+        yield f"{on}, 2027-28 has {added or 'nothing'} in config.py: stops before loading, pushes nothing", code == 1 and "ingest.run" not in r.ran and r.untouched and r.clean, out + r.ran
         yield "  and the issue says so", "Morning update failed: new season not set up" in r.issue and "Step: new season not set up" in r.issue, r.issue
         r.issues.unlink()
-    code, out = r.run(ON="2027-10-12", ADDED="1")
-    yield "once it has its line: loads 2027-28", code == 0 and "ingest.run --seasons 20272028" in r.ran and "fix_shifts --season 20272028" in r.ran and not r.issue, out + r.ran
+    code, out = r.run(ON="2027-10-12", ADDED="line games")
+    yield "once it has both: loads 2027-28", code == 0 and "ingest.run --seasons 20272028" in r.ran and "fix_shifts --season 20272028" in r.ran and not r.issue, out + r.ran
     code, out = r.run("20262027", script="refresh.sh", ON="2027-10-12")
     yield "a season given by hand still wins", code == 0 and "ingest.run --seasons 20262027" in r.ran, out
 

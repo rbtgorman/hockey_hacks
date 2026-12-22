@@ -51,7 +51,9 @@ import numpy as np
 import pandas as pd
 
 from export.built_at import keep_if_same
+from ingest.config import SEASON_GAMES
 from ingest.db import pg_conn
+from ingest.season import still_going
 
 from . import profile_metrics as pm
 
@@ -61,7 +63,6 @@ INDEX_BUDGET_KB = 150
 PROFILE_BUDGET_KB = 40
 SKATER_ROSTER = ["id", "name", "pos", "gp", "toi", "goals", "ixg", "on_xgf_pct_5v5"]
 GOALIE_ROSTER = ["id", "name", "gp", "toi", "sa", "ga", "xga", "gsax"]
-GAMES_PER_TEAM = 82
 
 TEAM_NAMES = {
     "ANA": "Anaheim Ducks", "ARI": "Arizona Coyotes", "BOS": "Boston Bruins",
@@ -363,11 +364,9 @@ def main() -> None:
             continue
         last_team.update(d["last_team"])
         label = season_label(season)
-        # A full season is every team's 82 games, each game counted once.
-        full = len(d["team"]) * GAMES_PER_TEAM // 2
         season_meta.append({"season": season, "label": label, "games": int(srow.games),
                             "in_progress": season == int(seasons["season"].max())
-                                           and int(srow.games) < full,
+                                           and still_going(int(srow.games), SEASON_GAMES[season]),
                             "first_date": str(srow.first_date), "last_date": str(srow.last_date)})
 
         sk_by_group = defaultdict(list)
