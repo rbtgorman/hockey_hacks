@@ -79,6 +79,19 @@ Updated 2026-12-21 (v1.4.1 live; matchup page and player colors live; simulator 
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
+- **Finishers memo live** (2026-12-22, owner's ask, from the hiring-pitfalls list: end in a
+  decision): `site/finishers.html`, linked from the home page (`#short`) and footer. A dated
+  memo on data through Dec 20: **its numbers stay as they are, don't refresh them.** Script
+  `diagnostics/check_finishers.py` (reads `site/data/players/` only, so it runs in the
+  cloud), record `results/checks/finishers.txt`. Grade it after the 2026-27 regular season,
+  games after Dec 20 only: Draisaitl + Gauthier under 11 goals per 10 xG, or the other
+  eight over 12, means it was wrong. For the simulator's shooter layer: goals / xG from
+  2022-25 carried into 2025-26 (best fifth 11.0 per 10 xG, worst 9.1), k about 93-100 xG.
+  Past finishing was also compared with 2026-27 so far once, while writing it (same
+  pattern, not on the page); no settings were picked on it.
+- **Home page** has "The quick version" (`#short`) and "Who made this" (`#about`; contact is
+  GitHub issues until the owner picks an email or LinkedIn). `setup.sh` runs the README's
+  setup in one go; it refuses if the live model's file is already there.
 - **Matchup page live** (2026-12-16, owner's go): `site/matchup.html?a=EDM&b=TOR&season=`,
   linked from the Teams & players page (a picker) and every team page; not a nav tab. Reads
   only `profiles_index.json`, `team_board.json` and the two `teams/` files, all in the
@@ -467,8 +480,11 @@ frozen 2026-12-15; next is step 3 at 800 games).
 ## Waiting on the owner
 
 - **hockeyhacks.com shows a security warning** (2026-12-22): it points at Netlify, but the
-  certificate only covers `*.netlify.app`. If the owner has that domain, add it under
-  Domain management in Netlify. The working address is hockeyhacks.netlify.app.
+  certificate only covers `*.netlify.app`. The owner has the domain and it's added in
+  Netlify; the DNS is right (checked), but Let's Encrypt provisioning failed. Set aside by
+  the owner on 2026-12-22. Retry "Provision certificate", or remove and re-add the domain.
+  The working address is hockeyhacks.netlify.app.
+- **Contact on the site:** which email or LinkedIn, if any, goes in "Who made this".
 - **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
   sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
   lists them; a cloud session can't see them). Two yeses needed:
