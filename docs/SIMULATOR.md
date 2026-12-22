@@ -1,9 +1,11 @@
 # Game simulator plan
 
-Status: plan only. The owner OK'd the direction on 2026-11-11 with five changes, now
-in this file (2026-11-17): penalties rated on power plays, an off-season pull toward
-average, one overall calibration rule, how the layers are tested, and one more item in
-"What v0 leaves out". Nothing built yet; v0 waits on the owner's go.
+Status (2026-12-22): v0 is built (`sim/`) and its settings were frozen on 2026-12-15
+(`results/sim_v0/selection.json`; the search is in `results/sim_v0/search2/`). On the
+seasons it was built on, its log loss is 0.6699 against Elo's 0.6736, but the range on that
+gap (-0.0079 to 0.0006) includes zero. Next is its one test, on 2026-27 after 800 games. The
+goalie and shooter layers aren't built. The rest of this file is the plan as the owner OK'd
+it on 2026-11-11, with the five changes from 2026-11-17 in it.
 
 The idea: rate every team from its xG, play each game out many times with those
 ratings, and count how often each team wins. Version 0 (v0) is team-level only. A goalie

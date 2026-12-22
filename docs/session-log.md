@@ -5,6 +5,10 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- Cloud: finishers memo (`site/finishers.html`, `diagnostics/check_finishers.py`,
+  `results/checks/finishers.txt`), "The quick version" and "Who made this" on the home page,
+  `setup.sh`, SIMULATOR.md's status. Pages checked at 320, 375, 768 and 1440 px. setup.sh's
+  database step ran on a scratch Postgres; its Python steps were only checked for order.
 - Cloud: README brought up to date (6,176 games, the four models through Dec 20, simulator
   frozen, screenshot in `docs/home.jpg`) and its setup steps fixed: migration 002 before the
   download, `features.build_features` before the Fenwick build, and the whole model chain up

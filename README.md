@@ -8,6 +8,8 @@ My personal NHL stats project. It pulls every game from the NHL's free public AP
 
 What's on it: how good the xG model is, [period scoring](https://hockeyhacks.netlify.app/periods), [every team and player](https://hockeyhacks.netlify.app/profiles), [any two teams side by side](https://hockeyhacks.netlify.app/matchup), and [whether linemates score together](https://hockeyhacks.netlify.app/linemates).
 
+**Short on time?** Read the [one-page memo](https://hockeyhacks.netlify.app/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season.
+
 ## What this is (and isn't, yet)
 
 The long-term goal is real game projections, something like what the baseball sites do. Hockey makes that hard. MLB puts pitch-by-pitch tracking data out there for anyone, and each team plays 162 games. The NHL gives you play-by-play, with a location for every shot, but its player-tracking data (NHL EDGE) only comes out as summaries. And 82 games isn't much. For "2+ goals in the 1st period," a team needs about 356 games before its own record tells you as much as the league average does.
@@ -101,9 +103,15 @@ The whole path from the NHL's API to the site, with every check along the way an
 
 ## Running it
 
-You need Python 3.10+ and PostgreSQL. Run everything from the repo's main folder.
+You need Python 3.10+ and PostgreSQL. Run everything from the repo's main folder. Copy `.env.example` to `.env`, fill in your database login, and then one command does the whole thing:
 
-**1. Install, and set up the database.** Copy `.env.example` to `.env` and fill in your database login. All three SQL files have to go in before the download. `hockeyviz` is the database name in `.env.example`.
+```bash
+./setup.sh
+```
+
+It stops at the first step that fails, and you can run it again. Here's what it does, if you'd rather go step by step:
+
+**1. Install, and set up the database.** All three SQL files have to go in before the download. `hockeyviz` is the database name in `.env.example`.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
