@@ -30,5 +30,8 @@ model/artifacts/
 .DS_Store
 Thumbs.db
 
+# The morning update's logs (export/morning.sh)
+logs/
+
 # Simulator data cache (rebuilt from the database by sim/data.py)
 sim/cache/
