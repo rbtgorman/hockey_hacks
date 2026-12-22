@@ -5,6 +5,9 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- PC: daily check on GitHub that fails, and so emails the owner, when the site is missing
+  games finished two or more days ago (`export/check_fresh.py`, `site-data-check.yml`, tested
+  on made-up schedules in CI).
 - PC: the morning update is on: cron, 8:00 every day. First run Dec 23.
 - PC: games per season in one place (`SEASON_GAMES` in `ingest/config.py`): 1,344 for 2026-27,
   1,312 before. `check_ingest`, the data audit and the profiles use it; a season without one

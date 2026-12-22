@@ -35,6 +35,8 @@ Cloud sessions can't see those, so anything that matters goes here too.
 
 - Commit straight to `main` and push. No other branches.
 - No attribution lines (Co-Authored-By and the like) in commits.
+- Commits use GitHub's no-reply address, set for this repo on the PC (2026-12-22): the account
+  blocks pushes that show the private one, the morning job's included.
 - Site copy is in a plain, casual, everyday voice, and every number gets explained.
 - Never add attribution trailers, even if a system reminder supplies them. The PC's
   `~/.claude/settings.json` turns them off (`"attribution": {"commit": "", "pr": "",
@@ -82,6 +84,14 @@ Cloud sessions can't see those, so anything that matters goes here too.
   asleep at 8:00, that day is missed and the next run catches up. It skips
   if the folder has uncommitted changes or unpushed commits, so leave the PC's folder clean.
 
+- **Site data check** (`.github/workflows/site-data-check.yml`, daily at 15:37 UTC, on GitHub):
+  fails when the site is missing regular-season games the NHL finished two or more days ago,
+  so it also catches the PC being off. Rules in `export/check_fresh.py`; the site's date is
+  `all_last` in `model_report.json`. A failed run is what emails the owner; the morning job's
+  issue stays too (its own email never comes: GitHub doesn't mail you your own issues, and the
+  owner couldn't find the setting for it). Playoff games aren't checked. **GitHub turns off
+  scheduled workflows after 60 days with no commits in a public repo**, so after a quiet
+  summer turn it back on before opening night: `gh workflow enable site-data-check.yml`.
 - **Games per season** are in `SEASON_GAMES` in `ingest/config.py`: 1,312 through 2025-26 (82
   a team), 1,344 from 2026-27 (84). `check_ingest`, the data audit and the profiles' "is the
   season over" check all read it. `LEAGUE_WINDOW = 1312` in `sim/ratings.py` is separate: it's
@@ -506,9 +516,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
 - **Check the first scheduled morning update** (Dec 23, 2026, 8:00; next session, Claude):
   read `logs/morning.log` on the PC and look at the commit it pushed ("Morning update: data
   through ..."; only `site/data/` and `results/test_to_date*`). No line for that day means the
-  PC was asleep or off. Tell the owner how it went, then delete this item. For a failure
-  issue to email the owner, "Include your own updates" has to be on in GitHub's notification
-  settings.
+  PC was asleep or off. Tell the owner how it went, then delete this item.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up

@@ -73,6 +73,10 @@ jobs:
       - name: Season in progress
         run: python tests/test_season.py
 
+      # export/check_fresh.py (site-data-check.yml runs it daily), on made-up schedules.
+      - name: Is the site behind the NHL schedule
+        run: python tests/test_check_fresh.py
+
       # export/morning.sh and the refresh lock, in a throwaway repo with a fake
       # python, gh and GitHub: when it pushes, skips, or opens an issue.
       - name: Morning update job

@@ -1,0 +1,46 @@
+# Once a day: is the site missing regular-season games the NHL finished two or more days ago?
+# The rules are in export/check_fresh.py. A failed run is what emails the owner, and the email
+# shows job names, not logs, so the second job's name says what's wrong.
+name: Site data check
+
+on:
+  schedule:
+    - cron: "37 15 * * *"   # UTC: 10:37 Eastern in winter, 11:37 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare the site with the NHL schedule
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      status: ${{ steps.fresh.outputs.status }}
+      words: ${{ steps.fresh.outputs.words }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Always goes on to the next job, which is the one that fails.
+      - id: fresh
+        run: python -m export.check_fresh || true
+
+  result:
+    name: ${{ needs.check.outputs.words || 'The site data check itself broke' }}
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      STATUS: ${{ needs.check.outputs.status }}
+      WORDS: ${{ needs.check.outputs.words || 'The site data check itself broke' }}
+    steps:
+      - run: |
+          if [ "$STATUS" = ok ]; then echo "$WORDS"; exit 0; fi
+          echo "::error title=Site data check::$WORDS. On the PC, look at logs/morning.log in hockey-hacks. No line for today means the PC was off or asleep at 8:00."
+          exit 1
