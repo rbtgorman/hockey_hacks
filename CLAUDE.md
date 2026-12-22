@@ -71,6 +71,8 @@ Cloud sessions can't see those, so anything that matters goes here too.
   charts from the API; they were recovered from the NHL's HTML TOI reports
   (`ingest/parser_shifts_html.py`, `ingest/run_shifts_html.py`).
 - Ingest only takes games whose gameState is OFF, so it's safe to run mid-season.
+- The site is https://hockeyhacks.com (certificate live since 2026-12-22; DNS is at
+  Cloudflare, keep both records on "DNS only"). hockeyhacks.netlify.app is the same site.
 - Netlify deploys from `main`. `export/refresh.sh` is the in-season data refresh.
 
 ## Where things stand
@@ -479,11 +481,6 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
-- **hockeyhacks.com shows a security warning** (2026-12-22): it points at Netlify, but the
-  certificate only covers `*.netlify.app`. The owner has the domain and it's added in
-  Netlify; the DNS is right (checked), but Let's Encrypt provisioning failed. Set aside by
-  the owner on 2026-12-22. Retry "Provision certificate", or remove and re-add the domain.
-  The working address is hockeyhacks.netlify.app.
 - **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
   sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
   lists them; a cloud session can't see them). Two yeses needed:

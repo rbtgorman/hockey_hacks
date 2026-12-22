@@ -5,6 +5,7 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- Cloud: hockeyhacks.com has its certificate; README and FINDINGS links point to it.
 - Cloud: owner keeps GitHub as the only contact on the site; CLAUDE.md updated.
 - Cloud: finishers memo (`site/finishers.html`, `diagnostics/check_finishers.py`,
   `results/checks/finishers.txt`), "The quick version" and "Who made this" on the home page,
