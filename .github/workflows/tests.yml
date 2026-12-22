@@ -64,6 +64,11 @@ jobs:
       - name: Profile metrics
         run: python tests/test_profile_metrics.py
 
+      # export/model_page.py is stdlib-only too: the sentences about the season
+      # in progress on the model tab and How it works, and the pages' slots.
+      - name: Model page wording
+        run: python tests/test_model_page.py
+
   compile:
     name: import-level syntax check
     runs-on: ubuntu-latest

@@ -6,6 +6,11 @@ v1.4.1-fenwick 3588.58351   0.22842 0.78135 1.01962    0.99560    0.92770
   v1.3-fenwick 3570.72332   0.22874 0.78100 1.02472    1.01401    0.90984
   v1.2-fenwick 3579.98250   0.23048 0.77468 1.02207    1.02355    0.80259
 
+Log loss gaps, newer minus older (95% from 1,000 game resamples; negative = newer better):
+  v1.4.1 - v1.4: +0.00004 (-0.00008 to +0.00017)
+  v1.4 - v1.3: -0.00036 (-0.00074 to +0.00004)
+  v1.3 - v1.2: -0.00175 (-0.00236 to -0.00110)
+
 Reliability, live model:
  bin    n  mean_pred  actual_rate  pred_vs_actual_gap
    0 4787     0.0039       0.0050             -0.0011
