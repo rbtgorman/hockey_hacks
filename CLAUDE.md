@@ -90,7 +90,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   Past finishing was also compared with 2026-27 so far once, while writing it (same
   pattern, not on the page); no settings were picked on it.
 - **Home page** has "The quick version" (`#short`) and "Who made this" (`#about`; contact is
-  GitHub issues until the owner picks an email or LinkedIn). `setup.sh` runs the README's
+  GitHub issues only, owner's call 2026-12-22). `setup.sh` runs the README's
   setup in one go; it refuses if the live model's file is already there.
 - **Matchup page live** (2026-12-16, owner's go): `site/matchup.html?a=EDM&b=TOR&season=`,
   linked from the Teams & players page (a picker) and every team page; not a nav tab. Reads
@@ -484,7 +484,6 @@ frozen 2026-12-15; next is step 3 at 800 games).
   Netlify; the DNS is right (checked), but Let's Encrypt provisioning failed. Set aside by
   the owner on 2026-12-22. Retry "Provision certificate", or remove and re-add the domain.
   The working address is hockeyhacks.netlify.app.
-- **Contact on the site:** which email or LinkedIn, if any, goes in "Who made this".
 - **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
   sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
   lists them; a cloud session can't see them). Two yeses needed:
