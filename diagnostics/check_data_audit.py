@@ -41,11 +41,12 @@ import numpy as np
 import pandas as pd
 import requests
 
-from ingest.config import PBP_URL, RAW_DATA_DIR, USER_AGENT, HTTP_TIMEOUT
+from ingest.check_ingest import in_progress_seasons
+from ingest.config import PBP_URL, RAW_DATA_DIR, SEASON_GAMES, USER_AGENT, HTTP_TIMEOUT
 from ingest.db import pg_conn
 from ingest.parser import parse_pbp
+from ingest.season import number_gaps
 
-SEASON_GAMES = 1312
 SEED = 20261111
 
 
@@ -92,23 +93,24 @@ def check1() -> None:
 
     reg = q("""SELECT season, game_id FROM games WHERE game_type = 2""")
     reg["num"] = reg.game_id % 10000
-    print("\nRegular-season game numbers (each season runs 0001..1312):")
+    print("\nRegular-season game numbers (1 to each season's SEASON_GAMES):")
+    current = in_progress_seasons()
     short_full = 0
     for s, grp in reg.groupby("season"):
         have = set(grp.num)
-        top = SEASON_GAMES if s < 20262027 else max(have)
-        missing = sorted(set(range(1, top + 1)) - have)
-        extra = sorted(n for n in have if n > SEASON_GAMES)
-        tag = "complete" if not missing and len(have) == SEASON_GAMES else ""
+        full = SEASON_GAMES[s]
+        missing, extra = number_gaps(have, full, finished=s not in current)
+        top = max(have) if s in current else full
+        tag = "complete" if not missing and len(have) == full else ""
         print(f"  {s}: {len(have)} games, numbers 1..{top} missing {len(missing)}"
               f" {missing[:15]}{' ...' if len(missing) > 15 else ''}"
-              f"{', above 1312: ' + str(extra) if extra else ''} {tag}")
-        if s < 20262027:
+              f"{f', above {full}: {extra}' if extra else ''} {tag}")
+        if s not in current:
             short_full += len(missing) + len(extra)
     verdict(not_off == 0 and n_fail == 0 and short_full == 0,
             f"games not OFF: {not_off}; ingest_log non-ok rows: {n_fail}; "
             f"full seasons with missing/extra game numbers: {short_full} "
-            "(2026-27 checked only up to its highest game number)")
+            "(a season in progress is checked only up to its highest game number)")
 
 
 # ---------------------------------------------------------------------------

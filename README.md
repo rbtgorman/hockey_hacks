@@ -12,7 +12,7 @@ What's on it: how good the xG model is, [period scoring](https://hockeyhacks.com
 
 ## What this is (and isn't, yet)
 
-The long-term goal is real game projections, something like what the baseball sites do. Hockey makes that hard. MLB puts pitch-by-pitch tracking data out there for anyone, and each team plays 162 games. The NHL gives you play-by-play, with a location for every shot, but its player-tracking data (NHL EDGE) only comes out as summaries. And 82 games isn't much. For "2+ goals in the 1st period," a team needs about 356 games before its own record tells you as much as the league average does.
+The long-term goal is real game projections, something like what the baseball sites do. Hockey makes that hard. MLB puts pitch-by-pitch tracking data out there for anyone, and each team plays 162 games. The NHL gives you play-by-play, with a location for every shot, but its player-tracking data (NHL EDGE) only comes out as summaries. And 84 games isn't much (it was 82 before 2026-27). For "2+ goals in the 1st period," a team needs about 356 games before its own record tells you as much as the league average does.
 
 So I'm building it in order, and testing each piece before anything gets stacked on it:
 

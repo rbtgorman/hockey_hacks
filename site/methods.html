@@ -85,8 +85,8 @@
       <dl class="parts">
         <dt>What it is</dt><dd>The games and shots everything else is built on.</dd>
         <dt>Where it's from</dt><dd>The NHL's public API (<code>api-web.nhle.com</code> and <code>api.nhle.com</code>): play-by-play, shift charts and box scores. It all goes into a PostgreSQL database (the code's in <code>ingest/</code>). The counts come from <code>results/test_to_date.log</code> and <code>site/data/periods_index.json</code>.</dd>
-        <dt>How it's figured</dt><dd>Only finished games get loaded, so a game that's still going never counts. <span class="ex"><span data-m="all_games">…</span> games (regular season and playoffs, <span data-m="all_first">…</span> to <span data-m="all_last">…</span>) with <span data-m="all_shots">…</span> unblocked shots.</span> The period page only uses the regular season: 1,312 games in each full season and <span id="cur-games">…</span> so far in <span id="cur-label">the season in progress</span>.</dd>
-        <dt>What it tells you</dt><dd>Tons of shots, but not a lot of games per team, just 82 a season. <mark>That's the main reason this site sizes teams up instead of predicting them.</mark></dd>
+        <dt>How it's figured</dt><dd>Only finished games get loaded, so a game that's still going never counts. <span class="ex"><span data-m="all_games">…</span> games (regular season and playoffs, <span data-m="all_first">…</span> to <span data-m="all_last">…</span>) with <span data-m="all_shots">…</span> unblocked shots.</span> The period page only uses the regular season: 1,312 games in each season from 2022-23 to 2025-26, and <span id="cur-games">…</span> so far in <span id="cur-label">the season in progress</span>.</dd>
+        <dt>What it tells you</dt><dd>Tons of shots, but not a lot of games per team, just 84 a season (82 before 2026-27). <mark>That's the main reason this site sizes teams up instead of predicting them.</mark></dd>
       </dl>
     </article>
 
