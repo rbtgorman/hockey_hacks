@@ -71,7 +71,7 @@ def main():
     check("only the finished ones count that day", "2027-01-10", "2027-01-14", {"2027-01-11": upcoming + done * 3 + [(2, "FINAL")]}, {"2027-01-11": 4})
     get = nhl(summer)
     missing(D("2027-01-12"), D("2027-01-13"), get)
-    same("up to date: doesn't even ask the NHL", get.asked, [])
+    same("up to date: still asks the NHL once", get.asked, [D("2027-01-11")])
 
     print("The words")
     same("several days", message(D("2026-12-20"), {D("2026-12-22"): 8, D("2026-12-21"): 5}), "Site stops at Dec 20: 13 finished games missing, Dec 21 to Dec 22")

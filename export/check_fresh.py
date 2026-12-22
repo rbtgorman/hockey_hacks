@@ -45,8 +45,12 @@ def fetch(day: date) -> dict:
 
 
 def missing(last: date, today: date, get=fetch) -> dict[date, int]:
-    """{day: finished regular-season games} after the site's date, up to two days ago."""
-    end, day, out = today - timedelta(days=SLACK_DAYS), last + timedelta(days=1), {}
+    """{day: finished regular-season games} after the site's date, up to two days ago.
+
+    Asks the NHL at least once even when the site is up to date, so if the API ever stops
+    answering, that shows up right away and not on the day it's needed."""
+    end, out = today - timedelta(days=SLACK_DAYS), {}
+    day = min(last + timedelta(days=1), end)
     while day <= end:
         for d in get(day)["gameWeek"]:
             when = date.fromisoformat(d["date"])
