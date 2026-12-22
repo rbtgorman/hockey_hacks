@@ -2,13 +2,13 @@
 
 My personal NHL stats project. It pulls every game from the NHL's free public API into PostgreSQL, checks it for problems, rates every shot with an expected-goals (xG) model, and shows how teams do period by period, with the luck taken into account.
 
-**Site:** [hockeyhacks.netlify.app](https://hockeyhacks.netlify.app). Every number on it is explained on the [How it works](https://hockeyhacks.netlify.app/methods) page.
+**Site:** [hockeyhacks.com](https://hockeyhacks.com). Every number on it is explained on the [How it works](https://hockeyhacks.com/methods) page.
 
-[![The Hockey Hacks home page: a rink with a dot for every goal of 2026-27 so far](docs/home.jpg)](https://hockeyhacks.netlify.app)
+[![The Hockey Hacks home page: a rink with a dot for every goal of 2026-27 so far](docs/home.jpg)](https://hockeyhacks.com)
 
-What's on it: how good the xG model is, [period scoring](https://hockeyhacks.netlify.app/periods), [every team and player](https://hockeyhacks.netlify.app/profiles), [any two teams side by side](https://hockeyhacks.netlify.app/matchup), and [whether linemates score together](https://hockeyhacks.netlify.app/linemates).
+What's on it: how good the xG model is, [period scoring](https://hockeyhacks.com/periods), [every team and player](https://hockeyhacks.com/profiles), [any two teams side by side](https://hockeyhacks.com/matchup), and [whether linemates score together](https://hockeyhacks.com/linemates).
 
-**Short on time?** Read the [one-page memo](https://hockeyhacks.netlify.app/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season.
+**Short on time?** Read the [one-page memo](https://hockeyhacks.com/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season.
 
 ## What this is (and isn't, yet)
 
@@ -18,7 +18,7 @@ So I'm building it in order, and testing each piece before anything gets stacked
 
 1. **Get the data.** Done. 6,176 games (regular season and playoffs) from 2022-23 through December 20, 2026, and 527,000 unblocked shots.
 2. **Figure out shot quality.** In progress. The xG model works. It doesn't know who shot or who was in net, on purpose, so goals minus xG means something.
-3. **Size up teams fairly.** In progress. That's the [period scoring page](https://hockeyhacks.netlify.app/periods).
+3. **Size up teams fairly.** In progress. That's the [period scoring page](https://hockeyhacks.com/periods).
 4. **Simulate games.** In progress ([docs/SIMULATOR.md](docs/SIMULATOR.md)). The first version, which rates teams only, is built in `sim/`, and its settings were locked in on December 15, 2026. On the three seasons used to pick those settings, it did a little better than plain Elo ratings (log loss 0.6699 vs. 0.6736, lower is better), but the gap is small enough that it could be luck. The real test is on 2026-27, once, after 800 games. Goalie and shooter skill come after that as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes.
 
 ## Getting the data in, and catching problems
