@@ -3,6 +3,14 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-22
+
+- Cloud: README brought up to date (6,176 games, the four models through Dec 20, simulator
+  frozen, screenshot in `docs/home.jpg`) and its setup steps fixed: migration 002 before the
+  download, `features.build_features` before the Fenwick build, and the whole model chain up
+  to v1.4.1. The database setup was run on an empty Postgres; the download, training and
+  exports weren't run (no database or NHL API in the cloud).
+
 ## 2026-12-21
 
 - PC: the linemates page's this-season section compares with the four seasons at the same

@@ -466,6 +466,9 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
+- **hockeyhacks.com shows a security warning** (2026-12-22): it points at Netlify, but the
+  certificate only covers `*.netlify.app`. If the owner has that domain, add it under
+  Domain management in Netlify. The working address is hockeyhacks.netlify.app.
 - **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
   sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
   lists them; a cloud session can't see them). Two yeses needed:
@@ -603,7 +606,8 @@ expected" only mean something if xG doesn't know who's shooting or who's in net.
 becomes a separate layer later, for the game simulator.
 
 Still open, lower priority: keep refreshing the model tab's 2026-27 numbers as the season
-goes (refresh.sh, then report_test_to_date; last done 2026-12-21). The EDGE goalie comparison from FINDINGS is
+goes (refresh.sh, then report_test_to_date; last done 2026-12-21), and with them the
+README's game counts and its "through" table (last done 2026-12-22). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 
 Loose ends: there's no scheduled GitHub Actions refresh yet (`export/refresh.sh` runs by

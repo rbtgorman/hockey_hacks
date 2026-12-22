@@ -4,16 +4,20 @@ My personal NHL stats project. It pulls every game from the NHL's free public AP
 
 **Site:** [hockeyhacks.netlify.app](https://hockeyhacks.netlify.app). Every number on it is explained on the [How it works](https://hockeyhacks.netlify.app/methods) page.
 
+[![The Hockey Hacks home page: a rink with a dot for every goal of 2026-27 so far](docs/home.jpg)](https://hockeyhacks.netlify.app)
+
+What's on it: how good the xG model is, [period scoring](https://hockeyhacks.netlify.app/periods), [every team and player](https://hockeyhacks.netlify.app/profiles), [any two teams side by side](https://hockeyhacks.netlify.app/matchup), and [whether linemates score together](https://hockeyhacks.netlify.app/linemates).
+
 ## What this is (and isn't, yet)
 
 The long-term goal is real game projections, something like what the baseball sites do. Hockey makes that hard. MLB puts pitch-by-pitch tracking data out there for anyone, and each team plays 162 games. The NHL gives you play-by-play, with a location for every shot, but its player-tracking data (NHL EDGE) only comes out as summaries. And 82 games isn't much. For "2+ goals in the 1st period," a team needs about 356 games before its own record tells you as much as the league average does.
 
 So I'm building it in order, and testing each piece before anything gets stacked on it:
 
-1. **Get the data.** Done. 5,877 games (regular season and playoffs) from 2022-23 through November 9, 2026, and 502,509 unblocked shots.
+1. **Get the data.** Done. 6,176 games (regular season and playoffs) from 2022-23 through December 20, 2026, and 527,000 unblocked shots.
 2. **Figure out shot quality.** In progress. The xG model works. It doesn't know who shot or who was in net, on purpose, so goals minus xG means something.
 3. **Size up teams fairly.** In progress. That's the [period scoring page](https://hockeyhacks.netlify.app/periods).
-4. **Simulate games.** In progress ([docs/SIMULATOR.md](docs/SIMULATOR.md)). The engine and ratings are built and tested in `sim/`, but nothing's locked in yet. A team-level version comes first, then goalie and shooter skill as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes a test on a season it never saw.
+4. **Simulate games.** In progress ([docs/SIMULATOR.md](docs/SIMULATOR.md)). The first version, which rates teams only, is built in `sim/`, and its settings were locked in on December 15, 2026. On the three seasons used to pick those settings, it did a little better than plain Elo ratings (log loss 0.6699 vs. 0.6736, lower is better), but the gap is small enough that it could be luck. The real test is on 2026-27, once, after 800 games. Goalie and shooter skill come after that as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes.
 
 ## Getting the data in, and catching problems
 
@@ -24,7 +28,7 @@ Every step is safe to rerun. During the season, the update checks itself as it g
   - `ingest/check_ingest.py` stops it if a game is missing, a download failed, the goals don't add up to the final score, or the parser dropped a shot. Every play the parser skips gets counted, so nothing disappears quietly.
   - `ingest/fix_shifts.py` stops it if the play-by-play has a goalie in net that neither shift source has on the ice.
   - `features/build_features_fenwick.py` runs 12 checks on the shot table, and four of them have to come back zero or the build stops: goals on missed shots, a label that gives the answer away, labels that only exist for some of the seasons, and a shot whose "play right before" is the stoppage it caused.
-- **Tests on every push:** GitHub Actions runs the parser tests (on Python 3.10 and 3.12), the period and profile math, the calibration stats, and leak tests that make sure a later game can't change an earlier rating. None of it needs the database or the API.
+- **Tests on every push:** GitHub Actions runs the parser tests (on Python 3.10 and 3.12), the period and profile math, the calibration stats, the simulator's rules, and leak tests that make sure a later game can't change an earlier rating. None of it needs the database or the API.
 - **What isn't checked yet:** that's written down too, with every check above, in [docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md).
 
 ## How the model works
@@ -50,9 +54,22 @@ The latest versions, from [results/leaderboard.md](results/leaderboard.md):
 Quick guide to the columns:
 - **AUC** is how often a goal gets a higher xG than a shot that didn't go in. 0.5 is a coin flip.
 - **Biggest calibration gap:** sort the shots into ten groups by xG. This is the largest difference between predicted and actual scoring in any group.
-- **Goals ÷ predicted:** 1.00 is dead on. v1.4.1 is 25 goals short (1.4%) on 2026-27 so far.
+- **Goals ÷ predicted:** 1.00 is dead on. Over 1, more went in than the model called for.
 
-AUC only compares within the same test season. The table shows each model's numbers from the day it was made. Through November 9 (23,378 shots, `results/test_to_date/`), on the same shots: log loss 0.2296 for v1.4.1, 0.2295 for v1.4 and v1.3, 0.2315 for v1.2; tip-ins go in 91 times per 100 expected for v1.4.1, 89 for v1.3 and 78 for v1.2. v1.4's small early edge over v1.3 is gone. v1.4.1 replaced v1.4 on principle (the stoppage leak), not on score. My older models that only used shots on goal (v1 through v2.3) are kept in the leaderboard so they still reproduce.
+AUC only compares within the same test season. The table shows each model's numbers from the day it was made, so the "2026-27 so far" rows only cover the start of the season.
+
+Here are the same models on the same 47,869 shots, through December 20, 2026 (`results/test_to_date/`):
+
+| Version | Log loss (lower is better) | AUC | Goals ÷ predicted | Tip-in goals per 100 expected |
+|---|---|---|---|---|
+| v1.2-fenwick | 0.2305 | 0.775 | 1.022 | 80 |
+| v1.3-fenwick | 0.2287 | 0.781 | 1.025 | 91 |
+| v1.4-fenwick | 0.2284 | 0.781 | 1.022 | 93 |
+| **v1.4.1-fenwick** | **0.2284** | **0.781** | **1.020** | **93** |
+
+v1.4.1 called for 3,589 goals and there were 3,659, so it's 70 short, about 2%. It's basically tied with v1.4. It replaced v1.4 on principle (the stoppage leak), not on score. v1.4's edge over v1.3 is tiny and has gone back and forth.
+
+My older models that only used shots on goal (v1 through v2.3) are kept in the leaderboard so they still reproduce.
 
 ## Stuff I learned the hard way
 
@@ -74,8 +91,8 @@ The full write-up is in [docs/FINDINGS.md](docs/FINDINGS.md).
 | `diagnostics/` | One-off checks (shot drift, tip-ins, rinks, on-ice counts and more). What they found is in `results/checks/`. |
 | `features/` | Builds the shot tables and the shooter and goalie skill estimates |
 | `model/` | Trains each version and saves every shot's xG to `shot_xg` |
-| `sim/` | The game simulator (still being built) |
-| `export/` | Builds the data for the period scoring, team and player pages in `site/data/` |
+| `sim/` | The game simulator (first version built, waiting on its one real test) |
+| `export/` | Builds the data for the site's pages in `site/data/` |
 | `site/` | The Netlify site: plain HTML, no build step |
 | `results/` | Metrics, logs and calibration plots for every version |
 | `tests/` | Script-style tests, and GitHub Actions runs them on every push. Run them yourself with `python tests/test_period_math.py` and so on, not pytest. |
@@ -84,32 +101,63 @@ The whole path from the NHL's API to the site, with every check along the way an
 
 ## Running it
 
-You need Python 3.10+ and PostgreSQL. Copy `.env.example` to `.env` and fill in your database login. Then:
+You need Python 3.10+ and PostgreSQL. Run everything from the repo's main folder.
+
+**1. Install, and set up the database.** Copy `.env.example` to `.env` and fill in your database login. All three SQL files have to go in before the download. `hockeyviz` is the database name in `.env.example`.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m ingest.run --init-schema
-.venv/bin/python -m ingest.run --seasons all
-.venv/bin/python -m ingest.run_stage_a --init-schema
-.venv/bin/python -m ingest.run_stage_a --seasons all
+createdb hockeyviz
+psql -v ON_ERROR_STOP=1 -d hockeyviz -f db/schema.sql -f db/schema_stage_a.sql -f db/migrations/002_plays_context_actors.sql
 ```
 
-Also apply `db/migrations/002_plays_context_actors.sql` with `psql`. Then build the shot table, train, score and export:
+**2. Download the games, then fix and check them.** This is thousands of games, so it takes a while. If it stops, run it again and it picks up where it left off.
 
 ```bash
+.venv/bin/python -m ingest.run --seasons all
+.venv/bin/python -m ingest.run_stage_a --seasons all
+.venv/bin/python -m ingest.run_shifts_html
+.venv/bin/python -m ingest.fix_shifts
+.venv/bin/python -m ingest.check_ingest
+```
+
+**3. Build the shot tables.** The first one is the old shots-on-goal table. The second one checks itself against it, so you need both.
+
+```bash
+.venv/bin/python -m features.build_features
 .venv/bin/python -m features.build_features_fenwick
+```
+
+**4. Train the models, in order.** Saved models aren't in the repo, and each version gets compared with the one before it, so you have to build the whole chain to get to v1.4.1. This rewrites the files in `results/` with your numbers. The last step stops on purpose if it can't match the numbers I got, which can happen if the NHL has corrected old games or your package versions are different.
+
+```bash
+.venv/bin/python -m model.train_v1_fenwick
+.venv/bin/python -m model.train_v1_1_fenwick
 .venv/bin/python -m model.train_v1_2_fenwick
+.venv/bin/python -m model.train_v1_3_fenwick
+.venv/bin/python -m model.train_v1_4_fenwick --stage final
+.venv/bin/python -m model.train_v1_4_1_fenwick
+```
+
+**5. Score every shot and build the site's data.**
+
+```bash
 .venv/bin/python -m model.score_fenwick
 .venv/bin/python -m export.period_tables
+.venv/bin/python -m export.profiles
+.venv/bin/python -m export.team_board
+.venv/bin/python -m export.goal_map
+.venv/bin/python -m export.linemates
 ```
 
 During the season, `export/refresh.sh` runs the whole update for the current season. Then commit `site/data/` and push to update the site.
 
 ## What's next
 
+- **The simulator's one test:** 2026-27, once 800 games are in, with the settings already locked.
 - **Done lately:** the 'short' misses are out, the tip-in drop is explained (the NHL calls more shots tip-ins since 2025-26), the settings search and distance rule are in (v1.4), and the stoppage leak is closed (v1.4.1). Rinks were checked for recording shots differently: a few log shots about 1 ft closer or farther than the same teams' other games, but goals ÷ xG at those rinks doesn't move the way it would if that were scorekeeping, so the model stays as is ([write-up](docs/FINDINGS.md)).
 - **Shooters and goalies stay out of xG on purpose,** so goals minus xG and goals saved above expected mean something. Their skill comes in later as its own layer, for the game simulator.
-- **Keep the test clean.** 2025-26 has been looked at a lot now, so 2026-27 becomes the next real test.
+- **Keep the test clean.** 2025-26 has been looked at a lot now, so 2026-27 only gets used to report how the models are doing, never to pick between them.
 
 ## Credits
 
