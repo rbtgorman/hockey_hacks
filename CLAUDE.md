@@ -87,7 +87,8 @@ Cloud sessions can't see those, so anything that matters goes here too.
 - **Site data check** (`.github/workflows/site-data-check.yml`, daily at 15:37 UTC, on GitHub):
   fails when the site is missing regular-season games the NHL finished two or more days ago,
   so it also catches the PC being off. Rules in `export/check_fresh.py`; the site's date is
-  `all_last` in `model_report.json`. A failed run is what emails the owner; the morning job's
+  `all_last` in `model_report.json`. To test the email:
+  `gh workflow run site-data-check.yml -f practice=true` (leaves a red run). A failed run is what emails the owner; the morning job's
   issue stays too (its own email never comes: GitHub doesn't mail you your own issues, and the
   owner couldn't find the setting for it). Playoff games aren't checked. **GitHub turns off
   scheduled workflows after 60 days with no commits in a public repo**, so after a quiet
