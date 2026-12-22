@@ -9,7 +9,7 @@ pushes. Commit hashes point to the details.
   frozen, screenshot in `docs/home.jpg`) and its setup steps fixed: migration 002 before the
   download, `features.build_features` before the Fenwick build, and the whole model chain up
   to v1.4.1. The database setup was run on an empty Postgres; the download, training and
-  exports weren't run (no database or NHL API in the cloud).
+  exports weren't run (no database or NHL API in the cloud). (`b72cece`)
 
 ## 2026-12-21
 
