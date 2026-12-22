@@ -5,6 +5,11 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- PC: the morning update is on: cron, 8:00 every day. First run Dec 23.
+- PC: games per season in one place (`SEASON_GAMES` in `ingest/config.py`): 1,344 for 2026-27,
+  1,312 before. `check_ingest`, the data audit and the profiles use it; a season without one
+  stops with "new season not set up". Copy that said 82 games fixed on the home page, How it
+  works, the period page and the README. 2026-27 still shows as in progress. (`f58f1a6`)
 - PC: the model tab and How it works fill in this season's numbers from
   `site/data/model_report.json` (owner OK'd the wording rules). Every slot compared with the
   live pages first: same numbers, only wording changed. (`1e3c35a`)
