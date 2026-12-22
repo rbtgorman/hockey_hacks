@@ -69,6 +69,15 @@ jobs:
       - name: Model page wording
         run: python tests/test_model_page.py
 
+      # ingest/season.py: which season is in progress, from made-up dates.
+      - name: Season in progress
+        run: python tests/test_season.py
+
+      # export/morning.sh and the refresh lock, in a throwaway repo with a fake
+      # python, gh and GitHub: when it pushes, skips, or opens an issue.
+      - name: Morning update job
+        run: python tests/test_morning.py
+
   compile:
     name: import-level syntax check
     runs-on: ubuntu-latest

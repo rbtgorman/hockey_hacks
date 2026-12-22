@@ -15,14 +15,16 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 from tqdm import tqdm
 
-from .config import SHIFTS_URL, BOXSCORE_URL, RAW_DATA_DIR
+from .config import SHIFTS_URL, BOXSCORE_URL, RAW_DATA_DIR, SEASONS
 from .http_client import fetch_json, FetchError
 from .parser_shifts import parse_shifts
 from .parser_landing import parse_landing
+from .season import may_be_empty
 from .db import (
     pg_conn, init_schema, insert_shifts, insert_rosters,
     upsert_player_updates, log_ingest,
@@ -119,6 +121,9 @@ def run(season: int | None, max_games: int | None, skip_rosters: bool, skip_shif
         done_rosters = already_ingested_rosters(conn) if not skip_rosters else set()
 
     if not all_games:
+        if season and may_be_empty(season, date.today(), SEASONS):
+            print(f"Season {season} has no games yet. Nothing to do.")
+            return
         season_str = f"season {season}" if season else "any season"
         print(f"No games in DB for {season_str}. Run play-by-play ingest first.")
         sys.exit(1)
