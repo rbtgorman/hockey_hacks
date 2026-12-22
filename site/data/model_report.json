@@ -1,0 +1,124 @@
+{
+ "text": {
+  "season": "2026-27",
+  "shots": "47,869",
+  "games": "584",
+  "first": "September 29",
+  "last": "December 20",
+  "last_year": "December 20, 2026",
+  "all_games": "6,176",
+  "all_shots": "527,000",
+  "all_first": "October 7, 2022",
+  "all_last": "December 20, 2026",
+  "rate": "7.6%",
+  "one_in": "13",
+  "rate_sum": "3,659 ÷ 47,869 = 7.6%",
+  "rate_note": "That's higher than the 7.2% over the four full seasons before it.",
+  "oe": "1.02",
+  "oe_note": "It called for 3,589 goals and there were 3,659, so it came up 70 short, about 2%. 1.00 would be dead on.",
+  "oe_so_far": "It's 70 goals short so far, about 2%.",
+  "oe_sum": "3,659 goals ÷ 3,589 predicted = 1.02",
+  "oe_3": "1.020",
+  "auc": "0.781",
+  "auc_pct": "78%",
+  "auc_list": "v1.4.1 0.7813, v1.4 0.7815, v1.3 0.7810, v1.2 0.7747",
+  "auc_v14_v13": "0.7815 and 0.7810",
+  "miss": "0.65",
+  "group_size": "4,790",
+  "group_note": "The biggest gap is in group 9 of 10, counting up from the worst chances: 14.12% predicted, 14.77% went in, 0.65 percentage points apart. Luck alone can move that group by up to about 0.99 points, so this gap could just be luck.",
+  "ll_list": "v1.4.1 0.2284, v1.4 0.2284, v1.3 0.2287, v1.2 0.2305",
+  "seg_list": "Shots from 40 to 60 feet 111 (11,273 shots), shots from 60+ feet 88 (5,550 shots), tip-ins 93 (4,800 shots).",
+  "tip_old": "v1.3 has tip-ins at 91 and v1.2 at 80",
+  "luck_note": "From 40 to 60 feet it expected 305 goals, so luck covers 88.8 to 111.2. The number there is 111.0, which is inside it.",
+  "v141_v14_ll_new": "0.2284",
+  "v141_v14_ll_old": "0.2284",
+  "v141_v14_auc_new": "0.781",
+  "v141_v14_auc_old": "0.781",
+  "v141_v14_oe_new": "1.02",
+  "v141_v14_oe_old": "1.02",
+  "v141_v14_tip_new": "93",
+  "v141_v14_tip_old": "93",
+  "v141_v14_note": "Through December 20, v1.4 has the better log loss by 0.00004 (0.22838 vs. 0.22842). With a different set of games, that could land anywhere from v1.4.1 ahead by 0.00008 to v1.4 ahead by 0.00017, so it's a tie.",
+  "v141_v14_tie": "so far it's a tie",
+  "v141_v14_tips": "On tip-ins, they're the same: 93 goals for every 100 expected.",
+  "v14_v13_ll_new": "0.2284",
+  "v14_v13_ll_old": "0.2287",
+  "v14_v13_auc_new": "0.781",
+  "v14_v13_auc_old": "0.781",
+  "v14_v13_oe_new": "1.02",
+  "v14_v13_oe_old": "1.02",
+  "v14_v13_tip_new": "93",
+  "v14_v13_tip_old": "91",
+  "v14_v13_note": "Through December 20, v1.4 has the better log loss by 0.00036 (0.22838 vs. 0.22874). With a different set of games, that could land anywhere from v1.4 ahead by 0.00074 to v1.3 ahead by 0.00004, so it's a tie.",
+  "v14_v13_tie": "so far it's a tie",
+  "v14_v13_tips": "On tip-ins, v1.4 is closer to 100 (v1.4 93, v1.3 91).",
+  "v13_v12_ll_new": "0.2287",
+  "v13_v12_ll_old": "0.2305",
+  "v13_v12_auc_new": "0.781",
+  "v13_v12_auc_old": "0.775",
+  "v13_v12_oe_new": "1.02",
+  "v13_v12_oe_old": "1.02",
+  "v13_v12_tip_new": "91",
+  "v13_v12_tip_old": "80",
+  "v13_v12_note": "Through December 20, v1.3 has the better log loss by 0.00174 (0.22874 vs. 0.23048). With a different set of games, v1.3 would still be ahead, by 0.00110 to 0.00236, so that's more than luck usually explains.",
+  "v13_v12_tie": "so far v1.3 is ahead by more than luck usually explains",
+  "v13_v12_tips": "On tip-ins, v1.3 is closer to 100 (v1.3 91, v1.2 80)."
+ },
+ "mark": [
+  "v13_v12_ll_new",
+  "v13_v12_auc_new",
+  "v13_v12_tip_new"
+ ],
+ "groups": [
+  [
+   0.003865,
+   0.005014,
+   4787
+  ],
+  [
+   0.010762,
+   0.008356,
+   4787
+  ],
+  [
+   0.018685,
+   0.019428,
+   4787
+  ],
+  [
+   0.028915,
+   0.034677,
+   4787
+  ],
+  [
+   0.042134,
+   0.03614,
+   4787
+  ],
+  [
+   0.058698,
+   0.064563,
+   4786
+  ],
+  [
+   0.078825,
+   0.080844,
+   4787
+  ],
+  [
+   0.104325,
+   0.104241,
+   4787
+  ],
+  [
+   0.141206,
+   0.147692,
+   4787
+  ],
+  [
+   0.262249,
+   0.263422,
+   4787
+  ]
+ ]
+}

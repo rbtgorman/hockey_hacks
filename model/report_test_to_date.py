@@ -10,7 +10,9 @@ Writes results/test_to_date/:
     reliability.csv   the live model's ten equal-count groups
     segments.csv      O/E by segment for every model
 and site/data/model_checks.json, the live model's segments for the home page's "Where it
-still struggles" filters (kinds of shot with SITE_MIN_SHOTS or more).
+still struggles" filters (kinds of shot with SITE_MIN_SHOTS or more), and
+site/data/model_report.json, every number and sentence about the season on the model tab
+and How it works (worded by export/model_page.py).
 
 Usage (repo root, with the project venv's python):
     .venv/bin/python3 -m model.report_test_to_date
@@ -22,7 +24,10 @@ import json
 import warnings
 
 import joblib
+import numpy as np
 import pandas as pd
+
+from export import model_page
 
 from model import train_v1 as v1
 from model import train_v1_fenwick as v1f
@@ -39,6 +44,23 @@ TARGET = v14.TARGET
 SITE_JSON = RESULTS_DIR.parent / "site" / "data" / "model_checks.json"
 SITE_DIMENSIONS = ["distance", "angle", "shot_type", "strength", "last_event"]
 SITE_MIN_SHOTS = 500
+GAP_SEED = 20262027        # fixed, so the same games always give the same ranges
+
+
+def loss_gaps(y, preds, game_ids, n_boot=1000):
+    """Log loss of each newer model minus the older one, with 95% ranges from game resamples."""
+    _, g = np.unique(game_ids, return_inverse=True)
+    G = g.max() + 1
+    n = np.bincount(g, minlength=G)
+    draws = np.random.default_rng(GAP_SEED).multinomial(G, np.full(G, 1 / G), size=n_boot)
+    loss = {v: -np.where(y == 1, np.log(p), np.log1p(-p)) for v, p in preds.items()}
+    names = {short: full for full, short in model_page.SHORT.items()}
+    out = {}
+    for new, old in model_page.PAIRS:
+        d = np.bincount(g, loss[names[new]] - loss[names[old]], G)
+        lo, hi = np.percentile(draws @ d / (draws @ n), [2.5, 97.5])
+        out[(new, old)] = (float(d.sum() / n.sum()), float(lo), float(hi))
+    return out
 
 
 def write_site_json(segs: pd.DataFrame, first, last) -> None:
@@ -95,12 +117,26 @@ def main() -> None:
     segs = pd.concat(frames, ignore_index=True)
     segs.to_csv(OUT / "segments.csv", index=False)
     write_site_json(segs, first, last)
+    gaps = loss_gaps(y.astype(int), preds, base["game_id"].to_numpy())
+    live = segs[segs.model == DEFAULT_VERSION].set_index("segment")
+    model_page.write(
+        season=f"{str(v13.TEST_SEASON)[:4]}-{str(v13.TEST_SEASON)[6:]}",
+        games=int(summary.games[0]), goals=int(y.sum()), first=str(first), last=str(last),
+        totals=dict(zip(("shots", "games", "first", "last"), (*totals[:2], *map(str, totals[2:])))),
+        models={model_page.SHORT[r.model]: {"n": int(r.n), "xg": r.xg, "log_loss": r.log_loss, "auc": r.auc,
+                                            "o_e": r.o_e, "tipin_o_e": r.tipin_o_e} for r in summary.itertuples()},
+        gaps=gaps, groups=[(r.mean_pred, r.actual_rate, int(r.n)) for r in rel.itertuples()],
+        segments={k: {"shots": int(live.n[k]), "goals": int(live.observed[k]), "xg": float(live.predicted[k])}
+                  for k in ("40-60 ft", "60+ ft", "tip-in")})
 
     print(f"{v13.TEST_SEASON} to date: {first} to {last}, {summary.games[0]} games, "
           f"{len(base):,} attempts, {int(y.sum()):,} goals. Live model: {DEFAULT_VERSION}.")
     print(f"Whole table: {totals[0]:,} attempts in {totals[1]:,} games, {totals[2]} to {totals[3]}.")
     print(summary[["model", "xg", "log_loss", "auc", "o_e", "cal_slope", "tipin_o_e"]]
           .to_string(index=False, float_format=lambda v: f"{v:.5f}"))
+    print("\nLog loss gaps, newer minus older (95% from 1,000 game resamples; negative = newer better):")
+    for (new, old), (gap, lo, hi) in gaps.items():
+        print(f"  {new} - {old}: {gap:+.5f} ({lo:+.5f} to {hi:+.5f})")
     print("\nReliability, live model:")
     print(rel.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     worst = rel.loc[rel["pred_vs_actual_gap"].abs().idxmax()]

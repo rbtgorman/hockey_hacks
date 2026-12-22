@@ -80,7 +80,7 @@ details { border-top: 2px solid var(--ink); }
 details:last-of-type { border-bottom: 2px solid var(--ink); }
 summary { cursor: pointer; font-weight: 750; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
 summary::after { content: "+"; font: 700 28px/1 Body; }
-details[open]>summary::after { content: "\\2013"; }
+details[open]>summary::after { content: "\2013"; }
 summary::-webkit-details-marker { display: none; }
 .old summary { font: italic 900 clamp(30px,3.6vw,48px)/1 var(--display); text-transform: uppercase; align-items: center; }
 .old .two { padding: 12px 0 48px; }
