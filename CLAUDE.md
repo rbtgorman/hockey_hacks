@@ -73,11 +73,16 @@ Cloud sessions can't see those, so anything that matters goes here too.
 - Ingest only takes games whose gameState is OFF, so it's safe to run mid-season.
 - The site is https://hockeyhacks.com (certificate live since 2026-12-22; DNS is at
   Cloudflare, keep both records on "DNS only"). hockeyhacks.netlify.app is the same site.
-- Netlify deploys from `main`. `export/refresh.sh` is the in-season data refresh.
+- Netlify deploys from `main`. `export/refresh.sh` is the in-season data refresh. It works
+  out the season from the date (`ingest/season.py`; a new one counts from September 15).
+- `export/morning.sh` is the morning update: refresh, checks, one commit of `site/data/` and
+  `results/test_to_date*`, push. **The schedule is off until the owner says go.** Once it's
+  on, the data refreshes each morning and its log is `logs/morning.log` on the PC. It skips
+  if the folder has uncommitted changes or unpushed commits, so leave the PC's folder clean.
 
 ## Where things stand
 
-Updated 2026-12-21 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
+Updated 2026-12-22 (v1.4.1 live; matchup page and player colors live; simulator v0 steps 1 and 2 done, settings frozen; review steps 1a, 1b, 4 and 5 done; step 6, the search, done 2026-12-15,
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
@@ -314,8 +319,14 @@ frozen 2026-12-15; next is step 3 at 800 games).
     N, worked out once (`export.linemates --same-point`, 27 s; rerun only if the four
     seasons change). Full-season numbers sit beside them on the page, for reading only.
   - *Next season (October 2027):* the exporter switches by itself once the first 2027-28
-    game is official, and its seed is the season's number. By hand: change `refresh.sh`'s
-    default `SEASON` to 20272028, or no new games load. Until then the section keeps
+    game is official, and its seed is the season's number. By hand: add 2027-28's line to
+    `SEASONS` in `ingest/config.py` (season, first day, last day with playoffs).
+    `refresh.sh` picks the season from the date, so it has nothing to change. From September
+    15, 2027, a missing line stops the refresh, and the morning job opens an issue, "new
+    season not set up". With the line in, no games yet is fine until 14 days after its first
+    day; after that it stops. The model tab's "so far" numbers stay on 2026-27
+    (`TEST_SEASON` in `model/train_v1_3_fenwick.py`): what they should show in 2027-28 is the
+    owner's call. Until then the linemates section keeps
     2026-27's final numbers under "so far", dated. The four seasons stay as they are;
     adding 2026-27 to them is the owner's call (`MAIN_SEASONS` in the check script, rerun
     it, `--four-seasons` and `--same-point`, and retype the page's fixed numbers).
@@ -384,15 +395,15 @@ frozen 2026-12-15; next is step 3 at 800 games).
   only on the PC; rerunning the trainer rebuilds it.
 - **Data is through 2026-12-20** (refreshed 2026-12-21: 584 games in 2026-27, 6,176 games
   and 527,000 attempts in all; 0 parse warnings, 0 dropped shots, must-be-zero checks 0).
-  Only v1.4.1 scores the new games in `shot_xg`, and every 2026-27 shot has its row.
+  Only v1.4.1 scores the new games in `shot_xg`, and every 2026-27 shot has its row. The
+  PC's database is a day ahead of the site (589 games, through Dec 21, from the practice run);
+  the next refresh publishes it.
 - **Site's 2026-27 numbers come from `results/test_to_date/`** (`model/report_test_to_date.py`,
   log `results/test_to_date.log`): every saved model (v1.4.1, v1.4, v1.3, v1.2) rescored on
-  the test season as it stands, report only. Rerun it after a refresh before touching the
-  copy. Training-time `results/<version>/` files stay frozen. The report prints loader
+  the test season as it stands, report only. It's a step in `refresh.sh`. Training-time `results/<version>/` files stay frozen. The report prints loader
   output first; the log keeps only from the "to date:" line down. Through Dec 20: log loss
   v1.4.1 0.22842, v1.4 0.22838, v1.3 0.22874, v1.2 0.23048; O/E 1.020; AUC 0.7813. v1.4's
-  edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0004 now; the copy says it goes
-  back and forth.
+  edge over v1.3 was 0.0002 at launch, gone on Nov 9, 0.0004 now, a tie by the page's rule.
   The run also writes `site/data/model_checks.json`, which feeds the filters on "Where it
   still struggles" (distance, angle, shot type, strength, play before; 500+ shots), so
   that section updates itself. Each bar shows the luck range, 100 ± 196/sqrt(xG): through
@@ -402,13 +413,16 @@ frozen 2026-12-15; next is step 3 at 800 games).
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
   0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 20: AUC 0.7810,
   O/E 1.025, tip-in O/E 0.910 (v1.2 on the same shots: 0.7747, 1.022, 0.803).
+- **This season's numbers and sentences on the model tab and How it works fill themselves
+  in** (2026-12-22) from `site/data/model_report.json`, written by
+  `model/report_test_to_date.py` on every refresh. The wording rules (OK'd by the owner) are
+  at the top of `export/model_page.py`; never type a 2026-27 number into those pages.
 - **Site copy is on v1.4.1** (model tab in `site/index.html`, `site/methods.html`): headline
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
   fine-tuning (`#v14`) and tip-ins (`#v13`, which the profile pages' xG note links to),
   "Where it still struggles" (filters, drawn from `site/data/model_checks.json`), and "Why xG doesn't know who's
-  shooting" (`#finishing`, the ~8% story). When 2026-27 fills in, refresh those numbers from
-  `results/test_to_date/`.
+  shooting" (`#finishing`, the ~8% story).
 - **Rink check done, no fix** (2026-11-10, `diagnostics/check_rinks.py`,
   `results/checks/rinks.txt`, FINDINGS "Checking rinks for scorekeeping"). Owner's rules:
   group by `games.venue` (20+ games a season), 2022-23 to 2025-26 each season on its own,
@@ -481,24 +495,16 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
-- **The morning update: built and tested, NOT committed, schedule off** (2026-12-21). It's
-  sitting as uncommitted changes in the PC's folder; don't throw them away (`git status`
-  lists them; a cloud session can't see them). Two yeses needed:
-  1. The wording rules for the model tab and How it works (top of `export/model_page.py`:
-     tie / ahead by the log loss gap's 95% range, short / too many / dead on, closer to 100,
-     inside / outside the luck range, higher / lower than 7.2%; no season age, predictions or
-     guessed reasons). `site/model.js` fills both pages from `site/data/model_report.json`.
-  2. Commit and push all of it, then one practice run: `export/morning.sh --practice` (it
-     skips unless the folder is clean and pushed). Show the owner the result; only then add
-     the schedule (cron, about 8:00), and only with their OK.
-  - Owner's conditions, all built in: every 2026-27 shot has a v1.4.1 row before any push
-    (`model/check_scored.py`); never touches or runs `sim/`; `refresh.sh` takes a lock; skips
-    if there are uncommitted changes; doesn't edit this file or the session log. The failure
-    issue holds only the step and date. Still to do with the commit: one standing line here
-    saying the data refreshes each morning and its log is `logs/morning.log`.
-  - It pushes with the PC's SSH key (`~/.ssh/id_ed25519`, no passphrase, dry run worked with
-    nobody logged in). The owner needs "Include your own updates" on in GitHub's
-    notification settings, or the failure issue won't email them.
+- **The morning update's schedule** (2026-12-22): the wording rules are OK'd and the job is
+  committed. The practice run passed on 2026-12-22 (4 min; it would have pushed data
+  through Dec 21, 589 games, 778 files). Add the schedule (cron on the PC, about 8:00) only when the owner
+  says go. For the failure issue to email them, "Include your own updates" has to be on in
+  GitHub's notification settings.
+- **2026-27 has 1,344 regular-season games (84 a team), not 1,312** (NHL schedule, checked
+  2026-12-22). `SEASON_GAMES = 1312` in `ingest/check_ingest.py` stops the refresh once game
+  1313 is official, about April 8, 2027, so the morning job would fail every day from then.
+  `GAMES_PER_TEAM` (82, `export/profiles.py`) also decides when a season counts as over, and
+  `site/methods.html` says 82 a season. Needs a number per season; owner to OK the fix.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up
@@ -617,11 +623,9 @@ live xG, for good**, finishing priors included. "Goals minus xG" and "goals save
 expected" only mean something if xG doesn't know who's shooting or who's in net. That skill
 becomes a separate layer later, for the game simulator.
 
-Still open, lower priority: keep refreshing the model tab's 2026-27 numbers as the season
-goes (refresh.sh, then report_test_to_date; last done 2026-12-21), and with them the
-README's game counts and its "through" table (last done 2026-12-22). The EDGE goalie comparison from FINDINGS is
+Still open, lower priority: the README's game counts and its "through" table don't update
+themselves (last done 2026-12-22). The EDGE goalie comparison from FINDINGS is
 now part of the simulator's goalie layer.
 
-Loose ends: there's no scheduled GitHub Actions refresh yet (`export/refresh.sh` runs by
-hand on the PC). Each refresh commits a few hundred small files under `site/data/`, and player
+Loose ends: each refresh commits a few hundred small files under `site/data/`, and player
 names come from play-by-play, so they show as "C. McDavid".

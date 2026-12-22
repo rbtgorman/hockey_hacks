@@ -5,6 +5,16 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-22
 
+- PC: the model tab and How it works fill in this season's numbers from
+  `site/data/model_report.json` (owner OK'd the wording rules). Every slot compared with the
+  live pages first: same numbers, only wording changed. (`1e3c35a`)
+- PC: morning update job committed, schedule still off. The refresh works out the season from
+  the date and stops with "new season not set up" if it has no line in `ingest/config.py`;
+  tested with made-up dates. (`c959f4d`)
+- PC: practice run passed: 4 min, 589 games through Dec 21, all 48,291 shots of 2026-27 have a
+  v1.4.1 row, 778 files it would have committed, nothing published. It ran in a clone, before
+  the push. Found on the way: 2026-27 has 1,344 games, and `check_ingest` stops above 1,312
+  (about April 8); waiting on the owner.
 - Cloud: hockeyhacks.com has its certificate; README and FINDINGS links point to it.
 - Cloud: owner keeps GitHub as the only contact on the site; CLAUDE.md updated.
 - Cloud: finishers memo (`site/finishers.html`, `diagnostics/check_finishers.py`,

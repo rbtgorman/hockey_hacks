@@ -117,8 +117,9 @@ in the middle of a season.
 - Plain HTML pages read those JSON files. There's no database behind the site. Netlify
   publishes whatever is on `main`.
 
-**In season**, `export/refresh.sh` runs steps 1-6 for the current season (lines 17-27)
-and stops at the first command that fails (`set -euo pipefail`, line 13). Three steps
+**In season**, `export/refresh.sh` runs steps 1-6 for the season in progress and
+stops at the first command that fails (`set -euo pipefail`). It works out the season from
+the date (`ingest/season.py`) and stops if that season has no line in `ingest/config.py`. Three steps
 stop it on purpose when the data looks wrong: `ingest/fix_shifts.py`,
 `ingest/check_ingest.py` and the shot-table build (section 3).
 
@@ -130,6 +131,7 @@ stop it on purpose when the data looks wrong: `ingest/fix_shifts.py`,
 | Player-in-event test | Who hit, who drew the penalty and so on, and the count of dropped shots | `tests/test_parser_actors.py` | CI (since 2026-11-11) |
 | Shift parser tests | API and HTML shift parsing, playoff overtimes kept | `tests/test_parser_shifts.py`, `tests/test_parser_shifts_html.py` | CI |
 | Goalie in net vs shift chart | Which events say a goalie is in, and which no goalie shift covers | `tests/test_shift_checks.py` | CI (since 2026-11-17) |
+| Season in progress | The date's season has no line in `ingest/config.py` | `ingest/season.py`, `tests/test_season.py` | every refresh; the test in CI (since 2026-12-22) |
 | Box score test | Rosters, positions, starting goalies | `tests/test_parser_landing.py` | CI |
 | Period page math | The odds math and regression to the mean | `tests/test_period_math.py` | CI |
 | Profile stats and ranks | Stat formulas, ties, thirds, minimums | `tests/test_profile_metrics.py` | CI |
