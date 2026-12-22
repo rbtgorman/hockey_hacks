@@ -76,8 +76,10 @@ Cloud sessions can't see those, so anything that matters goes here too.
 - Netlify deploys from `main`. `export/refresh.sh` is the in-season data refresh. It works
   out the season from the date (`ingest/season.py`; a new one counts from September 15).
 - `export/morning.sh` is the morning update: refresh, checks, one commit of `site/data/` and
-  `results/test_to_date*`, push. **The schedule is off until the owner says go.** Once it's
-  on, the data refreshes each morning and its log is `logs/morning.log` on the PC. It skips
+  `results/test_to_date*`, push. The PC's cron runs it at 8:00 every
+  day since 2026-12-22 (`crontab -l`; remove the line to turn it off), so the data refreshes
+  each morning. Its log is `logs/morning.log` on the PC, one line a day. If the PC is off or
+  asleep at 8:00, that day is missed and the next run catches up. It skips
   if the folder has uncommitted changes or unpushed commits, so leave the PC's folder clean.
 
 - **Games per season** are in `SEASON_GAMES` in `ingest/config.py`: 1,312 through 2025-26 (82
@@ -501,11 +503,12 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
-- **The morning update's schedule** (2026-12-22): the wording rules are OK'd and the job is
-  committed. The practice run passed on 2026-12-22 (4 min; it would have pushed data
-  through Dec 21, 589 games, 778 files). Add the schedule (cron on the PC, about 8:00) only when the owner
-  says go. For the failure issue to email them, "Include your own updates" has to be on in
-  GitHub's notification settings.
+- **Check the first scheduled morning update** (Dec 23, 2026, 8:00; next session, Claude):
+  read `logs/morning.log` on the PC and look at the commit it pushed ("Morning update: data
+  through ..."; only `site/data/` and `results/test_to_date*`). No line for that day means the
+  PC was asleep or off. Tell the owner how it went, then delete this item. For a failure
+  issue to email the owner, "Include your own updates" has to be on in GitHub's notification
+  settings.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up
