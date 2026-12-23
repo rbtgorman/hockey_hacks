@@ -64,23 +64,9 @@ jobs:
       - name: Profile metrics
         run: python tests/test_profile_metrics.py
 
-      # export/model_page.py is stdlib-only too: the sentences about the season
-      # in progress on the model tab and How it works, and the pages' slots.
-      - name: Model page wording
-        run: python tests/test_model_page.py
-
-      # ingest/season.py: which season is in progress, from made-up dates.
-      - name: Season in progress
+      # ingest/season.py: missing and extra games against SEASON_GAMES in config.py.
+      - name: Games per season
         run: python tests/test_season.py
-
-      # export/check_fresh.py (site-data-check.yml runs it daily), on made-up schedules.
-      - name: Is the site behind the NHL schedule
-        run: python tests/test_check_fresh.py
-
-      # export/morning.sh and the refresh lock, in a throwaway repo with a fake
-      # python, gh and GitHub: when it pushes, skips, or opens an issue.
-      - name: Morning update job
-        run: python tests/test_morning.py
 
   compile:
     name: import-level syntax check

@@ -85,7 +85,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>The games and shots everything else is built on.</dd>
         <dt>Where it's from</dt><dd>The NHL's public API (<code>api-web.nhle.com</code> and <code>api.nhle.com</code>): play-by-play, shift charts and box scores. It all goes into a PostgreSQL database (the code's in <code>ingest/</code>). The counts come from <code>results/test_to_date.log</code> and <code>site/data/periods_index.json</code>.</dd>
-        <dt>How it's figured</dt><dd>Only finished games get loaded, so a game that's still going never counts. <span class="ex"><span data-m="all_games">…</span> games (regular season and playoffs, <span data-m="all_first">…</span> to <span data-m="all_last">…</span>) with <span data-m="all_shots">…</span> unblocked shots.</span> The period page only uses the regular season: 1,312 games in each season from 2022-23 to 2025-26, and <span id="cur-games">…</span> so far in <span id="cur-label">the season in progress</span>.</dd>
+        <dt>How it's figured</dt><dd>Only finished games get loaded, so a game that's still going never counts. <span class="ex">6,176 games (regular season and playoffs, October 7, 2022 to December 20, 2026) with 527,000 unblocked shots.</span> The period page only uses the regular season: 1,312 games in each season from 2022-23 to 2025-26, and <span id="cur-games">584</span> so far in <span id="cur-label">2026-27</span>.</dd>
         <dt>What it tells you</dt><dd>Tons of shots, but not a lot of games per team, just 84 a season (82 before 2026-27). <mark>That's the main reason this site sizes teams up instead of predicting them.</mark></dd>
       </dl>
     </article>
@@ -122,7 +122,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>How many unblocked shots turned into goals.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
-        <dt>How it's figured</dt><dd>Goals ÷ unblocked shots. <span class="ex"><span data-m="season">…</span> so far: <span data-m="rate_sum">…</span></span>, about 1 in <span data-m="one_in">…</span>. <span data-m="rate_note">…</span></dd>
+        <dt>How it's figured</dt><dd>Goals ÷ unblocked shots. <span class="ex">2026-27 so far: 3,659 ÷ 47,869 = 7.6%</span>, about 1 in 13. Over the four full seasons before it, it was about 7.2%, so this one will likely settle down.</dd>
         <dt>What it tells you</dt><dd><mark>That's your average shot.</mark> Every xG number is measured against it.</dd>
       </dl>
     </article>
@@ -131,8 +131,7 @@
   <!-- ========================= CHECKING THE MODEL ========================= -->
   <section id="checks">
     <h2>Is the model any good?</h2>
-    <p class="intro">All of these checks use <span data-m="season">…</span> so far: <span data-m="shots">…</span> shots from <span data-m="first">…</span> to <span data-m="last_year">…</span> that the model never saw while I was building it. Testing on games it's never seen is the only honest way to know if it works. The numbers get updated as more games are played, so they move.</p>
-    <p class="intro" data-m-error hidden>This season's numbers didn't load, so they're blank for now. Try reloading the page.</p>
+    <p class="intro">All of these checks use 2026-27 so far: 47,869 shots from September 29 to December 20, 2026 that the model never saw while I was building it. Testing on games it's never seen is the only honest way to know if it works. That's only about twelve weeks of games, so the numbers will move as the season goes on.</p>
 
     <article class="entry" id="oe">
       <h3>Goals vs. what it predicted (O/E)</h3>
@@ -140,8 +139,8 @@
       <dl class="parts">
         <dt>What it is</dt><dd>Real goals ÷ the goals the model called for. O/E is short for observed over expected.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
-        <dt>How it's figured</dt><dd>Add up the xG on every 2026-27 shot so far to get predicted goals, then divide the real goals by that. <span class="ex"><span data-m="oe_sum">…</span></span> (<span data-m="oe_3">…</span> before rounding).</dd>
-        <dt>What it tells you</dt><dd><mark>1.00 means it's right on average.</mark> <span data-m="oe_so_far">…</span> My older models, which only learned from shots on goal, were at 1.07 to 1.08 on 2024-25 (<code>results/leaderboard.md</code>).</dd>
+        <dt>How it's figured</dt><dd>Add up the xG on every 2026-27 shot so far to get predicted goals, then divide the real goals by that. <span class="ex">3,659 goals ÷ 3,589 predicted = 1.02</span> (1.020 before rounding).</dd>
+        <dt>What it tells you</dt><dd><mark>1.00 means it's right on average.</mark> It's 70 goals short so far, about 2%. My older models, which only learned from shots on goal, were at 1.07 to 1.08 on 2024-25 (<code>results/leaderboard.md</code>).</dd>
       </dl>
     </article>
 
@@ -151,7 +150,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>How well the model sorts shots. Does a goal get a higher xG than a shot that didn't go in?</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
-        <dt>How it's figured</dt><dd>Take every pair of one goal and one non-goal from 2026-27 so far. AUC is how often the goal had the higher xG (a tie counts as half). <span class="ex">On the same shots: <span data-m="auc_list">…</span>.</span></dd>
+        <dt>How it's figured</dt><dd>Take every pair of one goal and one non-goal from 2026-27 so far. AUC is how often the goal had the higher xG (a tie counts as half). <span class="ex">0.781.</span> On the same shots, v1.4 and v1.3 get 0.781 too (0.7813, 0.7815 and 0.7810) and v1.2 gets 0.775.</dd>
         <dt>What it tells you</dt><dd><mark>0.5 is a coin flip and 1.0 would be perfect.</mark> It doesn't tell you if the percentages themselves are right. That's what O/E and the next check are for.</dd>
       </dl>
     </article>
@@ -162,7 +161,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>Whether you can take the model's percentages at face value all the way up and down, not just on average.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/reliability.csv</code>.</dd>
-        <dt>How it's figured</dt><dd>Sort the 2026-27 shots by xG and split them into ten even groups of about <span data-m="group_size">…</span>. In each group, compare the average xG with how many actually went in. <span class="ex" data-m="group_note">…</span></dd>
+        <dt>How it's figured</dt><dd>Sort the 2026-27 shots by xG and split them into ten even groups of about 4,790. In each group, compare the average xG with how many actually went in. <span class="ex">The biggest gap is in the second-highest group: 14.12% predicted, 14.77% went in, 0.65 percentage points apart.</span> With only about 4,790 shots in a group, a gap that size can just be luck.</dd>
         <dt>What it tells you</dt><dd><mark>If every group is close, a 5% shot and a 25% shot are both priced right.</mark> A game simulator adds these chances up, so getting them right matters more than ranking shots perfectly.</dd>
       </dl>
     </article>
@@ -173,7 +172,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>One score for how close every shot's xG was to what actually happened. Lower is better.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code> (the models on 2026-27), <code>results/v1_4-fenwick/search.csv</code> (picking v1.4) and <code>results/v1_3-fenwick/selection.csv</code> (picking v1.3).</dd>
-        <dt>How it's figured</dt><dd>Each shot gets a penalty: minus the log of the chance the model gave to what really happened. A goal it called 50% costs 0.69; a goal it called 5% costs 3.0. Then average them. <span class="ex"><span data-m="season">…</span> so far, all on the same shots: <span data-m="ll_list">…</span>.</span> To pick v1.4, I scored 50 combos of settings on the second half of 2025-26: <span class="ex">the best got 0.2207, v1.3's settings 0.2210.</span> To pick v1.3, I scored the two fixes on the second half of 2025-26: <span class="ex">counting recent seasons more 0.2210, the era flag 0.2213, no fix at all 0.2217.</span></dd>
+        <dt>How it's figured</dt><dd>Each shot gets a penalty: minus the log of the chance the model gave to what really happened. A goal it called 50% costs 0.69; a goal it called 5% costs 3.0. Then average them. <span class="ex">2026-27 so far, all on the same shots: v1.4.1 0.2284, v1.4 0.2284, v1.3 0.2287, v1.2 0.2305.</span> To pick v1.4, I scored 50 combos of settings on the second half of 2025-26: <span class="ex">the best got 0.2207, v1.3's settings 0.2210.</span> To pick v1.3, I scored the two fixes on the second half of 2025-26: <span class="ex">counting recent seasons more 0.2210, the era flag 0.2213, no fix at all 0.2217.</span></dd>
         <dt>What it tells you</dt><dd>It punishes confident misses hard, so it checks the ranking and the percentages at the same time. That's why it picked the winner. The number on its own doesn't mean much; <mark>it's only for comparing models on the same shots</mark>, and the gaps here are small.</dd>
       </dl>
     </article>
@@ -184,7 +183,7 @@
       <dl class="parts">
         <dt>What it is</dt><dd>O/E for one kind of shot, times 100.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/segments.csv</code>, the v1.4.1-fenwick rows.</dd>
-        <dt>How it's figured</dt><dd>Goals ÷ total xG for that kind of shot in 2026-27 so far, × 100. <span class="ex" data-m="seg_list">…</span> On the same shots, <span data-m="tip_old">…</span>. The striped luck range is 100 give or take 196 ÷ the square root of the expected goals. <span class="ex" data-m="luck_note">…</span></dd>
+        <dt>How it's figured</dt><dd>Goals ÷ total xG for that kind of shot in 2026-27 so far, × 100. <span class="ex">Shots from 40 to 60 feet 111 (11,273 shots), shots from 60+ feet 88 (5,550 shots), tip-ins 93 (4,800 shots).</span> On the same shots, v1.3 has tip-ins at 91 and v1.2 at 80. The striped luck range is 100 give or take 196 ÷ the square root of the expected goals. <span class="ex">From 40 to 60 feet it expected 305 goals, so luck covers about 89 to 111.</span> The 111 there is just barely inside it (111.0 against 111.2).</dd>
         <dt>What it tells you</dt><dd><mark>100 means it's right.</mark> Under 100, the model's too high on that kind of shot. Over 100, it's too low. If the number's inside the luck range, you can't tell a real miss from a few lucky bounces yet. And with this many kinds of shots to look at, one or two will land outside it by chance.</dd>
       </dl>
     </article>
@@ -196,7 +195,7 @@
         <dt>What it is</dt><dd>170 shots where the "what happened right before" input was a whistle the shot itself caused, which gave away how the shot ended.</dd>
         <dt>Where it's from</dt><dd><code>features/build_features_fenwick.py</code> (the fix), <code>docs/FINDINGS.md</code> (the write-up), <code>results/test_to_date/summary.csv</code> (the table).</dd>
         <dt>How it's figured</dt><dd>Play only restarts with a faceoff, so a whistle with no faceoff between it and the shot came from the shot. <span class="ex">170 shots from 2022-23 on, all logged in the same second as the whistle. 97 went in: 97 ÷ 170 = 57%. v1.4 gave them 97.8 xG.</span> The fix skips whistles when looking for the previous play, and only those 170 shots changed. v1.4.1 is v1.4's recipe retrained on the fixed shots, with 1,692 trees.</dd>
-        <dt>What it tells you</dt><dd><mark>The model was being handed part of the answer on those shots.</mark> Fixing it was the right call whether or not the score moved, so <span data-m="season">…</span> is only reported. <span data-m="v141_v14_note">…</span></dd>
+        <dt>What it tells you</dt><dd><mark>The model was being handed part of the answer on those shots.</mark> Fixing it was the right call whether or not the score moved, so 2026-27 is only reported: <span class="ex">log loss 0.22842 for v1.4.1, 0.22838 for v1.4</span> through December 20, a tie.</dd>
       </dl>
     </article>
 
@@ -373,7 +372,6 @@
 </div></div>
 
 <script src="key.js"></script>
-<script src="model.js"></script>
 <script>
 /* The k table and the current-season count come from the same index file the period page reads,
    so they stay right when the export is refreshed. */

@@ -3,6 +3,16 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-23
+
+- Cloud: the automatic morning update is undone (owner's ask). Gone: `export/morning.sh`, the
+  season worked out from the date, the daily site data check on GitHub, and the model tab and
+  How it works filling in their own numbers. Site data and pages are back to December 20,
+  exactly as they were before it. Kept: 1,344 games in 2026-27 and the 84-game wording, a
+  separate fix. The schedule line on the PC is the owner's to remove.
+- PC: the one scheduled run, at 8:00, finished and pushed 600 games through December 22
+  (`ec7cc65`, tests passed, no failure issue); undone above.
+
 ## 2026-12-22
 
 - PC: daily check on GitHub that fails, and so emails the owner, when the site is missing

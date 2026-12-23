@@ -158,7 +158,7 @@ psql -v ON_ERROR_STOP=1 -d hockeyviz -f db/schema.sql -f db/schema_stage_a.sql -
 .venv/bin/python -m export.linemates
 ```
 
-During the season, `export/refresh.sh` runs the whole update for the season in progress, which it works out from the date. A new season needs its line in `ingest/config.py` first. Then commit `site/data/` and `results/test_to_date*` and push to update the site. `export/morning.sh` does all of that in one go.
+During the season, `export/refresh.sh` runs the whole update for the current season. Then commit `site/data/` and push to update the site.
 
 ## What's next
 

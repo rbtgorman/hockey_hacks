@@ -50,7 +50,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from export.built_at import keep_if_same
 from ingest.config import SEASON_GAMES
 from ingest.db import pg_conn
 from ingest.season import still_going
@@ -474,7 +473,6 @@ def main() -> None:
         "player_columns": ["id", "name", "pos", "team", "first_season", "last_season"],
         "players": player_list,
     }
-    index = keep_if_same(OUT_DIR / "profiles_index.json", index)
     text = json.dumps(index, separators=(",", ":"))
     kb = len(text.encode()) / 1024
     if kb > INDEX_BUDGET_KB:

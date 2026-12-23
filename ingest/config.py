@@ -30,7 +30,7 @@ SEASONS = [
     (20262027, "2026-09-25", "2027-07-15"),  # in progress: ingest.run stops at yesterday
 ]
 # Regular-season games in each season: 82 a team through 2025-26, 84 from 2026-27 (32 teams).
-# A new season needs a line here and one above; ingest/season.py stops the refresh without both.
+# A new season needs a line here and one above; ingest/check_ingest.py stops the refresh without this one.
 SEASON_GAMES = {
     20222023: 1312,
     20232024: 1312,
