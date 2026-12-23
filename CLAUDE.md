@@ -76,8 +76,8 @@ Cloud sessions can't see those, so anything that matters goes here too.
 - The site is https://hockeyhacks.com (certificate live since 2026-12-22; DNS is at
   Cloudflare, keep both records on "DNS only"). hockeyhacks.netlify.app is the same site.
 - Netlify deploys from `main`. `export/refresh.sh` is the in-season data refresh, run by hand.
-- **Nothing should run on a schedule, on the PC or on GitHub** (owner, 2026-12-23; the PC's line
-  may still be there, see "Waiting on the owner"). The automatic
+- **Nothing should run on a schedule, on the PC or on GitHub** (owner, 2026-12-23; the PC's cron
+  line is out too, only its comment is left). The automatic
   morning update went live on 2026-12-22, ran once on 2026-12-23 and was undone the same day
   at the owner's ask, along with the daily site data check on GitHub and the model tab filling
   in its own numbers. Don't bring any of it back unless the owner asks. It's all in the
@@ -498,10 +498,6 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
-- **Take the 8:00 morning update off the PC's schedule** (2026-12-23). Everything in the repo
-  is undone, but its line in the PC's crontab stays until the owner removes it (a cloud session
-  can't). `crontab -l` shows it. With the folder pulled, `export/morning.sh` is gone, so the
-  line can't do anything; delete this item once it's out.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up

@@ -9,7 +9,7 @@ pushes. Commit hashes point to the details.
   season worked out from the date, the daily site data check on GitHub, and the model tab and
   How it works filling in their own numbers. Site data and pages are back to December 20,
   exactly as they were before it. Kept: 1,344 games in 2026-27 and the 84-game wording, a
-  separate fix. The schedule line on the PC is the owner's to remove. (`411a611`, data `560eae9`)
+  separate fix. The owner took the schedule line off the PC the same day. (`411a611`, data `560eae9`)
 - PC: the one scheduled run, at 8:00, finished and pushed 600 games through December 22
   (`ec7cc65`, tests passed, no failure issue); undone above.
 
