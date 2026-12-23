@@ -54,7 +54,6 @@ from pathlib import Path
 
 import pandas as pd
 
-from export.built_at import keep_if_same
 from ingest.db import pg_conn
 
 from .period_math import at_least, convolve, count_distribution, regression_k
@@ -302,7 +301,6 @@ def main() -> None:
         "seasons": sorted(seasons, key=lambda s: s["season"], reverse=True),
         "metrics": metrics,
     }
-    index = keep_if_same(OUT_DIR / "periods_index.json", index)
     (OUT_DIR / "periods_index.json").write_text(json.dumps(index, indent=1))
 
     print("\nmetric            baseline      k  xg_factor")
