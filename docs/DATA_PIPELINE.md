@@ -22,7 +22,7 @@ third party or typed in by hand.
 | Source | What it gives us | Code | Lands in |
 |---|---|---|---|
 | Schedule, `api-web.nhle.com/v1/schedule/{date}` | Which games were played each day. Only regular season (type 2) and playoffs (type 3) are kept. | `ingest/run.py:61-96` | the list of games to fetch |
-| Play-by-play, `api-web.nhle.com/v1/gamecenter/{id}/play-by-play` | Every event in a game: time, type, x/y location, players, the strength code, the score | `ingest/run.py:99-129`, `ingest/parser.py:382-539` | `games`, `shots`, `plays_context` |
+| Play-by-play, `api-web.nhle.com/v1/gamecenter/{id}/play-by-play` | Every event in a game: time, type, x/y location, players, the strength code, the score | `ingest/run.py:99-129`, `ingest/parser.py` (`parse_pbp`) | `games`, `shots`, `plays_context` |
 | Box score, `api-web.nhle.com/v1/gamecenter/{id}/boxscore` | Rosters, positions, starting goalies | `ingest/run_stage_a.py:80-110`, `ingest/parser_landing.py:110-190` | `game_rosters`, `players` |
 | Shift charts, `api.nhle.com/stats/rest/en/shiftcharts` | Every shift: who, which period, when it started and ended | `ingest/run_stage_a.py:51-78`, `ingest/parser_shifts.py` | `shifts` |
 | HTML time-on-ice reports, `www.nhl.com/scores/htmlreports/{season}/TH…/TV….HTM` | A backup for games whose shift chart comes back empty. Rows are tagged `htmlreport` so they can always be told apart. | `ingest/run_shifts_html.py:1-11, 27-38` | `shifts` |
@@ -52,20 +52,20 @@ in the middle of a season.
 **Step 1: play-by-play into tables** (`ingest/parser.py`, `ingest/db.py`)
 - Every shot event, blocked shots included, becomes a row in `shots`. Faceoffs, hits,
   giveaways, takeaways, penalties, stoppages and shots also go into `plays_context`, so
-  later steps can ask "what happened just before this shot?" (`parser.py:65-72`).
+  later steps can ask "what happened just before this shot?" (`CONTEXT_EVENTS` in `parser.py`).
 - **Which net a team is attacking** isn't reliable by period number, so it's worked out
-  per team, per period, from where that team's shots cluster (`parser.py:197-246`).
-  Every shot is then flipped so it attacks the net at x = +89 (`parser.py:177-194`).
+  per team, per period, from where that team's shots cluster (`_infer_attack_sides`).
+  Every shot is then flipped so it attacks the net at x = +89 (`_normalize_coords`).
   This fixed an early bug that put about 28% of shots more than 100 feet from the net.
   A test guards it (`tests/test_parser.py:223-228`).
 - **Distance and angle** are measured from the shot to the middle of the net at
-  (89, 0) (`parser.py:249-261`).
+  (89, 0) (`_distance_angle`).
 - **Strength** (5-on-5, power play and so on) comes from the NHL's `situationCode`, a
   four-digit code: away goalie, away skaters, home skaters, home goalie
-  (`parser.py:264-304`). A shot counts as empty-net when the defending goalie is off
-  (`parser.py:463-471`).
+  (`_parse_situation`). A shot counts as empty-net when the defending goalie is off
+  (`_shooting_at_empty_net`).
 - **The score before each shot** is a running count of goals as the events go by
-  (`parser.py:412-414, 507-512`).
+  (`score` in `parse_pbp`).
 - Each game is written in one database transaction. A row that's already there is left
   alone, matched on game and event number (`db.py:51-121`).
 
@@ -136,9 +136,8 @@ stop it on purpose when the data looks wrong: `ingest/fix_shifts.py`,
 | Profile stats and ranks | Stat formulas, ties, thirds, minimums | `tests/test_profile_metrics.py` | CI |
 | Calibration math | Goals ÷ xG and calibration slope | `tests/test_calibration_stats.py` | CI |
 | Prior leak test | A later game can't change an earlier rating | `tests/test_priors_fenwick.py` | CI (since 2026-11-11) |
-| Goalie priors | Needs the database | `tests/test_goalie_priors.py` | by hand only |
 | Syntax check | Any file that can't even be read by Python | `.github/workflows/tests.yml:81` | CI |
-| 12 shot-table checks | Label leaks, leftover dropped labels, shots after a stoppage, goal rates by season | `features/build_features_fenwick.py:293-502` | every build; checks 3 (missed-shot goals), 8, 11 and 12 must be 0 and **stop the build** if not (`MUST_BE_ZERO`, lines 520-575), the rest are printed for reading |
+| 12 shot-table checks | Label leaks, leftover dropped labels, shots after a stoppage, goal rates by season | `features/build_features_fenwick.py` (`VERIFY_QUERIES`) | every build; checks 3 (missed-shot goals), 8, 11 and 12 must be 0 and **stop the build** if not (`MUST_BE_ZERO`), the rest are printed for reading |
 | Ingest check | Games missing or not official, failed downloads, goals that don't add up to the final score, dropped shots; prints parse warnings | `ingest/check_ingest.py` | every refresh, **stops it** |
 | Shift fixes | Goalies the shift chart lost, playoff overtimes, shifts past the period's end | `ingest/fix_shifts.py` | every refresh, **stops it** if a goalie can't be found in either source |
 | Trainer stops | Leftover stoppage shots, a fit that doesn't reproduce, xG rising with distance | `model/train_v1_4_1_fenwick.py:68, 82, 90` | when the model is trained |
@@ -151,7 +150,7 @@ stop it on purpose when the data looks wrong: `ingest/fix_shifts.py`,
 The reasons and numbers are in `docs/FINDINGS.md`.
 
 - **Saves recorded as misses since 2023-24.** The model trains on unblocked attempts,
-  which counts both (`build_features_fenwick.py:1-16`; FINDINGS "The data problem").
+  which counts both (`build_features_fenwick.py`; FINDINGS "The data problem").
 - **'Short' misses since 2023-24** (fans and flubs, never goals): removed. Check 11.
 - **Labels that exist for only part of the window**: removed. Check 11.
 - **Wrist and snap shots relabelled in 2024-25**: merged into one type. Check 7.
@@ -224,7 +223,7 @@ the numbers are from the audit (`results/checks/data_audit.txt`) unless noted.
 1. **FIXED (group 1, `7f02682`). The 12 shot-table checks printed but never stopped
    anything.** Checks 3 (missed-shot goals), 8, 11 and 12 must be 0, and the build now
    exits with an error if one isn't, which stops `refresh.sh` before scoring
-   (`build_features_fenwick.py:520-575`).
+   (`build_features_fenwick.py`, `MUST_BE_ZERO`).
 2. **CHECKED, and now guarded. Do the goals add up?** Play-by-play goals (plus 1 for the
    shootout winner) matched the final score in all 5,877 games at the audit; every
    finished season has all 1,312 games. `ingest/check_ingest.py` now checks both on

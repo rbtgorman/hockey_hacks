@@ -157,7 +157,7 @@ Read-only side question, separate from xG and the simulator: when two teammates 
 
 1. **Housekeeping and evidence.**
    - Delete the stray file `0`.
-   - Add `tests/test_calibration_stats.py` to CI, and drop `tests/test_goalie_priors.py`, which is a copy of the builder rather than a test.
+   - Done: `tests/test_calibration_stats.py` is in CI, and `tests/test_goalie_priors.py` (a copy of the builder, not a test) is gone.
    - Commit the output behind every [not in repo] number.
    - Re-score SOG v2.3 so its O/E sits in `results/`.
    - Update the README.

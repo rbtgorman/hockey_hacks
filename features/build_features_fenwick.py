@@ -1,100 +1,32 @@
-"""Build shot_features_fenwick: xG features on unblocked shot attempts.
+"""Build shot_features_fenwick: one row per unblocked shot, with everything the model sees.
 
-WHY THIS EXISTS
----------------
-features/build_features.py builds shot_features from shots on goal only
-(is_sog = TRUE). From 2022-23 to 2024-25, conversion per shot on goal rose
-6-9% in each distance band under 60 ft, while conversion per unblocked
-attempt barely moved (db/checks/c4_shot_regime_by_season.sql). The 60+ ft
-band is the exception for unblocked attempts: 0.71% / 0.78% / 0.85% (build
-check 4 below).
+Unblocked shots are goals, saves and misses. Counting misses matters: some saves seem to
+get written down as misses since 2024-25, and either way the shot stays in this table.
 
-David Johnson (Hockey Analysis) suggested a mechanism: puck tracking may now
-log some pucks a goalie stops as missed shots if they were heading wide.
-That is his hypothesis, not a league statement. Whatever the cause, a puck
-recorded as missed rather than on net stays in the unblocked population,
-so that is the population the model trains on from here.
+The rules, and why (the full stories are in docs/FINDINGS.md):
 
-build_features.py stays frozen so the shots-on-goal leaderboard (v1-v2.3)
-remains reproducible. This builder writes its own table and never touches
-shot_features. A rebuild drops and recreates shot_features_fenwick only.
+ 1. Goals, shots on goal and misses only. Blocked shots are logged where they were blocked.
+ 2. No shootouts. Playoff overtime is real play and stays.
+ 3. Three event types only exist in some seasons ('teammate-blocked', 'short',
+    'failed-bank-attempt'). They're left out everywhere, or a rebound would mean something
+    different depending on the year.
+ 4. 'shot-on-goal' and 'missed-shot' count as one kind of previous play, 'unblocked-shot'.
+ 5. event_type is here for checking only. The model never sees it: it says who scored.
+ 6. Wrist and snap shots are one type. The NHL moved about 7,500 from one to the other in
+    2024-25.
+ 7. A missing shot type becomes 'wrist-snap'. It's only ever missing on goals, so "missing"
+    would give the answer away.
+ 8. is_post_rebound is about the shot before this one. A post on this shot can't be a goal,
+    so a flag for that would give the answer away too.
+ 9. last_event_by_shooting_team: did the shooting team make the play before the shot? Your
+    own giveaway and the other team's mean opposite things.
+10. The play before a shot is never a whistle. With no faceoff in between, the whistle came
+    from the shot itself. 170 shots had this, 57% were goals, and the model learned it.
 
-DIFFERENCES FROM build_features.py
-----------------------------------
-1. Population: shot-on-goal, goal and missed-shot (was is_sog only).
-2. Shootout attempts are excluded (regular-season period >= 5).
-   Playoff overtime periods are real play and are kept.
-3. Three event types exist in only part of the window:
-       teammate-blocked      logged from 2023-24
-       short                 logged from 2023-24 (missed-shot reason)
-       failed-bank-attempt   logged from 2024-25
-   All three are removed from the population and from every previous-event
-   lookup. Left in, a teammate block between a shot and its rebound turns
-   is_rebound off, and one between a takeaway and a shot turns is_rush off,
-   in 2023-24 onward only. 'short' misses are fanned attempts and flubs
-   (HockeyStats.com): none is ever a goal, but in the table each one got
-   about the average xG, 95.9 goals' worth in 2025-26, which moved that
-   season's goals / xG from 0.991 to 0.980 (diagnostics/check_shot_drift.py).
-   Check 11 confirms none are left.
-4. last_event_type merges shot-on-goal and missed-shot into
-   'unblocked-shot', because the on-goal share of unblocked attempts falls
-   across seasons, so the split between those two labels is not stable.
-   is_rebound already accepted both.
-5. event_type is kept as a column for diagnostics and the Stage D on-net
-   layer. It is not a model feature.
-6. shot_type merges wrist and snap into 'wrist-snap'. In 2024-25 wrist
-   fell from 54.5% to 48.0% of attempts and snap rose from 14.1% to 21.1%
-   (about 7,500 attempts), while the two combined held at 68.3% / 68.6% /
-   69.1%. Whether shooting changed or only the labelling did, the merged
-   category means the model does not depend on which label a shot gets.
-7. A missing shot type becomes 'wrist-snap', the most common type. The
-   legacy table's 'unknown' appears only on goals (100% goal rate in every
-   season), so as its own category it tells the model the answer. Leaving
-   it NULL would not help: LightGBM learns a direction for missing values,
-   and it would learn the same thing.
-8. is_post_rebound (new, not in build_features.py): an is_rebound whose
-   previous same-team shot was a missed shot off a post or the crossbar.
-   The reason labels changed after 2022-23 ('goalpost' became
-   'hit-left-post' / 'hit-right-post'; 'hit-crossbar' is in every season;
-   'above-crossbar' means over the net and is not a post), so all four post
-   labels count. The flag describes the previous shot only: on the shot
-   itself a post is never a goal, so it would give away the answer.
-   Posts per game still rise in 2024-25 (check 9), so the flag carries some
-   of that recording change.
-   Giveaway and takeaway stay separate last_event_type values: they mean
-   opposite things for the shooting team, so they are not merged.
-9. last_event_by_shooting_team (new): TRUE when the previous event belongs
-   to the shooting team (plays_context.team_id, the NHL's eventOwnerTeamId):
-   its own giveaway, takeaway, faceoff win, hit or shot. FALSE covers the
-   opponent's events and events with no team ('none', stoppages). Without it
-   an opponent's giveaway, a turnover chance, looks the same as the shooting
-   team's own: in v1.1's training seasons shots after the shooting team's
-   own giveaway scored 0.80-0.95 of expected, against 1.05-1.07 after the
-   opponent's. Giveaways per game about doubled in 2024-25 (check 10), so
-   the opponent-giveaway group also carries that recording change.
-10. The previous-event lookup skips stoppages. Play only restarts with a
-   faceoff, so a stoppage can only be the latest event before a shot when
-   no faceoff came between them, and then the stoppage was caused by the
-   shot: it is logged in the same second, just before it (video review,
-   a coach's challenge, the goalie freezing it). Through v1.4 those 170
-   shots got last_event_type 'stoppage' at 0 seconds and 57% of them were
-   goals (about 7% is normal), so the feature was seeing the result. A
-   stoppage followed by a faceoff is never the latest event anyway (the
-   faceoff is), so leaving stoppages out of this one lookup is the same as
-   skipping only the ones with no faceoff before the shot. Those shots now
-   take the event before the stoppage. Penalty shots are not affected:
-   they come after a 'penalty' event with typeCode 'PS' and keep
-   last_event_type 'penalty'. legacy shot_features keeps the old rule.
-   Check 12 confirms it.
+After building, it runs 12 checks and stops if one that must be zero isn't.
 
-Every other feature is defined exactly as in build_features.py. The first
-verify query checks that claim: on 2022-23, where neither regime-only event
-exists, the two tables must agree on every shared row.
-
-RUN
----
-    python3 -m features.build_features_fenwick
-    python3 -m features.build_features_fenwick --verify-only
+    .venv/bin/python -m features.build_features_fenwick
+    .venv/bin/python -m features.build_features_fenwick --verify-only
 """
 from __future__ import annotations
 
