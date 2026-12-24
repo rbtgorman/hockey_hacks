@@ -11,7 +11,7 @@ pushes. Commit hashes point to the details.
   cut to the ten rules (SQL unchanged). Old shots-on-goal models v2.1-v2.3 and
   `build_priors.py` removed. README has a five-step tour. Shot model page lost its version
   tables; How it works opens with five things and folds the rest. New `model/xg.py` outline
-  and `tests/test_xg.py`: the owner writes the functions by hand.
+  and `tests/test_xg.py`: the owner writes the functions by hand. (`27a38b0`, home page `bee9ef2`)
 - PC: home page cut from about 11 screens to about 4 (owner's ask, for interviews and
   networking); the model's write-up moved to `site/model.html`, old links forward to it; new
   one-page PDF of the project (`docs/one-pager.html`). Checked at 320, 375 and 1440 px.
