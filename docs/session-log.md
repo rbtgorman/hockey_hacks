@@ -5,7 +5,7 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-24
 
-- PC: the owner's LinkedIn is on the home page and the one-page PDF (their ask).
+- PC: the owner's LinkedIn is on the home page and the one-page PDF (their ask). (`e4fd988`)
 - PC: simplifying the code and site so the owner can explain all of it (their ask). Everything
   before it is under the tag `full-history`. `parse_pbp` split into small functions: 735,379
   shots and 1,951,370 context rows in 6,192 games come out identical. The shot table's notes
