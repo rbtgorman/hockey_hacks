@@ -126,7 +126,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   Past finishing was also compared with 2026-27 so far once, while writing it (same
   pattern, not on the page); no settings were picked on it.
 - **Home page** has "Who made this" (`#about`; contact is
-  GitHub issues only, owner's call 2026-12-22). `setup.sh` runs the README's
+  LinkedIn and GitHub issues, owner's call 2026-12-24). `setup.sh` runs the README's
   setup in one go; it refuses if the live model's file is already there.
 - **Matchup page live** (2026-12-16, owner's go): `site/matchup.html?a=EDM&b=TOR&season=`,
   linked from the Teams & players page (a picker) and every team page; not a nav tab. Reads
