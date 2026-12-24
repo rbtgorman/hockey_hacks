@@ -94,8 +94,17 @@ Updated 2026-12-24 (v1.4.1 live; matchup page and player colors live; simulator 
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
+- **Home page cut down to a portfolio front page** (2026-12-24, owner's ask: simpler, and
+  something to show in interviews and at networking events). `site/index.html` is now short:
+  three results, how I work, "It's not just hockey", who made this. **Everything about the
+  model moved word for word to `site/model.html`** ("Shot model" in the nav), and old links
+  like `index.html#v13` forward there. **From now on the season-to-date numbers go in
+  `model.html`, `methods.html` and the README; the home page has none to refresh** (its goal
+  map updates itself). Where notes below say "home page" or `site/index.html` for the model's
+  sections, read `model.html`. The one-page PDF is `site/hockey-hacks-one-pager.pdf`, printed
+  from `docs/one-pager.html` in Chrome (US Letter); its numbers are fixed, like the memo's.
 - **Finishers memo live** (2026-12-22, owner's ask, from the hiring-pitfalls list: end in a
-  decision): `site/finishers.html`, linked from the home page (`#short`) and footer. A dated
+  decision): `site/finishers.html`, linked from the home page and footer. A dated
   memo on data through Dec 20: **its numbers stay as they are, don't refresh them.** Script
   `diagnostics/check_finishers.py` (reads `site/data/players/` only, so it runs in the
   cloud), record `results/checks/finishers.txt`. Grade it after the 2026-27 regular season,
@@ -104,7 +113,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   2022-25 carried into 2025-26 (best fifth 11.0 per 10 xG, worst 9.1), k about 93-100 xG.
   Past finishing was also compared with 2026-27 so far once, while writing it (same
   pattern, not on the page); no settings were picked on it.
-- **Home page** has "The quick version" (`#short`) and "Who made this" (`#about`; contact is
+- **Home page** has "Who made this" (`#about`; contact is
   GitHub issues only, owner's call 2026-12-22). `setup.sh` runs the README's
   setup in one go; it refuses if the live model's file is already there.
 - **Matchup page live** (2026-12-16, owner's go): `site/matchup.html?a=EDM&b=TOR&season=`,
@@ -418,7 +427,7 @@ frozen 2026-12-15; next is step 3 at 800 games).
   2025-26 (log loss: recency h=1 0.22100, h=2 0.22113, era flag 0.22129, plain retrain
   0.22168; `results/v1_3-fenwick/selection.csv`). 2026-27 through Dec 22: AUC 0.7810,
   O/E 1.025, tip-in O/E 0.898 (v1.2 on the same shots: 0.7748, 1.023, 0.791).
-- **Site copy is on v1.4.1** (model tab in `site/index.html`, `site/methods.html`): headline
+- **Site copy is on v1.4.1** (`site/model.html`, `site/methods.html`): headline
   stats and calibration chart from `results/v1_4_1-fenwick/`, "What changed in this version:
   closing a leak" (`#v141`, the stoppage story, called the whistle on the page), then
   fine-tuning (`#v14`) and tip-ins (`#v13`, which the profile pages' xG note links to),

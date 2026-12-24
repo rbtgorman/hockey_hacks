@@ -5,6 +5,9 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-24
 
+- PC: home page cut from about 11 screens to about 4 (owner's ask, for interviews and
+  networking); the model's write-up moved to `site/model.html`, old links forward to it; new
+  one-page PDF of the project (`docs/one-pager.html`). Checked at 320, 375 and 1440 px.
 - PC: refresh by hand through Dec 22 (600 games in 2026-27, 6,192 in all): exit 0, every check
   passed, 0 parse warnings, all 49,167 shots of 2026-27 have a v1.4.1 row. report_test_to_date
   rerun; model tab, methods and README updated (log loss v1.4.1 0.22865, O/E 1.020, tip-ins 91,

@@ -20,7 +20,7 @@
 <body>
 <nav class="topnav" aria-label="Site"><div class="in">
   <a class="brand" href="./">Hockey<i>Hacks</i></a>
-  <a class="l" href="./">xG model</a>
+  <a class="l" href="model.html">Shot model</a>
   <a class="l" href="periods.html">Period scoring</a>
   <a class="l" href="profiles.html">Teams &amp; players</a>
   <a class="l" href="methods.html" aria-current="page">How it works</a>
@@ -107,18 +107,18 @@
 
     <article class="entry" id="xg">
       <h3>Expected goals (xG) on a shot</h3>
-      <p class="shown">On the site: xG model, Period scoring</p>
+      <p class="shown">On the site: Shot model, Period scoring</p>
       <dl class="parts">
         <dt>What it is</dt><dd>How likely a shot was to go in, from 0 to 1. An xG of 0.10 is a 1-in-10 chance.</dd>
         <dt>Where it's from</dt><dd>Model v1.4.1-fenwick (<code>model/train_v1_4_1_fenwick.py</code>). Every shot's xG gets saved in the <code>shot_xg</code> table by <code>model/score_fenwick.py</code>.</dd>
-        <dt>How it's figured</dt><dd>A machine-learning model (LightGBM, 1,692 small decision trees) went through <span class="ex">479,131 shots from 2022-23 to 2025-26</span> and learned which ones end up in the net. Recent seasons count more: 2025-26 fully, 2024-25 half, 2023-24 a quarter and 2022-23 an eighth, because the NHL seems to have started calling a lot more shots tip-ins in 2025-26 (<a href="index.html#v13">the full story</a>). For each shot it looks at 17 things: how far out and what angle; where on the ice it came from; the type of shot; 5-on-5, power play and so on; whether the net was empty; the score; the period and how much time is left; what happened right before (what it was, which team did it, and how many seconds and feet ago); and whether it was a rebound, a rebound off the post, or off the rush. One rule is built in: if everything else is the same, a shot from farther out never gets a higher xG (<a href="index.html#v14">why</a>). Distance, empty net and how far off to the side the shot came from matter most (<code>results/v1_4_1-fenwick/feature_importance.csv</code>).</dd>
+        <dt>How it's figured</dt><dd>A machine-learning model (LightGBM, 1,692 small decision trees) went through <span class="ex">479,131 shots from 2022-23 to 2025-26</span> and learned which ones end up in the net. Recent seasons count more: 2025-26 fully, 2024-25 half, 2023-24 a quarter and 2022-23 an eighth, because the NHL seems to have started calling a lot more shots tip-ins in 2025-26 (<a href="model.html#v13">the full story</a>). For each shot it looks at 17 things: how far out and what angle; where on the ice it came from; the type of shot; 5-on-5, power play and so on; whether the net was empty; the score; the period and how much time is left; what happened right before (what it was, which team did it, and how many seconds and feet ago); and whether it was a rebound, a rebound off the post, or off the rush. One rule is built in: if everything else is the same, a shot from farther out never gets a higher xG (<a href="model.html#v14">why</a>). Distance, empty net and how far off to the side the shot came from matter most (<code>results/v1_4_1-fenwick/feature_importance.csv</code>).</dd>
         <dt>What it tells you</dt><dd>Out of a bunch of shots just like this one, how many you'd expect to go in. <mark>It's about the chance, not the player</mark>: the model doesn't know who shot it or who was in net. Add up xG over a bunch of shots and you get expected goals for a team, a period or a season.</dd>
       </dl>
     </article>
 
     <article class="entry" id="goals-per-attempt">
       <h3>How often shots go in</h3>
-      <p class="shown">On the site: xG model</p>
+      <p class="shown">On the site: Shot model</p>
       <dl class="parts">
         <dt>What it is</dt><dd>How many unblocked shots turned into goals.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
@@ -135,7 +135,7 @@
 
     <article class="entry" id="oe">
       <h3>Goals vs. what it predicted (O/E)</h3>
-      <p class="shown">On the site: xG model</p>
+      <p class="shown">On the site: Shot model</p>
       <dl class="parts">
         <dt>What it is</dt><dd>Real goals ÷ the goals the model called for. O/E is short for observed over expected.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
@@ -146,7 +146,7 @@
 
     <article class="entry" id="auc">
       <h3>Good chance vs. bad (AUC)</h3>
-      <p class="shown">On the site: xG model</p>
+      <p class="shown">On the site: Shot model</p>
       <dl class="parts">
         <dt>What it is</dt><dd>How well the model sorts shots. Does a goal get a higher xG than a shot that didn't go in?</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code>, the v1.4.1 row.</dd>
@@ -157,7 +157,7 @@
 
     <article class="entry" id="calibration">
       <h3>Biggest miss</h3>
-      <p class="shown">On the site: xG model, with the chart</p>
+      <p class="shown">On the site: Shot model, with the chart</p>
       <dl class="parts">
         <dt>What it is</dt><dd>Whether you can take the model's percentages at face value all the way up and down, not just on average.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/reliability.csv</code>.</dd>
@@ -168,7 +168,7 @@
 
     <article class="entry" id="logloss">
       <h3>Log loss</h3>
-      <p class="shown">On the site: xG model, in the version comparison tables</p>
+      <p class="shown">On the site: Shot model, in the version comparison tables</p>
       <dl class="parts">
         <dt>What it is</dt><dd>One score for how close every shot's xG was to what actually happened. Lower is better.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/summary.csv</code> (the models on 2026-27), <code>results/v1_4-fenwick/search.csv</code> (picking v1.4) and <code>results/v1_3-fenwick/selection.csv</code> (picking v1.3).</dd>
@@ -179,7 +179,7 @@
 
     <article class="entry" id="weak-spots">
       <h3>Goals for every 100 expected</h3>
-      <p class="shown">On the site: xG model, under "Where it still struggles"</p>
+      <p class="shown">On the site: Shot model, under "Where it still struggles"</p>
       <dl class="parts">
         <dt>What it is</dt><dd>O/E for one kind of shot, times 100.</dd>
         <dt>Where it's from</dt><dd><code>results/test_to_date/segments.csv</code>, the v1.4.1-fenwick rows.</dd>
@@ -190,7 +190,7 @@
 
     <article class="entry" id="whistle-leak">
       <h3>The whistle leak (v1.4.1)</h3>
-      <p class="shown">On the site: xG model, under "What changed in this version"</p>
+      <p class="shown">On the site: Shot model, under "What changed in this version"</p>
       <dl class="parts">
         <dt>What it is</dt><dd>170 shots where the "what happened right before" input was a whistle the shot itself caused, which gave away how the shot ended.</dd>
         <dt>Where it's from</dt><dd><code>features/build_features_fenwick.py</code> (the fix), <code>docs/FINDINGS.md</code> (the write-up), <code>results/test_to_date/summary.csv</code> (the table).</dd>
@@ -201,7 +201,7 @@
 
     <article class="entry" id="finishing">
       <h3>Shooters who beat xG</h3>
-      <p class="shown">On the site: xG model, under "Why xG doesn't know who's shooting"</p>
+      <p class="shown">On the site: Shot model, under "Why xG doesn't know who's shooting"</p>
       <dl class="parts">
         <dt>What it is</dt><dd>How the shots from players with the best earlier scoring records did against xG, and why that skill stays out of the model.</dd>
         <dt>Where it's from</dt><dd><code>results/v1_5-fenwick/oe_by_prior_fifth.csv</code> and <code>candidates.csv</code>, from <code>model/train_v1_5_fenwick.py</code>.</dd>
@@ -367,7 +367,7 @@
 <div class="dark"><div class="in">
   <footer>
     <div>Data: NHL public API. Not affiliated with the NHL.</div>
-    <div><a href="./">The xG model</a> · <a href="periods.html">Period scoring</a> · <a href="linemates.html">Do linemates score together?</a> · <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md">Full findings</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
+    <div><a href="model.html">The shot model</a> · <a href="periods.html">Period scoring</a> · <a href="linemates.html">Do linemates score together?</a> · <a href="https://github.com/rbtgorman/hockey_hacks/blob/main/docs/FINDINGS.md">Full findings</a> · <a href="https://github.com/rbtgorman/hockey_hacks">Code on GitHub</a></div>
   </footer>
 </div></div>
 
