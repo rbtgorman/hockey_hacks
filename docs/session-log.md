@@ -3,6 +3,15 @@
 What got done each working day, newest first. Claude adds to today's entry every time it
 pushes. Commit hashes point to the details.
 
+## 2026-12-24
+
+- PC: refresh by hand through Dec 22 (600 games in 2026-27, 6,192 in all): exit 0, every check
+  passed, 0 parse warnings, all 49,167 shots of 2026-27 have a v1.4.1 row. report_test_to_date
+  rerun; model tab, methods and README updated (log loss v1.4.1 0.22865, O/E 1.020, tip-ins 91,
+  40-60 ft still 111, just inside the luck range). The biggest calibration gap is now 0.76
+  points, in the fifth-highest group. "A full season is two and a half times as many shots"
+  is now "a little over twice". (HASH)
+
 ## 2026-12-23
 
 - Cloud: the automatic morning update is undone (owner's ask). Gone: `export/morning.sh`, the
