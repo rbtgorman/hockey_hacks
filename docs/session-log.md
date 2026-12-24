@@ -5,6 +5,8 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-24
 
+- PC: done for the day. Next: the owner's `load_shots()` in `model/xg.py` (see "Waiting on the
+  owner" in CLAUDE.md).
 - PC: the owner's LinkedIn is on the home page and the one-page PDF (their ask). (`e4fd988`)
 - PC: simplifying the code and site so the owner can explain all of it (their ask). Everything
   before it is under the tag `full-history`. `parse_pbp` split into small functions: 735,379

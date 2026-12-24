@@ -518,6 +518,13 @@ frozen 2026-12-15; next is step 3 at 800 games).
 
 ## Waiting on the owner
 
+- **The owner is writing `model/xg.py` by hand** (left off 2026-12-24 at the first function).
+  Order: `load_shots`, `split_by_season`, `season_weights`, `train`, `evaluate`. They were
+  given the SQL query and the 0/1 loop for `load_shots`; the `CATEGORIES` and `NUMERIC` loops
+  are theirs, and so is this question: why make the categories before splitting by season?
+  `.venv/bin/python -m tests.test_xg` says which is next. Give hints and review, not answers.
+- Their call: move this file and the session log to a private repo, and add a short "How I
+  built this" section to the README that says how AI was used. Suggested, not decided.
 - Nothing on the simulator. v0 is frozen; step 3 waits for 800 games in 2026-27.
 
 ## Next up
