@@ -16,7 +16,7 @@ The long-term goal is real game projections, something like what the baseball si
 
 So I'm building it in order, and testing each piece before anything gets stacked on it:
 
-1. **Get the data.** Done. 6,176 games (regular season and playoffs) from 2022-23 through December 20, 2026, and 527,000 unblocked shots.
+1. **Get the data.** Done. 6,192 games (regular season and playoffs) from 2022-23 through December 22, 2026, and 528,298 unblocked shots.
 2. **Figure out shot quality.** In progress. The xG model works. It doesn't know who shot or who was in net, on purpose, so goals minus xG means something.
 3. **Size up teams fairly.** In progress. That's the [period scoring page](https://hockeyhacks.com/periods).
 4. **Simulate games.** In progress ([docs/SIMULATOR.md](docs/SIMULATOR.md)). The first version, which rates teams only, is built in `sim/`, and its settings were locked in on December 15, 2026. On the three seasons used to pick those settings, it did a little better than plain Elo ratings (log loss 0.6699 vs. 0.6736, lower is better), but the gap is small enough that it could be luck. The real test is on 2026-27, once, after 800 games. Goalie and shooter skill come after that as separate layers (xG stays blind to them on purpose). Nothing goes on the site until it passes.
@@ -60,16 +60,16 @@ Quick guide to the columns:
 
 AUC only compares within the same test season. The table shows each model's numbers from the day it was made, so the "2026-27 so far" rows only cover the start of the season.
 
-Here are the same models on the same 47,869 shots, through December 20, 2026 (`results/test_to_date/`):
+Here are the same models on the same 49,167 shots, through December 22, 2026 (`results/test_to_date/`):
 
 | Version | Log loss (lower is better) | AUC | Goals ÷ predicted | Tip-in goals per 100 expected |
 |---|---|---|---|---|
-| v1.2-fenwick | 0.2305 | 0.775 | 1.022 | 80 |
-| v1.3-fenwick | 0.2287 | 0.781 | 1.025 | 91 |
-| v1.4-fenwick | 0.2284 | 0.781 | 1.022 | 93 |
-| **v1.4.1-fenwick** | **0.2284** | **0.781** | **1.020** | **93** |
+| v1.2-fenwick | 0.2306 | 0.775 | 1.023 | 79 |
+| v1.3-fenwick | 0.2289 | 0.781 | 1.025 | 90 |
+| v1.4-fenwick | 0.2286 | 0.781 | 1.023 | 91 |
+| **v1.4.1-fenwick** | **0.2287** | **0.781** | **1.020** | **91** |
 
-v1.4.1 called for 3,589 goals and there were 3,659, so it's 70 short, about 2%. It's basically tied with v1.4. It replaced v1.4 on principle (the stoppage leak), not on score. v1.4's edge over v1.3 is tiny and has gone back and forth.
+v1.4.1 called for 3,690 goals and there were 3,763, so it's 73 short, about 2%. It's basically tied with v1.4. It replaced v1.4 on principle (the stoppage leak), not on score. v1.4's edge over v1.3 is tiny and has gone back and forth.
 
 My older models that only used shots on goal (v1 through v2.3) are kept in the leaderboard so they still reproduce.
 
