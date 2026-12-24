@@ -94,6 +94,18 @@ Updated 2026-12-24 (v1.4.1 live; matchup page and player colors live; simulator 
 second one done the same day and its pick
 frozen 2026-12-15; next is step 3 at 800 games).
 
+- **Making the code easy to explain** (started 2026-12-24, owner's ask). The owner is writing
+  `model/xg.py` **by hand**: the live model in one file instead of eight. **Don't fill in its
+  functions unless they ask; review it like a coworker.** Done when
+  `.venv/bin/python -m tests.test_xg` passes (every shot within 1e-6 of the saved v1.4.1; a
+  private solution passed in 37 s on 2026-12-24, so it can be done). PC only, not in CI.
+  After it passes: point the README's step 4, `model/score_fenwick.py`, `setup.sh` and
+  `report_test_to_date.py` at it, then take out the old trainers (v1 to v1.5). Until then
+  they all stay: the live trainer imports them. v1.4.1's saved model and version name can't
+  change before the simulator's 800-game test. The simulator's code is left alone until then.
+  Everything removed is under the git tag `full-history`. The shot model page has no
+  version-against-version tables now, so a refresh only updates the headline numbers, the
+  calibration chart and the shot count there, plus `methods.html` and the README.
 - **Home page cut down to a portfolio front page** (2026-12-24, owner's ask: simpler, and
   something to show in interviews and at networking events). `site/index.html` is now short:
   three results, how I work, "It's not just hockey", who made this. **Everything about the

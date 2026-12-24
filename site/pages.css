@@ -257,3 +257,18 @@ input[type="search"] { width: min(640px, 100%); font-size: 22px; min-height: 60p
   .cols, .prose dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .cols dd, .prose dd { margin-bottom: 10px; }
 }
+
+/* ---- how it works: five to start with, the rest folded ---- */
+.five { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 28px clamp(20px, 2vw, 32px); margin-top: 12px; }
+.five > div { border-top: 4px solid var(--orange); padding-top: 14px; }
+.five p { color: var(--ink-2); margin-top: 6px; }
+section:has(> .fold) { margin-top: 0; }
+section:has(> .five) { margin-bottom: clamp(48px, 6vw, 88px); }
+.fold { border-top: 2px solid var(--ink); }
+.fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { font-size: clamp(34px, 4vw, 54px); }
+.fold > summary::after { content: "+"; font: 700 32px/1 Body; }
+.fold[open] > summary::after { content: "\2013"; }
+.fold[open] { padding-bottom: 48px; }
+.fold > :not(summary) { margin-top: 20px; }

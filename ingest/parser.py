@@ -35,25 +35,10 @@ Each play:
     zoneCode         -> 'O' | 'N' | 'D' (from shooter's perspective)
     homeScore, awayScore (state after the event — we adjust for 'before' on goals)
 
-ACTOR EXTRACTION (added 2026-10-27)
------------------------------------
-Non-shot events carry the players involved under event-specific keys:
-hits name a hitter and a hittee, penalties name who committed and who drew,
-faceoffs name a winner and a loser. The original ContextRow kept only
-eventOwnerTeamId, so every hit and penalty in plays_context was anonymous and
-"who draws penalties" was unanswerable from the database.
-
-Rather than hardcode a key map per event type, actors are discovered
-generically: any key in `details` whose name ends in "PlayerId" (case
-insensitive) is an actor, and the role is the key name with that suffix
-stripped and converted to snake_case. hittingPlayerId becomes "hitting",
-drawnByPlayerId becomes "drawn_by". A bare "playerId" (giveaway, takeaway)
-takes the event type as its role.
-
-This is deliberate. A hardcoded map fails SILENTLY when the NHL renames a
-field: the key stops matching, the column goes null, and nothing errors. The
-generic rule keeps working through a rename and surfaces the new name in the
-role string, where a validation query on role distribution will show it.
+Players on a play: any key in `details` ending in "PlayerId" is a player, and the rest of
+the key is their role (hittingPlayerId -> "hitting", drawnByPlayerId -> "drawn_by"). There's
+no fixed list of keys on purpose: if the NHL renames one, a fixed list would go blank without
+an error, and this shows the new name instead.
 """
 from __future__ import annotations
 
@@ -385,21 +370,16 @@ class ParseResult:
     shots_dropped: int = 0
 
 
-def parse_pbp(payload: dict) -> ParseResult:
-    """Parse a full play-by-play JSON into DB-ready rows."""
-    game_id = int(payload["id"])
-    home = payload["homeTeam"]
-    away = payload["awayTeam"]
-    home_id = int(home["id"])
-    away_id = int(away["id"])
-
-    game = GameRow(
-        game_id=game_id,
+def _parse_game(payload: dict) -> GameRow:
+    """The one `games` row: who played, when, where, and the final score."""
+    home, away = payload["homeTeam"], payload["awayTeam"]
+    return GameRow(
+        game_id=int(payload["id"]),
         season=int(payload.get("season", 0)),
         game_type=int(payload.get("gameType", 0)),
         game_date=payload.get("gameDate", ""),
-        home_team_id=home_id,
-        away_team_id=away_id,
+        home_team_id=int(home["id"]),
+        away_team_id=int(away["id"]),
         home_team_abbr=home.get("abbrev", ""),
         away_team_abbr=away.get("abbrev", ""),
         venue=(payload.get("venue") or {}).get("default"),
@@ -408,146 +388,151 @@ def parse_pbp(payload: dict) -> ParseResult:
         game_state=payload.get("gameState", ""),
     )
 
+
+@dataclass
+class _Clock:
+    """When a play happened."""
+    period: int
+    period_type: str
+    period_seconds: int
+    game_seconds: int
+
+
+def _parse_clock(play: dict) -> _Clock:
+    descriptor = play.get("periodDescriptor") or {}
+    period = int(descriptor.get("number", 0))
+    period_seconds = _parse_mmss(play.get("timeInPeriod", "0:00"))
+    # Periods 1-3 are 20 minutes. Every overtime is counted as 20 too, which is only
+    # exact in the playoffs, but no later period follows a regular-season overtime
+    # except the shootout.
+    before = 1200 * min(period - 1, 3)
+    if period > 3:
+        before += (period - 4) * 1200
+    return _Clock(period, descriptor.get("periodType", ""), period_seconds,
+                  before + period_seconds)
+
+
+def _attacks_positive(attack_sides: dict, period: int, team_id: int, other_id: int) -> bool:
+    """Was this team shooting at the +x net this period?
+
+    If the team's side isn't known, it's the opposite of the other team's. If neither
+    is known, fall back on the old convention (the away side of an even period).
+    """
+    other_side = attack_sides.get((period, other_id), period % 2 == 0)
+    return attack_sides.get((period, team_id), not other_side)
+
+
+def _shooting_at_empty_net(situation: str | None, is_home: bool) -> bool:
+    """True when the goalie the shooter is facing has been pulled."""
+    if not situation or len(situation) != 4:
+        return False
+    return situation[0 if is_home else 3] == "0"   # away goalie first, home goalie last
+
+
+def _parse_shot(play: dict, idx: int, clock: _Clock, game: GameRow, attack_sides: dict,
+                score: dict) -> ShotRow:
+    """One `shots` row. `score` is the score before this shot, by team id."""
+    event_type = play["typeDescKey"]
+    details = play["details"]
+    situation = play.get("situationCode")
+    team_id = details["eventOwnerTeamId"]
+    is_home = team_id == game.home_team_id
+    defending = game.away_team_id if is_home else game.home_team_id
+
+    x_raw, y_raw, x_norm, y_norm = _normalize_coords(
+        details.get("xCoord"), details.get("yCoord"),
+        _attacks_positive(attack_sides, clock.period, team_id, defending))
+    distance, angle = _distance_angle(x_norm, y_norm)
+    strength = _parse_situation(situation, shooter_is_home=is_home)[0]
+
+    return ShotRow(
+        game_id=game.game_id,
+        event_idx=idx,
+        period=clock.period,
+        period_type=clock.period_type,
+        period_seconds=clock.period_seconds,
+        game_seconds=clock.game_seconds,
+        event_type=event_type,
+        is_goal=event_type == "goal",
+        is_sog=event_type in SOG_EVENTS,
+        x_raw=x_raw, y_raw=y_raw,
+        x_norm=x_norm, y_norm=y_norm,
+        distance_ft=distance, angle_deg=angle,
+        shot_type=details.get("shotType"),
+        zone_code=details.get("zoneCode"),
+        shooter_id=details.get("shootingPlayerId") or details.get("scoringPlayerId"),
+        goalie_id=details.get("goalieInNetId"),
+        shooter_team_id=team_id,
+        defending_team_id=defending,
+        is_home_shot=is_home,
+        situation_code=situation,
+        strength_state=strength,
+        empty_net=_shooting_at_empty_net(situation, is_home),
+        home_score_before=score["home"],
+        away_score_before=score["away"],
+        raw_details_json=details,
+    )
+
+
+def _parse_context(play: dict, idx: int, clock: _Clock, game_id: int) -> ContextRow:
+    """One `plays_context` row: what happened, where, and up to two players involved."""
+    event_type = play["typeDescKey"]
+    details = play.get("details") or {}
+    x, y = details.get("xCoord"), details.get("yCoord")
+    actors = _extract_actors(details, event_type) + [(None, None)] * 2
+    return ContextRow(
+        game_id=game_id,
+        event_idx=idx,
+        period=clock.period,
+        game_seconds=clock.game_seconds,
+        event_type=event_type,
+        x=float(x) if x is not None else None,
+        y=float(y) if y is not None else None,
+        team_id=details.get("eventOwnerTeamId"),
+        actor_1_id=actors[0][0],
+        actor_1_role=actors[0][1],
+        actor_2_id=actors[1][0],
+        actor_2_role=actors[1][1],
+        raw_details_json=None if event_type in SHOT_FAMILY_FOR_RAW else details,
+    )
+
+
+def parse_pbp(payload: dict) -> ParseResult:
+    """Turn one game's play-by-play into database rows.
+
+    Goes through the plays in order. A shot gets a `shots` row, and every play the xG
+    model might look back at gets a `plays_context` row (shots included). A play that
+    can't be read is skipped and written down, never dropped quietly.
+    """
+    game = _parse_game(payload)
     result = ParseResult(game=game)
     plays = payload.get("plays", [])
+    attack_sides = _infer_attack_sides(plays, game.home_team_id, game.away_team_id)
+    score = {"home": 0, "away": 0}
 
-    # PRE-PASS: figure out which x-side each team attacked in each period.
-    # This replaces the unreliable "home team attacks +x in odd periods" convention.
-    attack_sides = _infer_attack_sides(plays, home_id, away_id)
-
-    # Running score state (so we can report score BEFORE each shot)
-    home_running = 0
-    away_running = 0
-
-    for i, play in enumerate(plays):
+    for idx, play in enumerate(plays):
+        shot_lost = False
         try:
-            period = int((play.get("periodDescriptor") or {}).get("number", 0))
-            period_type = (play.get("periodDescriptor") or {}).get("periodType", "")
-            t_in_period = _parse_mmss(play.get("timeInPeriod", "0:00"))
-            # game_seconds: periods 1-3 are 20min = 1200s each; OT varies
-            prior_period_secs = 1200 * min(period - 1, 3)
-            # OT in regular season is 5min; playoffs are 20min. Just sum.
-            if period > 3:
-                prior_period_secs += (period - 4) * 1200  # rough but we rarely care past OT1
-            game_seconds = prior_period_secs + t_in_period
-
             event_type = play.get("typeDescKey", "")
-            details = play.get("details") or {}
-            situation = play.get("situationCode")
+            shot_lost = event_type in SHOT_EVENTS   # until its row is stored
+            clock = _parse_clock(play)
 
-            x = details.get("xCoord")
-            y = details.get("yCoord")
-            team_id = details.get("eventOwnerTeamId")
-
-            # --- Shots ---
             if event_type in SHOT_EVENTS:
-                if team_id is None:
-                    result.parse_warnings.append(f"shot at idx {i} missing eventOwnerTeamId")
+                if (play.get("details") or {}).get("eventOwnerTeamId") is None:
+                    result.parse_warnings.append(f"shot at idx {idx} missing eventOwnerTeamId")
                     result.shots_dropped += 1
                     continue
+                shot = _parse_shot(play, idx, clock, game, attack_sides, score)
+                result.shots.append(shot)
+                shot_lost = False
+                if shot.is_goal:   # after the row is made: it holds the score before the shot
+                    score["home" if shot.is_home_shot else "away"] += 1
 
-                is_home = (team_id == home_id)
-                defending = away_id if is_home else home_id
-
-                # Look up which side this team attacked this period (inferred from data).
-                # Fallback if this team had no shots (extremely rare): assume the
-                # team attacks the side opposite what home defends, with home-attacks-+x
-                # as the ultimate default. Won't matter in practice since this path
-                # only triggers for teams with 0 shots in a period.
-                attacks_positive = attack_sides.get(
-                    (period, team_id),
-                    # fallback: flip the other team's known side if we can
-                    not attack_sides.get(
-                        (period, defending),
-                        period % 2 == 0  # last resort matches old convention
-                    )
-                )
-
-                x_raw, y_raw, x_norm, y_norm = _normalize_coords(x, y, attacks_positive)
-                dist, ang = _distance_angle(x_norm, y_norm)
-                strength, empty_net_global, _hs, _as = _parse_situation(situation, shooter_is_home=is_home)
-
-                # Empty net specifically against this shot: shooter's team scores
-                # into an empty net when *defending* goalie is pulled
-                if situation and len(situation) == 4:
-                    if is_home:
-                        en_against = situation[0] == "0"   # away goalie pulled
-                    else:
-                        en_against = situation[3] == "0"   # home goalie pulled
-                else:
-                    en_against = False
-
-                shooter_id = details.get("shootingPlayerId") or details.get("scoringPlayerId")
-                goalie_id = details.get("goalieInNetId")
-
-                is_goal = event_type == "goal"
-                is_sog = event_type in SOG_EVENTS
-
-                result.shots.append(ShotRow(
-                    game_id=game_id,
-                    event_idx=i,
-                    period=period,
-                    period_type=period_type,
-                    period_seconds=t_in_period,
-                    game_seconds=game_seconds,
-                    event_type=event_type,
-                    is_goal=is_goal,
-                    is_sog=is_sog,
-                    x_raw=x_raw, y_raw=y_raw,
-                    x_norm=x_norm, y_norm=y_norm,
-                    distance_ft=dist, angle_deg=ang,
-                    shot_type=details.get("shotType"),
-                    zone_code=details.get("zoneCode"),
-                    shooter_id=shooter_id,
-                    goalie_id=goalie_id,
-                    shooter_team_id=team_id,
-                    defending_team_id=defending,
-                    is_home_shot=is_home,
-                    situation_code=situation,
-                    strength_state=strength,
-                    empty_net=en_against,
-                    home_score_before=home_running,
-                    away_score_before=away_running,
-                    raw_details_json=details,
-                ))
-
-                # update running score AFTER recording the "before" state
-                if is_goal:
-                    if is_home:
-                        home_running += 1
-                    else:
-                        away_running += 1
-
-            # --- Context events (all events, including shots, for temporal context) ---
             if event_type in CONTEXT_EVENTS:
-                actors = _extract_actors(details, event_type)
-                a1_id, a1_role = actors[0] if len(actors) > 0 else (None, None)
-                a2_id, a2_role = actors[1] if len(actors) > 1 else (None, None)
-                result.contexts.append(ContextRow(
-                    game_id=game_id,
-                    event_idx=i,
-                    period=period,
-                    game_seconds=game_seconds,
-                    event_type=event_type,
-                    x=float(x) if x is not None else None,
-                    y=float(y) if y is not None else None,
-                    team_id=team_id,
-                    actor_1_id=a1_id,
-                    actor_1_role=a1_role,
-                    actor_2_id=a2_id,
-                    actor_2_role=a2_role,
-                    raw_details_json=(
-                        None if event_type in SHOT_FAMILY_FOR_RAW else details
-                    ),
-                ))
+                result.contexts.append(_parse_context(play, idx, clock, game.game_id))
 
         except (KeyError, ValueError, TypeError) as e:
-            result.parse_warnings.append(f"play idx {i}: {type(e).__name__}: {e}")
-            # A shot that raised before it was appended is lost. One that raised
-            # later, in the context block, is already stored.
-            if (isinstance(play, dict) and play.get("typeDescKey") in SHOT_EVENTS
-                    and not (result.shots and result.shots[-1].event_idx == i)):
-                result.shots_dropped += 1
-            continue
+            result.parse_warnings.append(f"play idx {idx}: {type(e).__name__}: {e}")
+            result.shots_dropped += shot_lost
 
     return result

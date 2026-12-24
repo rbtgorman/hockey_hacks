@@ -10,6 +10,20 @@ What's on it: [how good the shot model is](https://hockeyhacks.com/model), [peri
 
 **Short on time?** Read the [one-page memo](https://hockeyhacks.com/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season. There's also a [one-page PDF of the whole project](https://hockeyhacks.com/hockey-hacks-one-pager.pdf), no hockey needed.
 
+## The whole thing in five steps
+
+One main file for each step. If you read these five, you've read the project.
+
+| Step | Main file | What it does |
+|---|---|---|
+| 1. Download | [`ingest/parser.py`](ingest/parser.py) | Turns the NHL's play-by-play into rows: every shot, and every play before one |
+| 2. Check | [`ingest/check_ingest.py`](ingest/check_ingest.py) | Stops everything if a game's missing, the goals don't add up, or a shot got dropped |
+| 3. Build | [`features/build_features_fenwick.py`](features/build_features_fenwick.py) | Makes one row per shot with the 17 things the model looks at, then checks nothing gives the answer away |
+| 4. Train | [`model/train_v1_4_1_fenwick.py`](model/train_v1_4_1_fenwick.py) | Learns from four seasons and gets graded on a fifth (being rewritten as one file, [`model/xg.py`](model/xg.py)) |
+| 5. Publish | [`export/profiles.py`](export/profiles.py) | Writes the team and player files the site reads |
+
+[`export/refresh.sh`](export/refresh.sh) runs steps 1 to 3, scores the new shots, and publishes them.
+
 ## What this is (and isn't, yet)
 
 The long-term goal is real game projections, something like what the baseball sites do. Hockey makes that hard. MLB puts pitch-by-pitch tracking data out there for anyone, and each team plays 162 games. The NHL gives you play-by-play, with a location for every shot, but its player-tracking data (NHL EDGE) only comes out as summaries. And 84 games isn't much (it was 82 before 2026-27). For "2+ goals in the 1st period," a team needs about 356 games before its own record tells you as much as the league average does.
@@ -71,7 +85,7 @@ Here are the same models on the same 49,167 shots, through December 22, 2026 (`r
 
 v1.4.1 called for 3,690 goals and there were 3,763, so it's 73 short, about 2%. It's basically tied with v1.4. It replaced v1.4 on principle (the stoppage leak), not on score. v1.4's edge over v1.3 is tiny and has gone back and forth.
 
-My older models that only used shots on goal (v1 through v2.3) are kept in the leaderboard so they still reproduce.
+My older models that only used shots on goal (v1 through v2.3) are still in the leaderboard. The code for v2.1 to v2.3 is saved under the `full-history` tag.
 
 ## Stuff I learned the hard way
 
