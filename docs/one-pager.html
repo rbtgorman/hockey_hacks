@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The one-page PDF, site/hockey-hacks-one-pager.pdf, is this page printed to US Letter from Chrome.
+     Its numbers are fixed: they come from results/checks/finishers.txt and the December 22 memo. -->
+<html lang="en"><head><meta charset="utf-8"><title>Hockey Hacks: one-page summary</title>
+<style>
+@font-face { font-family: Disp; src: url(../site/fonts/sofia-sans-extra-condensed-italic.woff2); font-weight: 800 900; font-style: italic; }
+@font-face { font-family: Body; src: url(../site/fonts/sofia-sans.woff2); font-weight: 400 800; }
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 8.5in; height: 11in; font: 400 10.4pt/1.42 Body, sans-serif; color: #101214; background: #fff; -webkit-print-color-adjust: exact; display: flex; flex-direction: column; }
+h1, h2 { font-family: Disp; font-style: italic; font-weight: 900; text-transform: uppercase; line-height: .9; }
+header { background: #0d0e0f; color: #fff; padding: .38in .6in .32in; border-bottom: .09in solid #1d4f9c; }
+.who { display: flex; justify-content: space-between; font-size: 9.6pt; color: #c9ced2; margin-bottom: .16in; }
+.who b { color: #fff; } a { color: inherit; }
+h1 { font-size: 42pt; } header p { margin-top: .1in; font-size: 11.6pt; color: #d5dadd; max-width: 6.6in; }
+main { flex: 1; padding: .27in .6in 0; display: flex; flex-direction: column; justify-content: space-between; }
+h2 { font-size: 19pt; margin-bottom: .06in; }
+.two { display: grid; grid-template-columns: 2.75in 1fr; gap: .4in; }
+.two p + p { margin-top: .08in; }
+.call { background: #f74902; color: #000; padding: .17in .24in; border-radius: 0 0 .5in 0; font-size: 11.6pt; font-weight: 600; }
+.three { display: grid; grid-template-columns: repeat(3,1fr); gap: .28in; } .three div { border-top: 3px solid #101214; padding-top: .07in; }
+h3 { font-size: 10.8pt; font-weight: 800; margin-bottom: .02in; }
+table { width: 100%; border-collapse: collapse; } td, th { text-align: left; vertical-align: top; padding: .05in .2in .05in 0; border-bottom: 1px solid #b9c4cb; width: 50%; } th { border-bottom: 2px solid #101214; font-weight: 800; }
+figcaption { font-weight: 800; } .small { font-size: 8.8pt; color: #3d444a; line-height: 1.35; }
+footer { padding: .14in .6in .3in; font-size: 9pt; color: #3d444a; }
+</style></head><body>
+<header><div class="who"><b>Robert Gorman</b><span><a href="https://hockeyhacks.com">hockeyhacks.com</a> &nbsp;·&nbsp; <a href="https://github.com/rbtgorman/hockey_hacks">github.com/rbtgorman/hockey_hacks</a></span></div>
+<h1>Is it real, or just a hot streak?</h1>
+<p>Every business has this question. I answered it for NHL scorers, going from a raw public data feed to a call somebody could act on.</p></header>
+<main>
+<p class="call">The call: ten players are scoring far more than their chances are worth. Pay for that scoring from two of them. For the other eight, pay for the chances they get and treat the extra as a bonus.</p>
+<section class="two"><div><h2>How I know</h2>
+<p>A model rates how likely each shot was to go in. Add those up and you get the goals an average player would've scored.</p>
+<p>Using three seasons, I sorted 396 players into five groups and forecast how each group would score the next season. <b>All five landed within the range luck would explain,</b> and in the right order.</p>
+<p>One hot season alone doesn't tell you much. Of the extra goals, only 27% carried over to the next year (68 cases).</p></div>
+<figure><figcaption>Goals for every 10 an average player would score, 2025-26</figcaption><svg id="c" viewBox="0 0 420 218" width="100%" role="img" aria-label="Forecast against what happened for five groups of players. Every forecast is inside the luck range."></svg></figure></section>
+<section><h2>What's under it</h2><div class="three">
+<div><h3>Data you can trust</h3><p>6,000+ games loaded from the NHL's public feeds into PostgreSQL. If a game is missing or the goals don't match the final score, the update stops before anyone sees it.</p></div>
+<div><h3>An honest test</h3><p>The model learned from four seasons and was graded on a fifth it never saw. Through December 22, 2026, it called for 3,690 goals and there were 3,763, about 2% off.</p></div>
+<div><h3>A mistake, caught</h3><p>170 of about 500,000 shots were giving the model a hint of the answer. I found out why, fixed it, and added a check that stops it from coming back.</p></div></div></section>
+<section><h2>Same job, different data</h2><table><tr><th>What I did here</th><th>Where else it comes up</th></tr>
+<tr><td>Told a hot streak from a real track record</td><td>A clinic, store or sales rep with one great quarter</td></tr>
+<tr><td>Stopped the update when the numbers didn't add up</td><td>Any report people make decisions from</td></tr>
+<tr><td>Wrote down what would prove me wrong, and when I'll check</td><td>Any forecast somebody's going to spend money on</td></tr></table></section>
+</main>
+<footer><b>Built with</b> Python (pandas, NumPy, LightGBM), SQL and PostgreSQL, JavaScript, GitHub Actions. &nbsp;<b>What it leaves out:</b> passes, goalie position, age, injuries and contracts. Player numbers through December 20, 2026. Data from the NHL's public API; not affiliated with the NHL.</footer>
+<script>
+// [group, forecast, happened, low, high] from results/checks/finishers.txt, section 1.
+const D=[["Best records",10.95,11.02,10.49,11.54],["2nd",10.33,10.81,10.25,11.38],["Middle",9.96,9.89,9.33,10.44],["4th",9.70,9.26,8.67,9.84],["Worst records",9.32,9.09,8.52,9.66]];
+const x=v=>92+(v-8)/4*300,t=(X,Y,s,a="start",f="#3d444a",w=400)=>`<text x="${X}" y="${Y}" text-anchor="${a}" fill="${f}" font-weight="${w}" font-size="11.5" font-family="Body">${s}</text>`;
+let h=`<rect x="92" y="6" width="22" height="9" rx="4" fill="#d3dce1"/>${t(119,15,"range luck explains")}<path d="M238 3v15" stroke="#101214" stroke-width="3"/>${t(245,15,"forecast")}<circle cx="309" cy="10.5" r="5" fill="#f74902"/>${t(319,15,"what happened")}`;
+for(let v=8;v<=12;v++)h+=`<path d="M${x(v)} 28V192" stroke="${v==10?"#87939b":"#e3e9ec"}"/>${t(x(v),207,v==10?"10 = average":v,"middle")}`;
+D.forEach((d,i)=>{const y=46+i*32;h+=t(84,y+4,d[0],"end","#101214",600)+`<rect x="${x(d[3])}" y="${y-6}" width="${x(d[4])-x(d[3])}" height="12" rx="4" fill="#d3dce1"/><path d="M${x(d[1])} ${y-10}v20" stroke="#101214" stroke-width="3"/><circle cx="${x(d[2])}" cy="${y}" r="5.5" fill="#f74902" stroke="#fff" stroke-width="1.5"/>`+t(x(d[4])+7,y+4,d[2].toFixed(1),"start","#101214",700)});
+document.getElementById("c").innerHTML=h;
+</script></body></html>

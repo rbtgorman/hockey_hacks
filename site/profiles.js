@@ -206,7 +206,7 @@ function updatedLine(index) {
 }
 
 /* The note every profile shows about the model behind the xG. */
-const XG_NOTE_HTML = "<p class=\"note\"><strong>About the xG here.</strong> It comes from the shot model, <span class=\"mv\"></span>, which was retrained in November 2026 because the NHL started calling a lot more shots tip-ins (<a href=\"index.html#v13\">the story</a>). It doesn't know who's shooting or who's in net, on purpose: that's what makes goals minus xG mean something (<a href=\"index.html#finishing\">why</a>). Every number says what it's based on, and the ones with too little behind them are greyed out.</p>";
+const XG_NOTE_HTML = "<p class=\"note\"><strong>About the xG here.</strong> It comes from the shot model, <span class=\"mv\"></span>, which was retrained in November 2026 because the NHL started calling a lot more shots tip-ins (<a href=\"model.html#v13\">the story</a>). It doesn't know who's shooting or who's in net, on purpose: that's what makes goals minus xG mean something (<a href=\"model.html#finishing\">why</a>). Every number says what it's based on, and the ones with too little behind them are greyed out.</p>";
 
 /* Team colors for the tiles and player search on profiles.html, and the team, player and matchup pages: [background, letters, name, stripe, stripe].
    From the NHL's own logo files (assets.nhle.com/logos/nhl/svg/XXX_light.svg), led by the

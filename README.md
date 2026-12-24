@@ -6,9 +6,9 @@ My personal NHL stats project. It pulls every game from the NHL's free public AP
 
 [![The Hockey Hacks home page: a rink with a dot for every goal of 2026-27 so far](docs/home.jpg)](https://hockeyhacks.com)
 
-What's on it: how good the xG model is, [period scoring](https://hockeyhacks.com/periods), [every team and player](https://hockeyhacks.com/profiles), [any two teams side by side](https://hockeyhacks.com/matchup), and [whether linemates score together](https://hockeyhacks.com/linemates).
+What's on it: [how good the shot model is](https://hockeyhacks.com/model), [period scoring](https://hockeyhacks.com/periods), [every team and player](https://hockeyhacks.com/profiles), [any two teams side by side](https://hockeyhacks.com/matchup), and [whether linemates score together](https://hockeyhacks.com/linemates).
 
-**Short on time?** Read the [one-page memo](https://hockeyhacks.com/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season.
+**Short on time?** Read the [one-page memo](https://hockeyhacks.com/finishers): ten players are scoring way more than their chances are worth, and it says which two I'd pay for, what could go wrong, and how I'll grade it after the season. There's also a [one-page PDF of the whole project](https://hockeyhacks.com/hockey-hacks-one-pager.pdf), no hockey needed.
 
 ## What this is (and isn't, yet)
 
