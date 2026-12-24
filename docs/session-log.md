@@ -10,7 +10,7 @@ pushes. Commit hashes point to the details.
   rerun; model tab, methods and README updated (log loss v1.4.1 0.22865, O/E 1.020, tip-ins 91,
   40-60 ft still 111, just inside the luck range). The biggest calibration gap is now 0.76
   points, in the fifth-highest group. "A full season is two and a half times as many shots"
-  is now "a little over twice". (HASH)
+  is now "a little over twice". (`6829d25`)
 
 ## 2026-12-23
 
