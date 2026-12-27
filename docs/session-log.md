@@ -8,7 +8,7 @@ pushes. Commit hashes point to the details.
 - PC: refresh by hand through Dec 26 (611 games in 2026-27, 6,203 in all): exit 0, every check
   passed, 0 parse warnings, all 50,073 shots of 2026-27 have a v1.4.1 row. report_test_to_date
   rerun; shot model page, How it works and README updated (log loss v1.4.1 0.22853, O/E 1.018,
-  tip-ins 90, 40-60 ft 110, inside the luck range).
+  tip-ins 90, 40-60 ft 110, inside the luck range). (`c6a05ce`)
 - Owner's call: the notes stay in this repo, and no README section on how AI was used.
 
 ## 2026-12-24
