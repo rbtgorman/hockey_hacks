@@ -19,7 +19,7 @@ One main file for each step. If you read these five, you've read the project.
 | 1. Download | [`ingest/parser.py`](ingest/parser.py) | Turns the NHL's play-by-play into rows: every shot, and every play before one |
 | 2. Check | [`ingest/check_ingest.py`](ingest/check_ingest.py) | Stops everything if a game's missing, the goals don't add up, or a shot got dropped |
 | 3. Build | [`features/build_features_fenwick.py`](features/build_features_fenwick.py) | Makes one row per shot with the 17 things the model looks at, then checks nothing gives the answer away |
-| 4. Train | [`model/train_v1_4_1_fenwick.py`](model/train_v1_4_1_fenwick.py) | Learns from four seasons and gets graded on a fifth. I'm rewriting it by hand as one file, `model/xg.py`, and that isn't finished yet. |
+| 4. Train | [`model/train_v1_4_1_fenwick.py`](model/train_v1_4_1_fenwick.py) | Learns from four seasons and gets graded on a fifth |
 | 5. Publish | [`export/profiles.py`](export/profiles.py) | Writes the team and player files the site reads |
 
 [`export/refresh.sh`](export/refresh.sh) runs steps 1 to 3, scores the new shots, and publishes them.

@@ -5,6 +5,7 @@ pushes. Commit hashes point to the details.
 
 ## 2026-12-27
 
+- Cloud: README step 4 no longer mentions `model/xg.py` at all (owner: not for now).
 - Cloud: README step 4 says `model/xg.py` is being rewritten by hand and isn't finished, with no
   link to it until `tests/test_xg.py` passes (owner's ask, from a review of what the public repo
   shows). Deleting the merged leftover branch `claude/clever-mendel-rjodn0` and dropping the
