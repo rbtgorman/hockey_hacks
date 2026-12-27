@@ -9,7 +9,7 @@ pushes. Commit hashes point to the details.
   link to it until `tests/test_xg.py` passes (owner's ask, from a review of what the public repo
   shows). Deleting the merged leftover branch `claude/clever-mendel-rjodn0` and dropping the
   topics "hockeyapp" and "hockeytech" were refused from the cloud session; the owner does those
-  on GitHub.
+  on GitHub. (`801bea1`)
 - PC: refresh by hand through Dec 26 (611 games in 2026-27, 6,203 in all): exit 0, every check
   passed, 0 parse warnings, all 50,073 shots of 2026-27 have a v1.4.1 row. report_test_to_date
   rerun; shot model page, How it works and README updated (log loss v1.4.1 0.22853, O/E 1.018,
