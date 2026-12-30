@@ -8,7 +8,7 @@ pushes. Commit hashes point to the details.
 - PC: refresh by hand through Dec 29 (636 games in 2026-27, 6,228 in all): exit 0, every check
   passed, 0 parse warnings, all 52,113 shots of 2026-27 have a v1.4.1 row. report_test_to_date
   rerun; shot model page, How it works and README updated (log loss v1.4.1 0.22893, O/E 1.022,
-  tip-ins 91). 40-60 ft is at 112, now just outside the luck range (89 to 111).
+  tip-ins 91). 40-60 ft is at 112, now just outside the luck range (89 to 111). (`c9fea2e`)
 - PC: the merged leftover branch `claude/clever-mendel-rjodn0` is deleted on GitHub (owner's OK).
 - `model/xg.py` is untouched: the owner is still writing it, starting with `load_shots()`.
 
