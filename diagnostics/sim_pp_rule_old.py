@@ -1,6 +1,6 @@
 """The power-play counting rule from before simulator review step 4, frozen for comparisons.
 
-sim.data.power_plays() as it was up to commit 5ffe9f3: penalties in database order, two
+sim.data.power_plays() as it was up to commit da472a3: penalties in database order, two
 minors on one player joined into a 4 before netting, and a call counted when the
 penalized team's edge 10-30 s after the call is lower than at the last second with both
 goalies in at or before it. Used by diagnostics/check_sim_counting.py (old vs new side by

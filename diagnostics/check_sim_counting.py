@@ -268,7 +268,7 @@ def main():
     w("  (a major vs a minor, no fix B here; 2+2 on one player vs 2+2 on two, case A) each cancels")
     w("  the other's edge drop and both count: that's most of the 'no real power play' and")
     w("  'not alone' calls below. new1 is no longer the counting rule alone; that run (2026-12-01,")
-    w("  201 / 3 / 1) is in git at 1b2c424. Section 3 is the rule as it stands.")
+    w("  201 / 3 / 1) is in git at ef0ed48. Section 3 is the rule as it stands.")
     for key in ("calls left after netting", "counted, old", "counted, new",
                 "games where the calls left after netting differ (should be 0)"):
         w(f"  {key}: {C[key]:,}")

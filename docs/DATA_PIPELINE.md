@@ -10,8 +10,8 @@ File references look like `ingest/run.py:48-50` (file, then line numbers).
 
 **Updated 2026-11-17.** The data checks ran on the PC on 2026-11-11
 (`results/checks/data_audit.txt`), and the gaps were fixed in three groups: group 1
-made problems stop the refresh (`7f02682`), group 2 fixed the shift charts
-(`53f1810`, section 4b), group 3 is these docs. Section 5 marks each gap checked,
+made problems stop the refresh (`64d64f1`), group 2 fixed the shift charts
+(`8b0559e`, section 4b), group 3 is these docs. Section 5 marks each gap checked,
 fixed or left for later.
 
 ## 1. Where the data comes from
@@ -220,7 +220,7 @@ output is in `results/checks/fix_shifts.txt`.
 Ranked by how much they could hurt the numbers on the site. Status as of 2026-11-17;
 the numbers are from the audit (`results/checks/data_audit.txt`) unless noted.
 
-1. **FIXED (group 1, `7f02682`). The 12 shot-table checks printed but never stopped
+1. **FIXED (group 1, `64d64f1`). The 12 shot-table checks printed but never stopped
    anything.** Checks 3 (missed-shot goals), 8, 11 and 12 must be 0, and the build now
    exits with an error if one isn't, which stops `refresh.sh` before scoring
    (`build_features_fenwick.py`, `MUST_BE_ZERO`).
@@ -248,10 +248,10 @@ the numbers are from the audit (`results/checks/data_audit.txt`) unless noted.
    exactly one starter, none from the "first goalie listed" fallback, and the starter
    was in net for the first shot faced in all but 3 of 11,754 team-games.
 9. **FIXED (group 1). Two tests weren't in CI.** `tests/test_parser_actors.py` and
-   `tests/test_priors_fenwick.py` run on every push; the run for `e30484a` passed.
+   `tests/test_priors_fenwick.py` run on every push; the run for `ea742c5` passed.
 10. **FIXED (group 3). FINDINGS called the 'short' misses open.** Marked resolved, with
     the counts and the effect on goals ÷ xG.
-11. **FIXED (group 2, `53f1810`). Found by the audit: shift charts** (audit check 7).
+11. **FIXED (group 2, `8b0559e`). Found by the audit: shift charts** (audit check 7).
     Playoff overtimes past the 1st, goalies the chart lost, and shifts past the
     period's end. See section 4b.
 
