@@ -13,6 +13,8 @@ pushes. Commit hashes point to the details.
 - PC: history rewritten so the 23 commits by Claude are under the owner's name (their ask), and
   force-pushed. Same files, dates and titles in all 262 commits; hashes from 2026-10-30 on are
   new, and the ones quoted here were updated. Backup: `~/hockey_backup_2026-12-30.bundle`.
+- PC: the tag `full-history` moved to the matching rewritten commit, same files (owner's OK).
+- PC: done for the day. Next: the owner's `load_shots()` in `model/xg.py`.
 - `model/xg.py` is untouched: the owner is still writing it, starting with `load_shots()`.
 
 ## 2026-12-27
