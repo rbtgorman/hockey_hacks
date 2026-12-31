@@ -9,7 +9,7 @@ pushes. Commit hashes point to the details.
   passed, 0 parse warnings, all 52,543 shots of 2026-27 have a v1.4.1 row. report_test_to_date
   rerun; shot model page, How it works and README updated (log loss v1.4.1 0.22863, O/E 1.020,
   tip-ins 91). 40-60 ft still at 112, just outside the luck range (89 to 111). Pages checked at
-  320, 375 and 1440 px.
+  320, 375 and 1440 px. (`7eb2cbf`)
 - `model/xg.py` is untouched: the owner is writing it, starting with `load_shots()`. A throwaway
   version passed `tests.test_xg` in 30 s today, so it can still be done.
 
