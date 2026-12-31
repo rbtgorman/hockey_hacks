@@ -35,3 +35,6 @@ logs/
 
 # Simulator data cache (rebuilt from the database by sim/data.py)
 sim/cache/
+
+# Private notes, kept on the PC only
+CLAUDE.md
