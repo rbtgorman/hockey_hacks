@@ -16,6 +16,7 @@ pushes. Commit hashes point to the details.
   the ones quoted here were updated. A copy cloned before this needs a fresh clone.
 - `model/xg.py` is untouched: the owner is writing it, starting with `load_shots()`. A throwaway
   version passed `tests.test_xg` in 30 s today, so it can still be done.
+- PC: done for the day. Next: the owner's `load_shots()` in `model/xg.py`.
 
 ## 2026-12-30
 
